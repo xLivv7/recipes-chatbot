@@ -10,18 +10,6 @@ Pozostałe stany: **gotowe do rozpoczęcia**, **w toku**, **oczekuje na zależno
 
 ## Teraz — poprawki po ocenie MVP
 
-- [ ] **T032 — korekta danych receptur.** Gotowe do rozpoczęcia offline.
-  Zacząć od R030 (M03): ustalić właściwy koncept pieczywa, ilość i politykę glutenu.
-  Następnie sprawdzić R029 (4 g jajka), R118 (2 g kajzerki w przepisie na grahamki),
-  R079 (brak papieru ryżowego i cukinii) i R081 (brak awokado, 2 g jajka).
-  Każdą poprawkę powiązać ze źródłem receptury i zapisać tak, aby można ją było odtworzyć.
-  Gotowe, gdy składniki, kroki i jednostki zweryfikowanych receptur są spójne,
-  R030 kwalifikuje się zgodnie z rzeczywistym składem, a testy na poprawionym
-  katalogu potwierdzają filtry, dobór SKU, makro oraz odpowiedzi dla M03, M04 i M06.
-  Można podać zatwierdzone argumenty prosto do backendu na etapie sprawdzania
-  danych. Końcowa demonstracja nadal obejmuje rzeczywiste kierowanie zapytań.
-  [Ślady i karta M01–M12](../../dokumentacja%20pracy/T013_20261120_224518/M01-M12_20261120_231852_451311/karta-oceny.md).
-
 - [ ] **T031 — poprawa kierowania zapytań do wyszukiwarki.** Gotowe do rozpoczęcia.
   T013 wykazało 120 obsługiwanych próśb bez wyszukania, w tym 117 odpowiedzi z JSON-em
   w treści wiadomości. Zacząć od zapisanego przypadku regresji `intent_054`.
@@ -38,6 +26,16 @@ Po poprawkach zamrozić nową parę kodu i katalogu oraz powtórzyć pomiary
 i scenariusze potrzebne do ponownej oceny zmienionych kryteriów.
 
 ## Wykonane
+
+- [x] **T032 — korekta danych receptur.** Przejrzano 180 receptur i wdrożono
+  obie partie w `recipes_db`. Łącznie skorygowano 169 różnych receptur
+  i dodano 24 koncepty. Druga partia obejmuje 155 receptur, 16 nowych
+  konceptów i korektę flag soli morskiej. Po wdrożeniu potwierdzono 0 błędów
+  walidatora i zgodność makro na porcję dla wszystkich 180 dań.
+  Regresja na kopii przeszła 381/381. Sprawdzono backend i renderer
+  w M01–M08 z oczekiwanymi argumentami. Pominięte wyszukania z pomiaru
+  z modelem pozostają zakresem T031.
+  [Zakres, założenia i weryfikacja](../../docs/reports/t032_catalog_corrections_2026-11-22.md).
 
 - [x] **T013 — finalna ocena ACC-01–14.** Zakończono 21 listopada 2026 r.
   Autorka odrzuciła wersję `27ed9da` jako gotowe MVP.

@@ -79,3 +79,20 @@ the demo catalog to replay the volume edits for 41 recipes. Full curation also a
 them. The operation checks the recipe, serving count, ingredient and original amount
 before adding `sku_ml` alongside `grams` in one transaction. A repeated run accepts
 the same amounts. The volume is the authored amount for the branded variant.
+
+## Korekty receptur i konceptów (T032)
+
+Po odtworzeniu katalogu po T030 uruchom
+`venv\Scripts\python.exe apply_data_curation.py --recipe-integrity-only`.
+Pełne polecenie korekt stosuje T032 po T030. Plik
+[`t032_catalog_corrections.json`](t032_catalog_corrections.json) przechowuje obie
+wersje 18 receptur i dane ośmiu konceptów C377–C384 z pierwszej partii.
+[`t032_full_catalog_corrections.json`](t032_full_catalog_corrections.json)
+zawiera korekty po przeglądzie wszystkich 180 receptur, 16 dalszych konceptów
+ze źródłami wartości na 100 g oraz poprawioną politykę soli morskiej.
+Import laktozy i glutenu uwzględnia obie partie dla konceptów obecnych w bazie.
+
+Korekta działa w jednej transakcji. Można ją odtworzyć dla katalogu po T030,
+po pierwszej partii lub po całym T032. Przy innej wersji zmienianego przepisu
+lub konceptu operacja przerwie się, aby zachować ręczne edycje.
+[Zmiany i wyniki sprawdzenia](../docs/reports/t032_catalog_corrections_2026-11-22.md).
