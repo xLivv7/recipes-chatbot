@@ -1,0 +1,1531 @@
+{
+  "concepts": {
+    "C377": {
+      "name_pl": "bułka grahamka bez składników mlecznych",
+      "nutrients": {
+        "energy_kcal_100g": 266,
+        "protein_g_100g": 7.5,
+        "fat_g_100g": 4.3,
+        "carbs_g_100g": 47
+      },
+      "policy": {
+        "is_vegetarian_ok": 1,
+        "is_vegan_ok": 1,
+        "is_meat": 0,
+        "is_fish": 0,
+        "is_keto_ok": 0,
+        "is_gluten_free": 0,
+        "is_lactose_free": 1
+      },
+      "source": "https://www.piekarniastefanczyk.com/wp-content/uploads/2022/02/23-BULKA-GRAHAMKA-100G.pdf"
+    },
+    "C378": {
+      "name_pl": "awokado (miąższ)",
+      "nutrients": {
+        "energy_kcal_100g": 160,
+        "protein_g_100g": 2,
+        "fat_g_100g": 14.66,
+        "carbs_g_100g": 1.83
+      },
+      "policy": {
+        "is_vegetarian_ok": 1,
+        "is_vegan_ok": 1,
+        "is_meat": 0,
+        "is_fish": 0,
+        "is_keto_ok": 1,
+        "is_gluten_free": 1,
+        "is_lactose_free": 1
+      },
+      "source": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf (NDB 09037, carbohydrates by difference 8,53 g minus błonnik 6,70 g)"
+    },
+    "C379": {
+      "name_pl": "papier ryżowy (suchy)",
+      "nutrients": {
+        "energy_kcal_100g": 352,
+        "protein_g_100g": 3.3,
+        "fat_g_100g": 0.7,
+        "carbs_g_100g": 82
+      },
+      "policy": {
+        "is_vegetarian_ok": 1,
+        "is_vegan_ok": 1,
+        "is_meat": 0,
+        "is_fish": 0,
+        "is_keto_ok": 0,
+        "is_gluten_free": 1,
+        "is_lactose_free": 1
+      },
+      "source": "https://houseofasia.pl/produkt/papier-ryzowy-100-g/"
+    },
+    "C380": {
+      "name_pl": "mięso z kaczki bez skóry i kości",
+      "nutrients": {
+        "energy_kcal_100g": 135,
+        "protein_g_100g": 18.28,
+        "fat_g_100g": 5.95,
+        "carbs_g_100g": 0.94
+      },
+      "policy": {
+        "is_vegetarian_ok": 0,
+        "is_vegan_ok": 0,
+        "is_meat": 1,
+        "is_fish": 0,
+        "is_keto_ok": 1,
+        "is_gluten_free": 1,
+        "is_lactose_free": 1
+      },
+      "source": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg05.pdf (NDB 05141)"
+    },
+    "C381": {
+      "name_pl": "herbatniki petit beurre",
+      "nutrients": {
+        "energy_kcal_100g": 448,
+        "protein_g_100g": 8.3,
+        "fat_g_100g": 13,
+        "carbs_g_100g": 73
+      },
+      "policy": {
+        "is_vegetarian_ok": 1,
+        "is_vegan_ok": 0,
+        "is_meat": 0,
+        "is_fish": 0,
+        "is_keto_ok": 0,
+        "is_gluten_free": 0,
+        "is_lactose_free": 0
+      },
+      "source": "https://krakuski.com.pl/produkty/herbatniki/petit-beurre/"
+    },
+    "C382": {
+      "name_pl": "masa kajmakowa mleczna",
+      "nutrients": {
+        "energy_kcal_100g": 293,
+        "protein_g_100g": 5.5,
+        "fat_g_100g": 5.5,
+        "carbs_g_100g": 55
+      },
+      "policy": {
+        "is_vegetarian_ok": 1,
+        "is_vegan_ok": 0,
+        "is_meat": 0,
+        "is_fish": 0,
+        "is_keto_ok": 0,
+        "is_gluten_free": 0,
+        "is_lactose_free": 0
+      },
+      "source": "https://baza.easybase.pl/media/img/original/10/23/1/1023178.pdf"
+    },
+    "C383": {
+      "name_pl": "żółtko jaja kurzego, płynne pasteryzowane",
+      "nutrients": {
+        "energy_kcal_100g": 317,
+        "protein_g_100g": 15.9,
+        "fat_g_100g": 26.5,
+        "carbs_g_100g": 3.6
+      },
+      "policy": {
+        "is_vegetarian_ok": 1,
+        "is_vegan_ok": 0,
+        "is_meat": 0,
+        "is_fish": 0,
+        "is_keto_ok": 1,
+        "is_gluten_free": 1,
+        "is_lactose_free": 1
+      },
+      "source": "https://www.basso.pl/files/specyfikacja-zoltko-plynne-pasteryzowane.pdf"
+    },
+    "C384": {
+      "name_pl": "woda",
+      "nutrients": {
+        "energy_kcal_100g": 0,
+        "protein_g_100g": 0,
+        "fat_g_100g": 0,
+        "carbs_g_100g": 0
+      },
+      "policy": {
+        "is_vegetarian_ok": 1,
+        "is_vegan_ok": 1,
+        "is_meat": 0,
+        "is_fish": 0,
+        "is_keto_ok": 1,
+        "is_gluten_free": 1,
+        "is_lactose_free": 1
+      },
+      "source": "Woda pitna bez dodatków, bez energii i makroskładników."
+    }
+  },
+  "recipes": {
+    "R029": {
+      "before": {
+        "title_pl": "Jajka po wiedeńsku w szklance",
+        "category": "śniadanie",
+        "dish_type": "Jajka",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 4,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 100,
+            "sku_ml": 100,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C019"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C036"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C011"
+          }
+        ],
+        "steps_pl": [
+          "W dużym garnku zagotuj wodę. Dodaj sól i delikatnie potrząsnij, aby woda zaczęła kręcić się w kółko. Wbij jajka do miseczki jednocześnie, delikatnie zsuwając je do wirującej wody.",
+          "Gotuj jajka przez około 3-4 minuty, aż białka będą ścięte, a żółtka będą płynne. Wyjmij jajka za pomocą łyżki cedzakowej i odłóż je na talerz.",
+          "W międzyczasie, w miseczce wymieszaj majonez z drobno posiekaną cebulą i przyprawami, aby uzyskać sos.",
+          "Na dnie szklanek umieść sos majonezowy, a następnie delikatnie dodaj wyjęte jajka. Na wierzch posyp startym serem mozzarella oraz dopraw solą i pieprzem do smaku.",
+          "Podawaj natychmiast jako smaczne i sycące śniadanie."
+        ]
+      },
+      "after": {
+        "title_pl": "Jajka po wiedeńsku w szklance",
+        "category": "śniadanie",
+        "dish_type": "Jajka",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 200,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 100,
+            "sku_ml": 100,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C019"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C036"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C011"
+          },
+          {"concept_id": "C010", "grams": 2}
+        ],
+        "steps_pl": [
+          "W dużym garnku zagotuj wodę. Dodaj sól i delikatnie potrząsnij, aby woda zaczęła kręcić się w kółko. Wbij jajka do miseczki jednocześnie, delikatnie zsuwając je do wirującej wody.",
+          "Gotuj jajka w wodzie, aż białka i żółtka będą ścięte. Wyjmij je łyżką cedzakową i odsącz.",
+          "W międzyczasie, w miseczce wymieszaj majonez z drobno posiekaną cebulą i przyprawami, aby uzyskać sos.",
+          "Na dnie szklanek umieść sos majonezowy, a następnie delikatnie dodaj wyjęte jajka. Na wierzch posyp startym serem mozzarella oraz dopraw solą i pieprzem do smaku.",
+          "Podawaj natychmiast jako smaczne i sycące śniadanie."
+        ]
+      }
+    },
+    "R030": {
+      "before": {
+        "title_pl": "Bułka grahamka z masłem orzechowym i dżemem",
+        "category": "śniadanie",
+        "dish_type": "Kanapka",
+        "time_min": 10,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 100,
+            "concept_id": "C002"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C329"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C343"
+          }
+        ],
+        "steps_pl": [
+          "Na każdej połówce bułki grahamki rozsmarować masło orzechowe.",
+          "Na masło orzechowe nałożyć dżem i połączyć obie połówki bułki.",
+          "Podawać natychmiast po przygotowaniu."
+        ]
+      },
+      "after": {
+        "title_pl": "Bułka grahamka z masłem orzechowym i dżemem",
+        "category": "śniadanie",
+        "dish_type": "Kanapka",
+        "time_min": 10,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 100,
+            "concept_id": "C377"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C329"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C343"
+          }
+        ],
+        "steps_pl": [
+          "Na każdej połówce bułki grahamki rozsmarować masło orzechowe.",
+          "Na masło orzechowe nałożyć dżem i połączyć obie połówki bułki.",
+          "Podawać natychmiast po przygotowaniu."
+        ]
+      }
+    },
+    "R060": {
+      "before": {
+        "title_pl": "Kaczka pieczona z jabłkami i żurawiną",
+        "category": "obiad",
+        "dish_type": "Casserole",
+        "time_min": 120,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 200,
+            "sku_ml": 200,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 300,
+            "concept_id": "C229"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C259"
+          },
+          {
+            "grams": 5,
+            "concept_id": "C010"
+          },
+          {
+            "grams": 5,
+            "concept_id": "C011"
+          },
+          {
+            "grams": 30,
+            "concept_id": "C013"
+          }
+        ],
+        "steps_pl": [
+          "Kaczkę dokładnie umyj, osusz i natrzyj solą, pieprzem oraz przyprawą do kurczaka. Odstaw na 30 minut do lodówki.",
+          "Jabłka pokrój w ćwierćplasterki, a żurawinę przelej wrzątkiem, aby zmiękła.",
+          "Nagrzej piekarnik do 180°C (góra-dół). Kaczkę umieść w naczyniu żaroodpornym razem z jabłkami i żurawiną.",
+          "Skrop kaczkę olejem roślinnym i wstaw do piekarnika na około 90 minut, regularnie polewając sosem powstającym dna.",
+          "Podawaj na ciepło, idealnie z dodatkiem pieczonych ziemniaków lub kaszy."
+        ]
+      },
+      "after": {
+        "title_pl": "Kaczka pieczona z jabłkami i żurawiną",
+        "category": "obiad",
+        "dish_type": "Casserole",
+        "time_min": 85,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 300,
+            "concept_id": "C229"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C259"
+          },
+          {
+            "grams": 5,
+            "concept_id": "C010"
+          },
+          {
+            "grams": 5,
+            "concept_id": "C011"
+          },
+          {
+            "grams": 30,
+            "concept_id": "C013"
+          },
+          {"concept_id": "C380", "grams": 400}
+        ],
+        "steps_pl": [
+          "Osusz porcje kaczki bez skóry i kości. Natrzyj solą, pieprzem i olejem.",
+          "Pokrój jabłka w ćwiartki i ułóż je z kaczką w naczyniu żaroodpornym.",
+          "Piecz w 180°C. W trakcie pieczenia dodaj żurawinę. Piecz, aż najgrubsza część mięsa osiągnie 74°C.",
+          "Odczekaj kilka minut przed podaniem. Podawaj kaczkę z pieczonymi jabłkami i żurawiną."
+        ]
+      }
+    },
+    "R062": {
+      "before": {
+        "title_pl": "Wrap z kurczakiem, sałatą i sosem czosnkowym",
+        "category": "lunch",
+        "dish_type": "Wrap",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 300,
+            "concept_id": "C021"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C042"
+          },
+          {
+            "grams": 100,
+            "sku_ml": 100,
+            "concept_id": "C004"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C034"
+          }
+        ],
+        "steps_pl": [
+          "Pierś z kurczaka pokroić na cienkie paski, przyprawić przyprawą do kurczaka oraz solą i pieprzem. Smażyć na patelni na rozgrzanym oleju przez 10-12 minut, aż będzie złocista.",
+          "W międzyczasie, umyć i osuszyć sałatę oraz pokroić ją na mniejsze kawałki.",
+          "Gdy kurczak będzie gotowy, na tortilli położyć sałatę, następnie kawałki kurczaka, a na wierzch polać sosem czosnkowym.",
+          "Zwinąć tortillę w formie wrapa i podać na talerzu."
+        ]
+      },
+      "after": {
+        "title_pl": "Wrap z kurczakiem, sałatą i sosem czosnkowym",
+        "category": "lunch",
+        "dish_type": "Wrap",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 300,
+            "concept_id": "C021"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C042"
+          },
+          {
+            "grams": 100,
+            "sku_ml": 100,
+            "concept_id": "C004"
+          },
+          {
+            "grams": 120,
+            "concept_id": "C034"
+          },
+          {"concept_id": "C013", "grams": 10},
+          {"concept_id": "C010", "grams": 2},
+          {"concept_id": "C011", "grams": 1}
+        ],
+        "steps_pl": [
+          "Pokrój kurczaka w paski i dopraw solą oraz pieprzem. Usmaż na rozgrzanym oleju, aż mięso osiągnie 74°C w najgrubszym kawałku.",
+          "W międzyczasie, umyć i osuszyć sałatę oraz pokroić ją na mniejsze kawałki.",
+          "Gdy kurczak będzie gotowy, na tortilli położyć sałatę, następnie kawałki kurczaka, a na wierzch polać sosem czosnkowym.",
+          "Zwinąć tortillę w formie wrapa i podać na talerzu."
+        ]
+      }
+    },
+    "R065": {
+      "before": {
+        "title_pl": "Sałatka z tuńczykiem, jajkiem i czarnymi oliwkami",
+        "category": "lunch",
+        "dish_type": "Sałatka",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 200,
+            "concept_id": "C164"
+          },
+          {
+            "grams": 4,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C224"
+          },
+          {
+            "grams": 50,
+            "sku_ml": 50,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C040"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C042"
+          }
+        ],
+        "steps_pl": [
+          "Jajka ugotować na twardo, a następnie ostudzić, obrać i pokroić w ćwiartki.",
+          "W misce połączyć odsączonego tuńczyka, pokrojone oliwki, pokrojony ogórek oraz sałatę.",
+          "Dodać majonez do sałatki i dokładnie wymieszać.",
+          "Na końcu dodać pokrojone jajka, delikatnie wymieszać i doprawić do smaku solą oraz pieprzem."
+        ]
+      },
+      "after": {
+        "title_pl": "Sałatka z tuńczykiem, jajkiem i czarnymi oliwkami",
+        "category": "lunch",
+        "dish_type": "Sałatka",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 200,
+            "concept_id": "C164"
+          },
+          {
+            "grams": 200,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C224"
+          },
+          {
+            "grams": 50,
+            "sku_ml": 50,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C040"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C042"
+          },
+          {"concept_id": "C010", "grams": 2},
+          {"concept_id": "C011", "grams": 1}
+        ],
+        "steps_pl": [
+          "Jajka ugotować na twardo, a następnie ostudzić, obrać i pokroić w ćwiartki.",
+          "W misce połączyć odsączonego tuńczyka, pokrojone oliwki, pokrojony ogórek oraz sałatę.",
+          "Dodać majonez do sałatki i dokładnie wymieszać.",
+          "Na końcu dodać pokrojone jajka, delikatnie wymieszać i doprawić do smaku solą oraz pieprzem."
+        ]
+      }
+    },
+    "R069": {
+      "before": {
+        "title_pl": "Zupa krem z pomidorów z grzankami",
+        "category": "lunch",
+        "dish_type": "Soup",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 400,
+            "concept_id": "C039"
+          },
+          {
+            "grams": 500,
+            "sku_ml": 500,
+            "concept_id": "C007"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C036"
+          },
+          {
+            "grams": 30,
+            "sku_ml": 30,
+            "concept_id": "C004"
+          },
+          {
+            "grams": 5,
+            "concept_id": "C010"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C011"
+          },
+          {
+            "grams": 150,
+            "concept_id": "C035"
+          }
+        ],
+        "steps_pl": [
+          "Pokrój cebulę w drobną kostkę i zeszklij na patelni z odrobiną oleju.",
+          "Dodaj pokrojone pomidory oraz bulion do cebuli i gotuj na średnim ogniu przez około 20 minut.",
+          "Zblenduj całość na gładki krem, dodaj sos czosnkowy, sól i pieprz do smaku.",
+          "Na patelni przygotuj grzanki, podsmażając pokrojony chleb na maśle do złotego koloru.",
+          "Podawaj zupę gorącą, z grzankami na wierzchu."
+        ]
+      },
+      "after": {
+        "title_pl": "Zupa krem z pomidorów z grzankami",
+        "category": "lunch",
+        "dish_type": "Soup",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 400,
+            "concept_id": "C039"
+          },
+          {
+            "grams": 500,
+            "sku_ml": 500,
+            "concept_id": "C007"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C036"
+          },
+          {
+            "grams": 30,
+            "sku_ml": 30,
+            "concept_id": "C004"
+          },
+          {
+            "grams": 5,
+            "concept_id": "C010"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C011"
+          },
+          {
+            "grams": 150,
+            "concept_id": "C035"
+          },
+          {"concept_id": "C013", "grams": 10},
+          {"concept_id": "C015", "grams": 10}
+        ],
+        "steps_pl": [
+          "Pokrój cebulę w drobną kostkę i zeszklij na patelni z odrobiną oleju.",
+          "Dodaj pokrojone pomidory oraz bulion do cebuli i gotuj na średnim ogniu przez około 20 minut.",
+          "Zblenduj całość na gładki krem, dodaj sos czosnkowy, sól i pieprz do smaku.",
+          "Na patelni przygotuj grzanki, podsmażając pokrojony chleb na maśle do złotego koloru.",
+          "Podawaj zupę gorącą, z grzankami na wierzchu."
+        ]
+      }
+    },
+    "R078": {
+      "before": {
+        "title_pl": "Omlet na zimno w postaci rolady ze szpinakiem",
+        "category": "lunch",
+        "dish_type": "Omlet",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 4,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 150,
+            "concept_id": "C205"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C018"
+          },
+          {
+            "grams": 50,
+            "sku_ml": 50,
+            "concept_id": "C004"
+          }
+        ],
+        "steps_pl": [
+          "Ubij jajka w misce z dodatkiem soli i pieprzu, a następnie usmaż na patelni na maśle na złoty kolor.",
+          "Na usmażonym omlecie rozłóż równomiernie świeży szpinak i ser żółty, a następnie zroluj delikatnie.",
+          "Zawiniętego omleta umieść w lodówce na około 20 minut, aby się schłodził i stwardniał.",
+          "Pokrój omlet na plastry i podawaj z sosem czosnkowym jako dip."
+        ]
+      },
+      "after": {
+        "title_pl": "Omlet na zimno w postaci rolady ze szpinakiem",
+        "category": "lunch",
+        "dish_type": "Omlet",
+        "time_min": 40,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 200,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 150,
+            "concept_id": "C205"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C018"
+          },
+          {
+            "grams": 50,
+            "sku_ml": 50,
+            "concept_id": "C004"
+          },
+          {"concept_id": "C015", "grams": 10},
+          {"concept_id": "C010", "grams": 2},
+          {"concept_id": "C011", "grams": 1}
+        ],
+        "steps_pl": [
+          "Ubij jajka w misce z dodatkiem soli i pieprzu, a następnie usmaż na patelni na maśle na złoty kolor.",
+          "Na usmażonym omlecie rozłóż równomiernie świeży szpinak i ser żółty, a następnie zroluj delikatnie.",
+          "Zawiniętego omleta umieść w lodówce na około 20 minut, aby się schłodził i stwardniał.",
+          "Pokrój omlet na plastry i podawaj z sosem czosnkowym jako dip."
+        ]
+      }
+    },
+    "R079": {
+      "before": {
+        "title_pl": "Spring rollsy ze świeżymi warzywami i sosem orzechowym",
+        "category": "lunch",
+        "dish_type": "Spring Rolls",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 100,
+            "concept_id": "C040"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C038"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C193"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C201"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C329"
+          },
+          {
+            "grams": 10,
+            "concept_id": "C013"
+          }
+        ],
+        "steps_pl": [
+          "Przygotuj wszystkie składniki. Ogórka, paprykę, cukinię i sałatę pokrój w cienkie paski.",
+          "Na wilgotnym papierze ryżowym umieść po łyżce każdego z warzyw i składników do nadzienia.",
+          "Zwiń każdy spring roll, zaczynając od dolnej części, następnie zaginając boki, aż stworzy się mała paczuszka.",
+          "Wymieszaj masło orzechowe z olejem w miseczce, aby uzyskać sos, który podasz do spring rollsów.",
+          "Podawaj spring rollsy na talerzu, obok miseczki z sosem orzechowym."
+        ]
+      },
+      "after": {
+        "title_pl": "Spring rollsy ze świeżymi warzywami i sosem orzechowym",
+        "category": "lunch",
+        "dish_type": "Spring Rolls",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 100,
+            "concept_id": "C040"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C193"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C201"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C329"
+          },
+          {
+            "grams": 10,
+            "concept_id": "C013"
+          },
+          {"concept_id": "C043", "grams": 100},
+          {"concept_id": "C379", "grams": 60}
+        ],
+        "steps_pl": [
+          "Pokrój ogórek, czerwoną paprykę, cukinię i sałatę w cienkie paski.",
+          "Na wilgotnym papierze ryżowym umieść po łyżce każdego z warzyw i składników do nadzienia.",
+          "Zwiń każdy spring roll, zaczynając od dolnej części, następnie zaginając boki, aż stworzy się mała paczuszka.",
+          "Wymieszaj masło orzechowe z olejem w miseczce, aby uzyskać sos, który podasz do spring rollsów.",
+          "Podawaj spring rollsy na talerzu, obok miseczki z sosem orzechowym."
+        ]
+      }
+    },
+    "R081": {
+      "before": {
+        "title_pl": "Kanapka z pastą z awokado, pomidorem i jajkiem",
+        "category": "lunch",
+        "dish_type": "Kanapka",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 100,
+            "concept_id": "C035"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C039"
+          },
+          {
+            "grams": 50,
+            "sku_ml": 50,
+            "concept_id": "C001"
+          }
+        ],
+        "steps_pl": [
+          "Ugotuj jajka na twardo (około 10 minut), ostudź i obierz.",
+          "W międzyczasie przygotuj pastę z awokado: rozgnieć awokado (jeśli jest dostępne) i wymieszaj z majonezem, solą i pieprzem.",
+          "Chleb pszenny lub tostowy podpiecz na złoty kolor.",
+          "Na każdej kromce chleba rozłóż pastę z awokado, następnie pokrój ugotowane jajka na plasterki i ułóż na wierzchu.",
+          "Na koniec pokrój pomidory w plastry i ułóż na kanapkach.",
+          "Podawaj z ulubionymi przyprawami."
+        ]
+      },
+      "after": {
+        "title_pl": "Kanapka z pastą z awokado, pomidorem i jajkiem",
+        "category": "lunch",
+        "dish_type": "Kanapka",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 100,
+            "concept_id": "C035"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C039"
+          },
+          {
+            "grams": 50,
+            "sku_ml": 50,
+            "concept_id": "C001"
+          },
+          {"concept_id": "C378", "grams": 100},
+          {"concept_id": "C010", "grams": 2},
+          {"concept_id": "C011", "grams": 1}
+        ],
+        "steps_pl": [
+          "Ugotuj jajka na twardo (około 10 minut), ostudź i obierz.",
+          "Rozgnieć miąższ awokado i wymieszaj go z majonezem, solą oraz pieprzem.",
+          "Chleb pszenny lub tostowy podpiecz na złoty kolor.",
+          "Na każdej kromce chleba rozłóż pastę z awokado, następnie pokrój ugotowane jajka na plasterki i ułóż na wierzchu.",
+          "Na koniec pokrój pomidory w plastry i ułóż na kanapkach.",
+          "Podawaj od razu."
+        ]
+      }
+    },
+    "R096": {
+      "before": {
+        "title_pl": "Kanapki z domową pastą z makreli",
+        "category": "kolacja",
+        "dish_type": "Kanapki",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 200,
+            "concept_id": "C161"
+          },
+          {
+            "grams": 100,
+            "sku_ml": 100,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C010"
+          },
+          {
+            "grams": 1,
+            "concept_id": "C011"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C036"
+          },
+          {
+            "grams": 4,
+            "concept_id": "C035"
+          }
+        ],
+        "steps_pl": [
+          "Makrelę wędzoną przełożyć do miski i rozgnieść widelcem.",
+          "Dodać majonez, sól, pieprz i wymieszać całość, aż do uzyskania jednolitej pasty.",
+          "Cebulę drobno posiekaj i dodaj do pasty, dobrze wymieszaj.",
+          "Pokrój chleb na kromki, na każdej z nich rozsmaruj przygotowaną pastę.",
+          "Podawaj od razu lub wstaw do lodówki na chwilę, aby smaki się przegryzły."
+        ]
+      },
+      "after": {
+        "title_pl": "Kanapki z domową pastą z makreli",
+        "category": "kolacja",
+        "dish_type": "Kanapki",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 200,
+            "concept_id": "C161"
+          },
+          {
+            "grams": 100,
+            "sku_ml": 100,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C010"
+          },
+          {
+            "grams": 1,
+            "concept_id": "C011"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C036"
+          },
+          {
+            "grams": 120,
+            "concept_id": "C035"
+          }
+        ],
+        "steps_pl": [
+          "Makrelę wędzoną przełożyć do miski i rozgnieść widelcem.",
+          "Dodać majonez, sól, pieprz i wymieszać całość, aż do uzyskania jednolitej pasty.",
+          "Cebulę drobno posiekaj i dodaj do pasty, dobrze wymieszaj.",
+          "Pokrój chleb na kromki, na każdej z nich rozsmaruj przygotowaną pastę.",
+          "Podawaj od razu lub wstaw do lodówki na chwilę, aby smaki się przegryzły."
+        ]
+      }
+    },
+    "R103": {
+      "before": {
+        "title_pl": "Ryba (dorsz/mintaj) pieczona w folii z cytryną i ziołami",
+        "category": "kolacja",
+        "dish_type": "Casserole",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 300,
+            "concept_id": "C155"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C235"
+          },
+          {
+            "grams": 10,
+            "concept_id": "C208"
+          },
+          {
+            "grams": 30,
+            "concept_id": "C036"
+          },
+          {
+            "grams": 5,
+            "concept_id": "C011"
+          },
+          {
+            "grams": 10,
+            "concept_id": "C014"
+          }
+        ],
+        "steps_pl": [
+          "Nagrzej piekarnik do 200 stopni Celsjusza.",
+          "Na dużym kawałku folii aluminiowej ułóż filet z dorsza lub mintaja.",
+          "Skrop rybę oliwą z oliwek, a następnie posyp solą i pieprzem.",
+          "Pokrój cytrynę na plastry i ułóż je na rybie.",
+          "Posyp świeżymi ziołami, takimi jak koper lub natka pietruszki.",
+          "Zamknij folię, tworząc szczelny pakunek, aby ryba mogła się piec we własnym soku.",
+          "Umieść pakunek na blasze i piecz przez około 20-25 minut.",
+          "Po upieczeniu ostrożnie otwórz folię, aby uniknąć pary, i podawaj na talerzu."
+        ]
+      },
+      "after": {
+        "title_pl": "Dorsz pieczony w folii z cytryną i natką pietruszki",
+        "category": "kolacja",
+        "dish_type": "Casserole",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 300,
+            "concept_id": "C155"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C235"
+          },
+          {
+            "grams": 10,
+            "concept_id": "C208"
+          },
+          {
+            "grams": 30,
+            "concept_id": "C036"
+          },
+          {
+            "grams": 5,
+            "concept_id": "C011"
+          },
+          {
+            "grams": 10,
+            "concept_id": "C014"
+          },
+          {"concept_id": "C010", "grams": 2}
+        ],
+        "steps_pl": [
+          "Nagrzej piekarnik do 200 stopni Celsjusza.",
+          "Na dużym kawałku folii ułóż filet z dorsza.",
+          "Skrop rybę oliwą z oliwek, a następnie posyp solą i pieprzem.",
+          "Pokrój cytrynę na plastry i ułóż je na rybie.",
+          "Posyp posiekaną natką pietruszki.",
+          "Zamknij folię, tworząc szczelny pakunek, aby ryba mogła się piec we własnym soku.",
+          "Umieść pakunek na blasze i piecz przez około 20-25 minut.",
+          "Po upieczeniu ostrożnie otwórz folię, aby uniknąć pary, i podawaj na talerzu."
+        ]
+      }
+    },
+    "R104": {
+      "before": {
+        "title_pl": "Sałatka z wędzonym kurczakiem, ananasem i kukurydzą",
+        "category": "kolacja",
+        "dish_type": "Salad",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 200,
+            "concept_id": "C021"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C255"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C218"
+          },
+          {
+            "grams": 50,
+            "sku_ml": 50,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C010"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C011"
+          }
+        ],
+        "steps_pl": [
+          "Ugotuj pierś z kurczaka i pokrój ją w kostkę.",
+          "Zanurz kawałki wędzonego kurczaka w majonezie.",
+          "Pokrój świeżego ananasa na kawałki.",
+          "W dużej misce wymieszaj kurczaka, ananasa oraz kukurydzę.",
+          "Dopraw całość solą i pieprzem do smaku.",
+          "Podawaj sałatkę schłodzoną, dekorując świeżymi ziołami lub dodatkowym majonezem na wierzchu."
+        ]
+      },
+      "after": {
+        "title_pl": "Sałatka z gotowaną piersią kurczaka, ananasem i kukurydzą",
+        "category": "kolacja",
+        "dish_type": "Salad",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 200,
+            "concept_id": "C021"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C255"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C218"
+          },
+          {
+            "grams": 50,
+            "sku_ml": 50,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C010"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C011"
+          }
+        ],
+        "steps_pl": [
+          "Ugotuj pierś z kurczaka, aż w środku osiągnie 74°C. Ostudź i pokrój w kostkę.",
+          "Wymieszaj kawałki gotowanej piersi z majonezem.",
+          "Pokrój świeżego ananasa na kawałki.",
+          "W dużej misce wymieszaj kurczaka, ananasa oraz kukurydzę.",
+          "Dopraw całość solą i pieprzem do smaku.",
+          "Podawaj sałatkę schłodzoną."
+        ]
+      }
+    },
+    "R112": {
+      "before": {
+        "title_pl": "Naleśniki z mąki gryczanej z wędzonym łososiem",
+        "category": "kolacja",
+        "dish_type": "Naleśniki",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 100,
+            "concept_id": "C053"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 30,
+            "concept_id": "C015"
+          },
+          {
+            "grams": 150,
+            "concept_id": "C153"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C016"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C010"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C011"
+          }
+        ],
+        "steps_pl": [
+          "W misce wymieszaj mąkę gryczaną, jajka, sól oraz pieprz. Dodaj wody, aby uzyskać ciasto naleśnikowe o odpowiedniej konsystencji.",
+          "Na rozgrzanej patelni z niewielką ilością masła smaż naleśniki z obu stron na złoty kolor.",
+          "Zdejmij naleśniki z patelni, a następnie na każdym ułóż plastry wędzonego łososia oraz jogurt naturalny.",
+          "Zwiń naleśniki w rulon i podawaj od razu, przyozdobione świeżymi ziołami."
+        ]
+      },
+      "after": {
+        "title_pl": "Naleśniki z mąki gryczanej z wędzonym łososiem",
+        "category": "kolacja",
+        "dish_type": "Naleśniki",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 100,
+            "concept_id": "C053"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 30,
+            "concept_id": "C015"
+          },
+          {
+            "grams": 150,
+            "concept_id": "C153"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C016"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C010"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C011"
+          },
+          {"concept_id": "C384", "grams": 180}
+        ],
+        "steps_pl": [
+          "Wymieszaj mąkę gryczaną, jajka, wodę, sól i pieprz na gładkie ciasto naleśnikowe.",
+          "Na rozgrzanej patelni z niewielką ilością masła smaż naleśniki z obu stron na złoty kolor.",
+          "Zdejmij naleśniki z patelni, a następnie na każdym ułóż plastry wędzonego łososia oraz jogurt naturalny.",
+          "Zwiń naleśniki w rulony i podawaj."
+        ]
+      }
+    },
+    "R118": {
+      "before": {
+        "title_pl": "Bułki grahamki z wędliną z piersi indyka i świeżym ogórkiem",
+        "category": "kolacja",
+        "dish_type": "Kanapki",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 100,
+            "concept_id": "C022"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C040"
+          },
+          {
+            "grams": 50,
+            "sku_ml": 50,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C059"
+          }
+        ],
+        "steps_pl": [
+          "Na bułkach grahamkach rozsmaruj równomiernie majonez.",
+          "Połóż na każdej bułce plastry wędliny z piersi indyka.",
+          "Pokrój świeżego ogórka w cienkie plastry i ułóż na wędlinie.",
+          "Złóż bułki na pół i podawaj."
+        ]
+      },
+      "after": {
+        "title_pl": "Bułki grahamki z pieczoną piersią indyka i świeżym ogórkiem",
+        "category": "kolacja",
+        "dish_type": "Kanapki",
+        "time_min": 45,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 100,
+            "concept_id": "C022"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C040"
+          },
+          {
+            "grams": 50,
+            "sku_ml": 50,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 200,
+            "concept_id": "C377"
+          }
+        ],
+        "steps_pl": [
+          "Upiecz pierś indyka do osiągnięcia 74°C w najgrubszej części. Ostudź i pokrój w cienkie plastry.",
+          "Przetnij grahamki i posmaruj majonezem.",
+          "Rozłóż plastry indyka i świeżego ogórka na bułkach, złóż i podawaj."
+        ]
+      }
+    },
+    "R130": {
+      "before": {
+        "title_pl": "Banoffee pie (ciasto bananowo-karmelowe na herbatnikach)",
+        "category": "deser",
+        "dish_type": "Ciasto",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 150,
+            "sku_ml": 150,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C046"
+          },
+          {
+            "grams": 200,
+            "concept_id": "C231"
+          },
+          {
+            "grams": 200,
+            "concept_id": "C100"
+          }
+        ],
+        "steps_pl": [
+          "Zacznij od rozdrobnienia herbatników (majonez użyj jako bazę do połączenia składników) i wyłóż nimi dno formy.",
+          "Stopniowo dodawaj masło do herbatników, a następnie wylej mieszankę na przygotowane dno.",
+          "Na to nałóż pokrojone banany oraz polej całość ogromną ilością śmietany.",
+          "Na koniec posyp ciasto cukrem, by stworzyć karmelowe wrażenie."
+        ]
+      },
+      "after": {
+        "title_pl": "Banoffee pie (ciasto bananowo-karmelowe na herbatnikach)",
+        "category": "deser",
+        "dish_type": "Ciasto",
+        "time_min": 85,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 120,
+            "concept_id": "C231"
+          },
+          {
+            "grams": 120,
+            "concept_id": "C101"
+          },
+          {"concept_id": "C381", "grams": 80},
+          {"concept_id": "C015", "grams": 35},
+          {"concept_id": "C382", "grams": 100}
+        ],
+        "steps_pl": [
+          "Rozkrusz herbatniki i połącz z roztopionym masłem. Dociśnij do dna dwóch naczyń i schładzaj przez 30 minut.",
+          "Rozprowadź na spodach masę kajmakową i przykryj plasterkami banana.",
+          "Ubij śmietankę, rozłóż na bananach i schłódź deser przez kolejne 30 minut."
+        ]
+      }
+    },
+    "R134": {
+      "before": {
+        "title_pl": "Galaretka wieloowocowa z kawałkami owoców",
+        "category": "deser",
+        "dish_type": "Dessert",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 10,
+            "concept_id": "C346"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C229"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C230"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C231"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C238"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C254"
+          }
+        ],
+        "steps_pl": [
+          "W pierwszej kolejności przygotuj żelatynę zgodnie z instrukcją na opakowaniu, rozpuszczając ją w gorącej wodzie.",
+          "Pokrój owoce (jabłka, gruszki, banany, maliny i papaję) na małe kawałki.",
+          "Wymieszaj przygotowaną żelatynę z pokrojonymi owocami, a następnie przelej do formy.",
+          "Umieść formę w lodówce na minimum 2 godziny, aż galaretka stężeje.",
+          "Po stężeniu, pokrój galaretkę w kwadraty i podawaj jako deser."
+        ]
+      },
+      "after": {
+        "title_pl": "Galaretka wieloowocowa z kawałkami owoców",
+        "category": "deser",
+        "dish_type": "Dessert",
+        "time_min": 150,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 10,
+            "concept_id": "C346"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C229"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C230"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C231"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C238"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C254"
+          },
+          {"concept_id": "C384", "grams": 350}
+        ],
+        "steps_pl": [
+          "Rozpuść żelatynę w odmierzonej gorącej wodzie według instrukcji na opakowaniu.",
+          "Pokrój owoce (jabłka, gruszki, banany, maliny i papaję) na małe kawałki.",
+          "Wymieszaj przygotowaną żelatynę z pokrojonymi owocami, a następnie przelej do formy.",
+          "Umieść formę w lodówce na minimum 2 godziny, aż galaretka stężeje.",
+          "Po stężeniu, pokrój galaretkę w kwadraty i podawaj jako deser."
+        ]
+      }
+    },
+    "R136": {
+      "before": {
+        "title_pl": "Sernik pieczony z brzoskwiniami z puszki",
+        "category": "deser",
+        "dish_type": "Casserole",
+        "time_min": 30,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 400,
+            "concept_id": "C117"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C046"
+          },
+          {
+            "grams": 100,
+            "sku_ml": 100,
+            "concept_id": "C001"
+          },
+          {
+            "grams": 2,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 200,
+            "concept_id": "C264"
+          },
+          {
+            "grams": 10,
+            "concept_id": "C348"
+          },
+          {
+            "grams": 5,
+            "concept_id": "C350"
+          }
+        ],
+        "steps_pl": [
+          "W misce połącz twaróg, cukier i majonez, następnie dokładnie wymieszaj.",
+          "Dodaj jajka i miksuj do uzyskania gładkiej masy.",
+          "Wsyp proszek do pieczenia oraz ekstrakt waniliowy, a następnie wymieszaj.",
+          "Przełóż masę do formy i wyrównaj.",
+          "Na masę serową ułóż brzoskwinie z puszki.",
+          "Piekarnik nagrzej do 180 stopni i piecz sernik przez około 25-30 minut, aż wierzch będzie złocisty.",
+          "Po upieczeniu odstaw do ostygnięcia i podawaj na zimno."
+        ]
+      },
+      "after": {
+        "title_pl": "Sernik pieczony z brzoskwiniami z puszki",
+        "category": "deser",
+        "dish_type": "Casserole",
+        "time_min": 100,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 400,
+            "concept_id": "C117"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C046"
+          },
+          {
+            "grams": 100,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 200,
+            "concept_id": "C264"
+          },
+          {
+            "grams": 5,
+            "concept_id": "C350"
+          }
+        ],
+        "steps_pl": [
+          "Zmiksuj twaróg z cukrem oraz ekstraktem waniliowym. Dodaj jajka i krótko wymieszaj.",
+          "Przełóż masę do niewielkiej formy wyłożonej papierem do pieczenia. Rozłóż na wierzchu odsączone i pokrojone brzoskwinie.",
+          "Piecz w 170°C, aż masa się zetnie. Zostaw do wystudzenia przed podaniem."
+        ]
+      }
+    },
+    "R150": {
+      "before": {
+        "title_pl": "Kogel-mogel",
+        "category": "deser",
+        "dish_type": "Krem",
+        "time_min": 10,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 2,
+            "concept_id": "C020"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C046"
+          },
+          {
+            "grams": 10,
+            "concept_id": "C047"
+          }
+        ],
+        "steps_pl": [
+          "Rozbij jajka i oddziel żółtka od białek.",
+          "W misce ubij żółtka z cukrem i miodem na gładką masę.",
+          "Podawaj schłodzone, można udekorować dodatkowo owocami."
+        ]
+      },
+      "after": {
+        "title_pl": "Kogel-mogel",
+        "category": "deser",
+        "dish_type": "Krem",
+        "time_min": 10,
+        "servings": 2,
+        "ingredients_data": [
+          {
+            "grams": 34,
+            "concept_id": "C383"
+          },
+          {
+            "grams": 50,
+            "concept_id": "C046"
+          },
+          {
+            "grams": 10,
+            "concept_id": "C047"
+          }
+        ],
+        "steps_pl": [
+          "Odmierz płynne pasteryzowane żółtko przeznaczone do bezpośredniego użycia.",
+          "Ubij żółtko z cukrem i miodem na gładką masę.",
+          "Rozdziel do dwóch naczyń i podawaj od razu."
+        ]
+      }
+    }
+  }
+}

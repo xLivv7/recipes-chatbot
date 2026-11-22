@@ -33,7 +33,15 @@ class RealDatabaseLactoseCurationTests(unittest.TestCase):
         try:
             client = curation.get_required_client(db)
             expected = (
-                curation.load_lactose_statuses(curation.LACTOSE_CONCEPT_POLICY_PATH, "concept_id"),
+                {
+                    **curation.load_lactose_statuses(curation.LACTOSE_CONCEPT_POLICY_PATH, "concept_id"),
+                    "C377": 1, "C378": 1, "C379": 1, "C380": 1,
+                    "C381": 0, "C382": 0, "C383": 1, "C384": 1,
+                    "C385": 1, "C386": 1, "C387": 1, "C388": None,
+                    "C390": None, "C391": 1, "C392": 0, "C394": None,
+                    "C395": 1, "C397": 1, "C398": 1, "C399": None,
+                    "C400": 0, "C401": 1, "C402": 1, "C403": 1,
+                },
                 curation.load_lactose_statuses(curation.WINIARY_SKU_LACTOSE_POLICY_PATH, "client_sku_id"),
             )
             self.assertEqual(self.snapshot(db, client.id), expected)

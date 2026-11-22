@@ -83,8 +83,16 @@ class RealDatabaseRecommendationTests(unittest.TestCase):
         self.assertEqual(volumes, {"WINIARY_BULION_DROBIOWY_160G": 500,
                                    "WINIARY_SOS_CZOSNKOWY_BUTELKA_300ML": 30})
         self.assertIn("500 ml gotowego wywaru", result["steps_pl"][0])
-        for field, expected in {"kcal": 353.75, "protein": 9.884, "fat": 12.003, "carbs": 52.418}.items():
+        for field, expected in {"kcal": 433.8, "protein": 9.929, "fat": 21.053, "carbs": 52.423}.items():
             self.assertAlmostEqual(result["nutrition_per_serving"][field], expected, places=6)
+
+    def test_r030_graham_roll_blocks_gluten_free_and_never_brands_as_ketchup(self):
+        result = self.recommendations.orchestrate_recipe("R030")
+        self.assertEqual({item["concept_id"] for item in result["brandified_ingredients"]},
+                         {"C377", "C329", "C343"})
+        self.assertEqual(result["used_skus"], [])
+        with self.assertRaisesRegex(ValueError, "does not satisfy active preferences"):
+            self.recommendations.orchestrate_recipe("R030", restrictions=["gluten_free"])
 
     def test_vegan_recommendations_use_only_vegan_allowed_concepts(self):
         """Input: real vegan dinner query.

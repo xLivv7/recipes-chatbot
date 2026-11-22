@@ -7,6 +7,7 @@ database rebuild.
 
 import argparse
 import csv
+import json
 from pathlib import Path
 
 from sqlalchemy import inspect, text
@@ -15,6 +16,69 @@ from core.database import Client, ClientSku, DietPolicy, Ingredient, Nutrient, R
 
 
 CLIENT_NAME = "Winiary"
+CURATION_DIR = Path(__file__).resolve().parent / "curation"
+T032_CORRECTIONS = json.loads((CURATION_DIR / "t032_catalog_corrections.json").read_text(encoding="utf-8"))
+T032_FULL_CORRECTIONS = json.loads(
+    (CURATION_DIR / "t032_full_catalog_corrections.json").read_text(encoding="utf-8")
+)
+T032_CONCEPTS = T032_CORRECTIONS["concepts"] | T032_FULL_CORRECTIONS["concepts"]
+
+
+def curate_recipe_integrity(db):
+    """Apply the reviewed concept and recipe changes without overwriting later edits."""
+    new_concepts = 0
+    for concept_id, concept in T032_CONCEPTS.items():
+        expected = (
+            (Ingredient, {"name_pl": concept["name_pl"]}),
+            (Nutrient, concept["nutrients"]),
+            (DietPolicy, concept["policy"]),
+        )
+        rows = [db.get(model, concept_id, with_for_update=True) for model, _ in expected]
+        if all(row is None for row in rows):
+            db.add(Ingredient(id=concept_id, name_pl=concept["name_pl"]))
+            db.flush()
+            db.add(Nutrient(ingredient_id=concept_id, **concept["nutrients"]))
+            db.add(DietPolicy(ingredient_id=concept_id, **concept["policy"]))
+            new_concepts += 1
+        elif any(row is None or any(getattr(row, field) != value for field, value in values.items())
+                 for row, (_, values) in zip(rows, expected)):
+            raise ValueError(f"Review existing T032 concept {concept_id} before applying curation.")
+
+    for concept_id, correction in T032_FULL_CORRECTIONS["policy_corrections"].items():
+        policy = db.get(DietPolicy, concept_id, with_for_update=True)
+        if policy is None:
+            raise ValueError(f"Missing T032 diet policy {concept_id}.")
+        current = {field: getattr(policy, field) for field in correction["before"]}
+        if current == correction["after"]:
+            continue
+        if current != correction["before"]:
+            raise ValueError(f"Review existing T032 diet policy {concept_id} before applying curation.")
+        for field, value in correction["after"].items():
+            setattr(policy, field, value)
+
+    changed_recipes = 0
+    initial = T032_CORRECTIONS["recipes"]
+    full = T032_FULL_CORRECTIONS["recipes"]
+    for recipe_id in sorted(initial.keys() | full.keys()):
+        recipe = db.get(Recipe, recipe_id, with_for_update=True)
+        if recipe is None:
+            raise ValueError(f"Missing T032 recipe {recipe_id}.")
+        stages = [stage[recipe_id] for stage in (initial, full) if recipe_id in stage]
+        if len(stages) == 2 and stages[0]["after"] != stages[1]["before"]:
+            raise ValueError(f"T032 corrections disagree about the intermediate state of {recipe_id}.")
+        before, after = stages[0]["before"], stages[-1]["after"]
+        current = {field: getattr(recipe, field) for field in before}
+        if current == after:
+            continue
+        if all(current != stage["before"] for stage in stages):
+            raise ValueError(f"Review existing T032 recipe {recipe_id} before applying curation.")
+        for field, value in after.items():
+            if value != current[field]:
+                setattr(recipe, field, value)
+        changed_recipes += 1
+    return new_concepts, changed_recipes
+
+
 # Authored volumes for the two-serving recipes reviewed in T030.
 # The original gram amount is retained for the generic or other gram-based variant.
 RECIPE_VOLUMES_ML = {
@@ -38,6 +102,13 @@ def curate_recipe_volumes(db):
         raise ValueError("Missing recipes for volume curation.")
     changes = []
     for recipe in recipes:
+        # The reviewed versions already include the applicable volume curation.
+        if recipe.servings == 2 and any(
+            recipe.ingredients_data == correction["after"]["ingredients_data"]
+            for stage in (T032_CORRECTIONS, T032_FULL_CORRECTIONS)
+            if (correction := stage["recipes"].get(recipe.id))
+        ):
+            continue
         amounts = targets[recipe.id]
         ingredients = [dict(item) for item in recipe.ingredients_data]
         found = set()
@@ -62,7 +133,6 @@ def curate_recipe_volumes(db):
 
 BROTH_CONCEPT_ID = "C007"
 VEGETABLE_BROTH_SKU_ID = "WINIARY_BULION_WARZYWNY_SLOIK_160G"
-CURATION_DIR = Path(__file__).resolve().parent / "curation"
 GLUTEN_UNSAFE_CONCEPTS_PATH = CURATION_DIR / "gluten_unsafe_concepts.csv"
 WINIARY_SKU_GLUTEN_POLICY_PATH = CURATION_DIR / "winiary_sku_gluten_policy.csv"
 GLUTEN_POLICY_MAX_CONCEPT_NUMBER = 376
@@ -178,6 +248,11 @@ def curate_lactose_free_policies(db, client_id):
     concept_statuses = load_lactose_statuses(LACTOSE_CONCEPT_POLICY_PATH, "concept_id")
     sku_statuses = load_lactose_statuses(WINIARY_SKU_LACTOSE_POLICY_PATH, "client_sku_id")
     ingredient_ids = {row.id for row in db.query(Ingredient).all()}
+    concept_statuses.update({
+        concept_id: concept["policy"]["is_lactose_free"]
+        for concept_id, concept in T032_CONCEPTS.items()
+        if concept_id in ingredient_ids
+    })
     policies = db.query(DietPolicy).all()
     skus = db.query(ClientSku).filter(ClientSku.client_id == client_id).all()
     validate_lactose_policy_ids(concept_statuses, ingredient_ids, "concept")
@@ -246,6 +321,8 @@ def curate_gluten_free_concepts(db):
     unexpected_ids = []
     for policy in policies:
         concept_id = str(policy.ingredient_id or "").strip()
+        if concept_id in T032_CONCEPTS:
+            continue
         try:
             concept_number = int(concept_id.removeprefix("C"))
         except ValueError:
@@ -261,7 +338,11 @@ def curate_gluten_free_concepts(db):
         )
 
     for policy in policies:
-        policy.is_gluten_free = 0 if policy.ingredient_id in unsafe_concept_ids else 1
+        reviewed = T032_CONCEPTS.get(policy.ingredient_id)
+        if reviewed is None:
+            policy.is_gluten_free = 0 if policy.ingredient_id in unsafe_concept_ids else 1
+        else:
+            policy.is_gluten_free = reviewed["policy"]["is_gluten_free"]
 
 
 def load_gluten_free_sku_statuses() -> dict[str, int]:
@@ -411,6 +492,7 @@ def apply_curation():
         curate_r120_steps(db)
         curate_concept_nutrition(db)
         curate_recipe_volumes(db)
+        curate_recipe_integrity(db)
 
         db.commit()
         print("Applied preference rules, diet policies, recipe and nutrient corrections.")
@@ -428,8 +510,14 @@ if __name__ == "__main__":
     mode.add_argument("--recipes-only", action="store_true", help="Apply only recipe instruction corrections.")
     mode.add_argument("--nutrition-only", action="store_true", help="Replay the four T007 nutrient corrections.")
     mode.add_argument("--volumes-only", action="store_true", help="Apply T030 recipe volume variants.")
+    mode.add_argument("--recipe-integrity-only", action="store_true",
+                      help="Replay the T032 catalog and recipe corrections.")
     args = parser.parse_args()
-    if args.volumes_only:
+    if args.recipe_integrity_only:
+        with SessionLocal.begin() as db:
+            concepts, recipes = curate_recipe_integrity(db)
+        print(f"T032: added {concepts} concepts and updated {recipes} recipes.")
+    elif args.volumes_only:
         with SessionLocal.begin() as db:
             changed = curate_recipe_volumes(db)
         print(f"T030: updated volume variants in {changed} recipes.")
