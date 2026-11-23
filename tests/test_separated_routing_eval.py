@@ -111,6 +111,8 @@ class SeparatedRoutingEvalTests(unittest.TestCase):
                 client.chat.completions.create.assert_called_once()
                 payload = dict(client.chat.completions.create.call_args.kwargs)
                 self.assertEqual(payload.pop("model"), model)
+                self.assertEqual(payload.pop("max_completion_tokens", None),
+                                 384 if model == "gpt-4.1" else None)
                 self.assertEqual(payload["tool_choice"], "auto")
                 self.assertEqual(payload["tools"][0]["function"]["name"], "get_recommendations")
                 payloads.append(payload)

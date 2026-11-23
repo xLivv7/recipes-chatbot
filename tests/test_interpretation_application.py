@@ -139,15 +139,16 @@ class InterpretationApplicationTests(unittest.TestCase):
             factory.return_value.__exit__.assert_called_once()
             legacy.assert_not_called()
 
-    def test_default_remains_legacy_and_misconfigured_modes_do_not_call_any_client(self):
+    def test_default_uses_accepted_v0_configuration_and_invalid_modes_do_not_call_any_client(self):
         raw = json.dumps(dict(diet="none", protein_preference="none", restrictions=[], nutrition_goal="standard", category="kolacja", top_n=3))
         with patch.object(main.client.chat.completions, "create", return_value=ir_reply(raw=raw, name="get_recommendations")) as legacy:
             with patch("main.OpenAI") as factory, patch("main.run_recommendation_tool", return_value={"query": {}, "recommendations": []}):
                 main.chat_with_bot("Podaj przepis", "Winiary")
                 legacy.assert_called_once()
                 factory.assert_not_called()
+                self.assertEqual(legacy.call_args.kwargs["model"], "gpt-4.1")
                 self.assertEqual(legacy.call_args.kwargs["tool_choice"], "auto")
-                self.assertNotIn("max_completion_tokens", legacy.call_args.kwargs)
+                self.assertEqual(legacy.call_args.kwargs["max_completion_tokens"], 384)
         for kwargs in (dict(interpretation_mode="unknown"), dict(interpretation_client=fake_client())):
             with self.subTest(kwargs=kwargs), patch.object(main.client.chat.completions, "create") as legacy, self.assertRaises(ValueError):
                 main.chat_with_bot("Podaj przepis", "Winiary", **kwargs)

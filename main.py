@@ -20,7 +20,7 @@ from core.local_routing import route_local_request
 
 load_dotenv()
 
-client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"), max_retries=0, timeout=60)
 
 NO_TOOL_RESPONSE = (
     "Nie wyszukano przepisów. Możesz ponownie opisać posiłek i swoje wymagania. "
@@ -115,20 +115,24 @@ def run_recommendation_tool(function_args: dict) -> dict:
     return normalize_recommendations_output(raw_data)
 
 
-DEFAULT_ROUTING_MODEL = "gpt-4o-mini"
-VERIFICATION_ROUTING_MODEL = "gpt-4.1"
-ROUTING_MODELS = (DEFAULT_ROUTING_MODEL, VERIFICATION_ROUTING_MODEL)
+DEFAULT_ROUTING_MODEL = "gpt-4.1"
+LEGACY_ROUTING_MODEL = "gpt-4o-mini"
+VERIFICATION_ROUTING_MODEL = DEFAULT_ROUTING_MODEL
+ROUTING_MODELS = (DEFAULT_ROUTING_MODEL, LEGACY_ROUTING_MODEL)
+MVP_MAX_COMPLETION_TOKENS = 384
 
 
 def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="local_first",
-                  interpretation_client=None, diagnostics=None, routing_model=DEFAULT_ROUTING_MODEL) -> str:
+                  interpretation_client=None, diagnostics=None, routing_model=None) -> str:
     facts_mode = interpretation_mode in {"facts_v1", "facts_checked_v1"}
     checked = interpretation_mode == "facts_checked_v1"
     if not facts_mode and interpretation_mode not in {"legacy", "local_first"}:
         raise ValueError("Unknown interpretation mode")
     if interpretation_client is not None and not facts_mode:
         raise ValueError("An interpretation client requires a facts mode")
-    if routing_model not in ROUTING_MODELS or (facts_mode and routing_model != DEFAULT_ROUTING_MODEL):
+    if routing_model is None:
+        routing_model = DEFAULT_ROUTING_MODEL if interpretation_mode == "local_first" else LEGACY_ROUTING_MODEL
+    if routing_model not in ROUTING_MODELS or (facts_mode and routing_model != LEGACY_ROUTING_MODEL):
         raise ValueError("Unsupported routing model for this interpretation mode")
     trace = diagnostics if diagnostics is not None else {}
     trace.clear()
@@ -173,10 +177,14 @@ def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="lo
             {"role": "system", "content": build_system_prompt(brand_name)},
             {"role": "user", "content": user_message},
         ]
+        model_options = {}
+        if routing_model == DEFAULT_ROUTING_MODEL:
+            model_options["max_completion_tokens"] = MVP_MAX_COMPLETION_TOKENS
         try:
             response = client.chat.completions.create(
                 model=routing_model, messages=messages, tools=RECIPE_TOOLS,
                 tool_choice="auto", parallel_tool_calls=False, temperature=0.1,
+                **model_options,
             )
         except APIError as exc:
             logging.getLogger(__name__).warning("LLM API failure: %s", type(exc).__name__)

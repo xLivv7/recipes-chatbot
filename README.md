@@ -19,7 +19,7 @@ pozostają kierunkiem dalszego rozwoju.
 ## Obecna architektura
 
 Zapytanie po polsku → lokalna kontrola zakresu → lokalna interpretacja
-jednoznacznych próśb lub model V0 → walidacja → deterministyczne rekomendacje i SKU
+jednoznacznych próśb lub GPT-4.1 z kontraktem V0 → walidacja → deterministyczne rekomendacje i SKU
 → obliczenie makro → lokalny renderer.
 
 Backend korzysta z Python, SQLAlchemy i PostgreSQL. Zapytania poza lokalną
@@ -36,7 +36,8 @@ w repozytorium. Dane są poza Git; sam klon nie odtworzy katalogu.
 venv\Scripts\python.exe main.py
 ```
 
-Uruchomienie wysyła zapytanie przykładowe do API i może naliczyć koszt.
+Domyślnie aplikacja używa GPT-4.1 z limitem odpowiedzi 384 tokenów dla
+zapytań przekazanych do API. Przykładowe zapytanie może naliczyć koszt.
 Przykład jest zapisany w `main.py`; nie jest to interaktywna konsola.
 Stan bazowy opisuje [raport](docs/reports/baseline_2026-10-22.md).
 

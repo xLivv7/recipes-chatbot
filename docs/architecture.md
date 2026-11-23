@@ -11,9 +11,10 @@ Domyślny tryb `local_first` działa po T031:
 1. `main.chat_with_bot` sprawdza lokalne reguły alergii i wykluczeń.
 2. Dla prośby w całości rozpoznanej lokalnie aplikacja przygotowuje argumenty
    lub wykrywa sprzeczność i kończy bez wyszukania.
-3. Dla pozostałych próśb model V0 otrzymuje zapytanie, prompt i schemat
+3. Dla pozostałych próśb GPT-4.1 otrzymuje zapytanie, prompt V0 i schemat
    `get_recommendations`. Aplikacja wymaga pojedynczego znanego wywołania.
-   Obie ścieżki stosują ten sam walidator argumentów.
+   Limit odpowiedzi modelu wynosi 384 tokeny. Obie ścieżki stosują ten sam
+   walidator argumentów.
 4. Backend filtruje przepisy, wybiera SKU, liczy makro i porządkuje wyniki.
 5. Normalizacja przygotowuje payload, a lokalny renderer tworzy odpowiedź.
 
