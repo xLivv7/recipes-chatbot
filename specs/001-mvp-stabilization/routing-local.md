@@ -114,6 +114,7 @@ Całą próbę rozwojową wykonano bez wywołań API.
 Zamrożony kandydat jest wskazany w prywatnym planie kampanii T034. Plan
 obejmuje 696 ocen, zapisuje hash katalogu i używa jawnego `local_first`
 w application. Raw mierzy V0. Użycie holdoutu przy przygotowaniu planu
-służy wyłącznie ustaleniu harmonogramu i liczby wywołań. Wyniki
-odtworzenia rozwojowego pozwalają przejść do pomiaru. Kryteria akceptacji
-rozstrzygnie nowa kampania. [Zamrożony plan](../../dokumentacja%20pracy/T033_20261123/routing_campaign_01/plan.json).
+służyło wyłącznie ustaleniu harmonogramu i liczby wywołań. Kampania T034
+potwierdziła wynik regresji. Na holdoucie poprawność i stabilność pozostały
+poniżej progów. [Zamrożony plan](../../dokumentacja%20pracy/T033_20261123/routing_campaign_01/plan.json)
+· [Wynik T034](verification.md#t034--ponowny-pomiar-routingu).

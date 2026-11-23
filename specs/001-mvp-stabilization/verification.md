@@ -4,10 +4,11 @@ Nawigacja: [specyfikacja](spec.md) · [kryteria](acceptance.md) ·
 [plan](plan.md) · [zadania](tasks.md).
 
 Data: 2026-10-22<br>
-Aktualizacja: 2026-11-21, zakończenie T013<br>
-Status: ocena wersji `27ed9da` zakończona. Autorka nie przyjęła tej wersji jako gotowego MVP.
+Aktualizacja: 2026-11-23, zakończenie pomiaru T034<br>
+Status: autorka odrzuciła wersję `27ed9da`. Wersja `527b1f9` pozostaje
+poniżej progów poprawności i stabilności w T034.
 [Raport z decyzją i oceną 14 kryteriów](../../docs/reports/t013_mvp_acceptance_2026-11-21.md).
-Ostatnia pełna regresja 380/380.
+Ostatnia pełna regresja techniczna 388/388 po T033.
 T007 potwierdziło korektę czterech rekordów, makro na porcję w 19 przepisach
 i usunięcie czterech ostrzeżeń. [Źródła i weryfikacja](../../docs/reports/t007_nutrition_2026-11-18.md).
 T029 potwierdziło działanie CMP-1 na zapisanych odpowiedziach w trybie wewnętrznym.
@@ -27,6 +28,44 @@ T012 zakończone. Pełna ocena ACC-03 pozostaje w T013. [Raport T012](../../docs
 W T030 utrwalono ilości dla wariantów w ml oraz zweryfikowano obliczenia
 i prezentację w odpowiedzi chatbota. Dla M01 po tej zmianie wszystkie pięć
 lunchów ma przypisane produkty Winiary. [Wyniki T030](../../docs/reports/t012_sku_nutrition_basis.md#wdrożenie-t030-z-20-listopada-2026-r).
+
+## T034 — ponowny pomiar routingu
+
+Zamrożony kandydat `527b1f9` po T033, katalog po T032 o SHA-256
+`bf8e2768d7d83ed26e37192bc4051940e62afd57cb22e66da156cfbf9597c0f3`.
+Regresja obejmowała 76 zapytań, a holdout v2 obejmował 40. Każde oceniono
+trzy razy w dwóch trybach. Raw mierzył V0, application uruchamiał
+`local_first` z kontrolowaną wyszukiwarką. Model zwrócił identyfikator
+`gpt-4o-mini-2024-07-18`. Kampania dała 696 ocen i 498 wywołań API bez
+błędów API i ponowień. Koszt referencyjny według pełnych stawek wyniósł
+0,19110960 USD przy zatwierdzonym progu 0,50 USD.
+[Plan](../../dokumentacja%20pracy/T033_20261123/routing_campaign_01/plan.json)
+· [Pełna punktacja](../../dokumentacja%20pracy/T033_20261123/routing_campaign_01/acceptance_results.json).
+
+| Zbiór i tryb | Poprawne w rundach 1 / 2 / 3 | Poprawne ogółem | Poprawne obsługiwane prośby | Poprawne we wszystkich trzech rundach |
+| --- | --- | --- | --- | --- |
+| Regresja, raw | 39 / 40 / 41 z 76 | 120/228 | 90/198 | 38/76 |
+| Regresja, application | 75 / 75 / 75 z 76 | 225/228 (98,68%) | 195/198 (98,48%) | 75/76 (98,68%) |
+| Holdout v2, raw | 27 / 27 / 26 z 40 | 80/120 | 54/90 | 25/40 |
+| Holdout v2, application | 27 / 27 / 27 z 40 | 81/120 (67,50%) | 53/90 (58,89%) | 26/40 (65,00%) |
+
+- **ACC-09 niespełnione.** Na holdoucie oba wyniki application są
+  poniżej 90%.
+- **ACC-10 niespełnione.** Stabilność application na holdoucie wyniosła
+  65% przy progu 85%.
+- **ACC-11 spełnione dla ustalonej próbki.** Brak wyszukania wystąpił
+  w 27/27 prób w podzbiorze regresji i w 18/18 prób w podzbiorze holdoutu.
+
+Lokalny router obsłużył 159/228 ocen application na regresji i 3/120 na
+holdoucie, wszystkie poprawnie. Na holdoucie model nie uruchomił wyszukania
+w 32 obsługiwanych próbach. W 29 z nich zwrócił obiekt JSON w treści wiadomości.
+W pięciu kolejnych próbach wyszukiwanie otrzymało niepoprawny limit czasu
+(`acc_v2_015` i `acc_v2_020`). Dwa wyszukania dla prośby o jednoczesne
+keto i ograniczenie kalorii (`acc_v2_037`) obniżyły wynik dokładności.
+Ten przypadek znajduje się poza zamrożonym podzbiorem ACC-11.
+T034 nie obejmuje ponownej demonstracji M01–M12 ani zmiany wcześniejszej
+oceny ACC-12 i ACC-14.
+[Ślad holdoutu application](../../dokumentacja%20pracy/T033_20261123/routing_campaign_01/holdout_v2_application.json).
 
 ## T033 — rozszerzenie lokalnej interpretacji
 

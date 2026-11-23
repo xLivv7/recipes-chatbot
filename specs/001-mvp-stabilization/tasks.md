@@ -10,13 +10,17 @@ Pozostałe stany: **gotowe do rozpoczęcia**, **w toku**, **oczekuje na zależno
 
 ## Teraz — poprawki po ocenie MVP
 
-- [ ] **T034 — ponowne sprawdzenie ACC-09–ACC-11.** Oczekuje na zgodę
-  na płatną kampanię dla zamrożonego kandydata po T033. Powtórzyć regresję
-  i holdout v2 po trzy razy w trybach raw i application. Po wyniku routingu
-  wrócić do demonstracji M01–M12 i oceny ACC-12 oraz ACC-14 na tym samym
-  kodzie i katalogu. [Plan i zasady ponownego pomiaru](routing-local.md#t033--rozszerzenie-lokalnego-routingu).
+Po pomiarze T034 wynik na holdoucie pozostaje poniżej progów poprawności
+i stabilności. Ponowna demonstracja M01–M12 oraz ocena ACC-12 i ACC-14
+na zamrożonym kandydacie pozostają do wykonania.
 
 ## Wykonane
+
+- [x] **T034 — ponowne sprawdzenie ACC-09–ACC-11.** Kampania kandydata
+  `527b1f9` ukończona. Uzyskano 696 ocen przy 498 wywołaniach API.
+  ACC-09 i ACC-10 spełniono na regresji, a holdout v2 pozostał poniżej
+  obu progów. W podzbiorach ACC-11 nie wykonano żadnego wyszukania.
+  [Wyniki i diagnoza](verification.md#t034--ponowny-pomiar-routingu).
 
 - [x] **T033 — rozszerzenie lokalnego routingu.** Objęto całe jednoznaczne
   prośby z przymiotnikowymi filtrami, doprecyzowaniem diety i białka
