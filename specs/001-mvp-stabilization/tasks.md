@@ -10,18 +10,32 @@ Pozostałe stany: **gotowe do rozpoczęcia**, **w toku**, **oczekuje na zależno
 
 ## Teraz — poprawki po ocenie MVP
 
-- [ ] **T037 — pomiar akceptacyjny GPT-4.1 z V0.** Przygotowanie.
-  Ocenić zamrożonego kandydata T036 na regresji i zatwierdzonym holdoucie
-  v2 w trzech rundach raw i application. Osobno wykonać trzy próby
-  `pilot_10` w application i sprawdzić prawidłowe wyszukanie deserów.
-  Zachować dotychczasowe etykiety oraz progi ACC-09–ACC-11.
-  [Plan pomiaru](routing-local.md#t037--pomiar-akceptacyjny-gpt-41).
-
-Po pomiarze T034 wynik na holdoucie pozostaje poniżej progów poprawności
-i stabilności. Ponowna demonstracja M01–M12 oraz ocena ACC-12 i ACC-14
-na zamrożonym kandydacie pozostają do wykonania.
+Wersja `fb715e0` uruchamia domyślnie GPT-4.1 z V0. Dowody routingu
+i demonstracji zebrano w raporcie końcowym. Pozostaje zapis decyzji
+autorki o przyjęciu MVP.
+[Raport końcowy](../../docs/reports/mvp_acceptance_2026-11-23.md).
 
 ## Wykonane
+
+- [x] **T039 — konfiguracja końcowa i raport MVP.** Domyślna ścieżka
+  używa GPT-4.1 z parametrami T037 i T038. Na rzeczywistej kopii katalogu
+  porównano wszystkie 12 odpowiedzi z demonstracją, a skróty żądań
+  M06 i M09 są identyczne z planem T038. Regresja 392/392, renderer 6/6.
+  [Raport ACC-01–ACC-14](../../docs/reports/mvp_acceptance_2026-11-23.md).
+
+- [x] **T038 — demonstracja M01–M12 i ocena jakości odpowiedzi.**
+  Wszystkie 12 scenariuszy zrealizowało oczekiwany przebieg na tym samym
+  kodzie, modelu i katalogu co T037. Karta A–H ma 62 pozytywne oceny,
+  34 pozycje nieadekwatne i zero ocen negatywnych. Potwierdzono zgodność
+  rekomendacji z ograniczeniami i makro na porcję. Ocenę jakości
+  przeprowadzono dla ACC-12, a pełny przebieg dla ACC-14.
+  [Wyniki demonstracji](verification.md#t038--demonstracja-m01m12-i-ocena-odpowiedzi).
+
+- [x] **T037 — pomiar akceptacyjny GPT-4.1 z V0.** Regresja application
+  228/228, holdout v2 application 111/120 oraz 87/90 wśród obsługiwanych
+  próśb. Stabilność holdoutu 37/40. Brak wyszukania w 45/45 próbach
+  objętych ACC-11. `pilot_10` przeszedł 3/3 na żywych odpowiedziach.
+  [Raport i pozostałe błędy](verification.md#t037--pomiar-akceptacyjny-gpt-41).
 
 - [x] **T036 — wybór kandydata i korekta preflight.** Do dalszej
   weryfikacji autorka wybrała `gpt-4.1` z V0. `pilot_10` przechodzi

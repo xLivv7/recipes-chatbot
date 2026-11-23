@@ -170,9 +170,9 @@ rozwojowych. Akceptacja ACC-09–ACC-11 wymaga osobnego pomiaru.
 
 ## T036 — kandydat i korekta kontroli wejścia
 
-Autorka wybrała `gpt-4.1` z V0 do dalszej weryfikacji. W bieżącej
-aplikacji model jest wybierany przez `routing_model`. Domyślne
-uruchomienie nadal używa `gpt-4o-mini`. Próba kandydata korzysta
+Autorka wybrała `gpt-4.1` z V0 do dalszej weryfikacji. W T036 model
+wybierano przez `routing_model`, a domyślne uruchomienie używało
+`gpt-4o-mini`. Próba kandydata korzystała
 z tego samego lokalnego routera, promptu i schematu `get_recommendations`.
 
 W `pilot_10` po „nie musi być bez laktozy” kontrola czytała „i nie
@@ -216,3 +216,11 @@ brak filtra laktozy i limitu czasu oraz jedno wyszukanie. Wynik
 diagnostyczny pozostaje poza mianownikami ACC-09–ACC-11.
 Realna demonstracja M01–M12 stanowi osobny etap.
 [Zamrożony plan](../../dokumentacja%20pracy/T037_20261123/routing_campaign_01/plan.json).
+
+Kampania potwierdziła spełnienie ACC-09–ACC-11 na obu zbiorach.
+`pilot_10` przeszedł 3/3 na żywych odpowiedziach. Kandydat
+`1a80a59` jest gotowy do ponownej demonstracji M01–M12.
+[Wyniki T037](verification.md#t037--pomiar-akceptacyjny-gpt-41).
+
+W T039 ustawiono GPT-4.1 jako domyślny model aplikacji. Zgodność z T038
+potwierdzono na aktualnym kodzie i kopii katalogu. [Raport końcowy](../../docs/reports/mvp_acceptance_2026-11-23.md).

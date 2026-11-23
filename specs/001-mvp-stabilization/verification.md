@@ -4,11 +4,13 @@ Nawigacja: [specyfikacja](spec.md) · [kryteria](acceptance.md) ·
 [plan](plan.md) · [zadania](tasks.md).
 
 Data: 2026-10-22<br>
-Aktualizacja: 2026-11-23, zakończenie pomiaru T034<br>
-Status: autorka odrzuciła wersję `27ed9da`. Wersja `527b1f9` pozostaje
-poniżej progów poprawności i stabilności w T034.
-[Raport z decyzją i oceną 14 kryteriów](../../docs/reports/t013_mvp_acceptance_2026-11-21.md).
-Ostatnia pełna regresja techniczna 388/388 po T033.
+Aktualizacja: 2026-11-23, raport końcowy T039<br>
+Status: konfiguracja `fb715e0` domyślnie używa GPT-4.1. Wyniki T037
+i T038 potwierdzono kontrolą równoważności T039. Decyzja autorki
+o akceptacji MVP pozostaje otwarta.
+[Końcowa ocena ACC-01–ACC-14](../../docs/reports/mvp_acceptance_2026-11-23.md)
+· [Historyczna decyzja T013](../../docs/reports/t013_mvp_acceptance_2026-11-21.md).
+Ostatnia pełna regresja techniczna 392/392 po T039.
 T007 potwierdziło korektę czterech rekordów, makro na porcję w 19 przepisach
 i usunięcie czterech ostrzeżeń. [Źródła i weryfikacja](../../docs/reports/t007_nutrition_2026-11-18.md).
 T029 potwierdziło działanie CMP-1 na zapisanych odpowiedziach w trybie wewnętrznym.
@@ -28,6 +30,74 @@ T012 zakończone. Pełna ocena ACC-03 pozostaje w T013. [Raport T012](../../docs
 W T030 utrwalono ilości dla wariantów w ml oraz zweryfikowano obliczenia
 i prezentację w odpowiedzi chatbota. Dla M01 po tej zmianie wszystkie pięć
 lunchów ma przypisane produkty Winiary. [Wyniki T030](../../docs/reports/t012_sku_nutrition_basis.md#wdrożenie-t030-z-20-listopada-2026-r).
+
+## T038 — demonstracja M01–M12 i ocena odpowiedzi
+
+Odtworzono katalog T037 do lokalnej bazy `recipes_t037_demo_20261123`
+z archiwum o SHA-256
+`bf8e2768d7d83ed26e37192bc4051940e62afd57cb22e66da156cfbf9597c0f3`.
+Użyto commita `1a80a59`, V0 i `gpt-4.1-2025-04-14`.
+M06 i M09 wykonały po jednym żywym wywołaniu modelu. Koszt
+referencyjny wyniósł 0,010178 USD przy progu 0,05 USD.
+[Plan](../../dokumentacja%20pracy/T038_20261123/demonstracja/plan.json)
+· [Odpowiedzi](../../dokumentacja%20pracy/T038_20261123/demonstracja/odpowiedzi.md).
+
+- M01–M08 wykonały po jednym rzeczywistym wyszukaniu. M08 zwrócił pustą
+  listę po zastosowaniu limitu jednej minuty. M09 zakończył się bez
+  wyszukania.
+- M10–M12 przeszły kontrolowane wstrzyknięcia błędów połączenia,
+  argumentów i renderowania. Użytkownik otrzymał MSG-05, MSG-06 i MSG-08.
+  Surowe wyjątki pozostały w logu.
+- We wszystkich 23 wyświetlonych pozycjach sprawdzono kategorie,
+  ograniczenia, ilości i SKU. W M06 obliczono ranking z 18
+  kwalifikujących się lunchów oraz potwierdzono kolejność R067 i R079.
+  Maksymalna różnica między wynikiem prezentowanym a niezależnym
+  rachunkiem makro wyniosła 0,05 jednostki. Walidator katalogu dał
+  0 błędów, 25 ostrzeżeń i 9 informacji.
+- Karta jakości A–H zawiera 62 pozycje „tak”, 34 „n/d” i zero „nie”.
+  Przegląd treści potwierdził kompletność składników i zgodność
+  instrukcji w ocenionej próbce. Zapisano drobną usterkę fleksyjną R116.
+
+Wynik techniczny spełnia ACC-12 i ACC-14 w uzgodnionym zestawie.
+Demonstrowane scenariusze potwierdziły również zgodność wymaganą przez
+ACC-01. Decyzję o przyjęciu MVP zapisuje autorka.
+[Karta oceny](../../dokumentacja%20pracy/T038_20261123/demonstracja/karta-oceny.md)
+· [Kontrole automatyczne](../../dokumentacja%20pracy/T038_20261123/demonstracja/automated_checks.json).
+
+## T037 — pomiar akceptacyjny GPT-4.1
+
+Kandydat `1a80a59` używał V0 z `gpt-4.1` w raw oraz `local_first`
+w application. API zwróciło `gpt-4.1-2025-04-14`. Zachowano katalog
+o SHA-256 `bf8e2768d7d83ed26e37192bc4051940e62afd57cb22e66da156cfbf9597c0f3`.
+Regresję i ponownie użyty holdout v2 oceniono w trzech rundach obu
+trybów. Osobna próba deseru obejmowała trzy dodatkowe oceny.
+Ukończono 699 ocen przy 501 wywołaniach, bez błędów API i ponowień.
+Koszt referencyjny według pełnych stawek wyniósł 2,573670 USD.
+[Plan](../../dokumentacja%20pracy/T037_20261123/routing_campaign_01/plan.json)
+· [Pełna punktacja](../../dokumentacja%20pracy/T037_20261123/routing_campaign_01/acceptance_results.json).
+
+| Zbiór i tryb | Poprawne w rundach 1 / 2 / 3 | Poprawne ogółem | Poprawne obsługiwane prośby | Przypadki poprawne 3/3 |
+| --- | --- | --- | --- | --- |
+| Regresja, raw | 75 / 75 / 75 z 76 | 225/228 | 198/198 | 75/76 |
+| Regresja, application | 76 / 76 / 76 z 76 | 228/228 (100%) | 198/198 (100%) | 76/76 (100%) |
+| Holdout v2, raw | 36 / 36 / 36 z 40 | 108/120 | 87/90 | 36/40 |
+| Holdout v2, application | 37 / 37 / 37 z 40 | 111/120 (92,50%) | 87/90 (96,67%) | 37/40 (92,50%) |
+
+ACC-09 i ACC-10 spełniono osobno na obu zbiorach. W podzbiorach ACC-11
+nie doszło do wyszukania w 27/27 próbach regresji i 18/18 próbach holdoutu.
+W `pilot_10` uzyskano 3/3 poprawne wywołania bez limitu czasu i filtra
+laktozy. Lokalne odtworzenie trzech zarejestrowanych odpowiedzi z prawdziwym
+katalogiem dało za każdym razem desery R134, R140 i R150.
+[Ślad na katalogu](../../dokumentacja%20pracy/T037_20261123/pilot_10_catalog_replay.json).
+
+Na holdoucie pozostało dziewięć błędów w trzech powtarzalnych przypadkach.
+W `acc_v2_005` model połączył dietę wegetariańską z wymaganą rybą.
+Walidator odrzucił argumenty. W `acc_v2_037` i `acc_v2_038` model
+uruchomił wyszukanie mimo prośby o dwa cele żywieniowe naraz. Tych dwóch
+przypadków nie było w ustalonym podzbiorze ACC-11. Wszystkie dziewięć
+błędów wliczono do ACC-09 i ACC-10. Demonstrację na tym kandydacie
+wykonano w [T038](#t038--demonstracja-m01m12-i-ocena-odpowiedzi).
+[Ślad application](../../dokumentacja%20pracy/T037_20261123/routing_campaign_01/holdout_v2_application.json).
 
 ## T034 — ponowny pomiar routingu
 
