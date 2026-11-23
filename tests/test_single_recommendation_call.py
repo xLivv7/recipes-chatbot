@@ -32,7 +32,7 @@ class SingleRecommendationCallTests(unittest.TestCase):
         data["recommendations"].append(second)
         with patch("main.client.chat.completions.create", return_value=self.tool_response(case)) as api:
             with patch("main.get_recommendations", return_value=data) as backend:
-                result = chat_with_bot(case["user_message"], "Winiary")
+                result = chat_with_bot(case["user_message"], "Winiary", interpretation_mode="legacy")
                 backend.assert_called_once_with(**case["expected"])
             api.assert_called_once()
             self.assertIs(api.call_args.kwargs["parallel_tool_calls"], False)
@@ -51,7 +51,8 @@ class SingleRecommendationCallTests(unittest.TestCase):
             with self.subTest(case=case_id), patch(
                     "main.client.chat.completions.create", return_value=self.tool_response(case, 2)) as api:
                 with patch("main.get_recommendations") as backend:
-                    self.assertEqual(chat_with_bot(case["user_message"], "Winiary"), INVALID_TOOL_RESPONSE)
+                    self.assertEqual(chat_with_bot(case["user_message"], "Winiary", interpretation_mode="legacy"),
+                                     INVALID_TOOL_RESPONSE)
                     backend.assert_not_called()
                 api.assert_called_once()
 

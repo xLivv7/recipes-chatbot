@@ -323,7 +323,8 @@ class InterpretationDiagnosticTests(unittest.TestCase):
             response = diagnostic.namespace(self.reply(slot))
             row = diagnostic.observation(slot, case, self.reply(slot))
             fake = Mock(chat=Mock(completions=Mock(create=Mock(return_value=response))))
-            kwargs = dict(interpretation_mode="facts_v1", interpretation_client=fake) if slot["variant"] == "IR1" else {}
+            kwargs = (dict(interpretation_mode="facts_v1", interpretation_client=fake)
+                      if slot["variant"] == "IR1" else dict(interpretation_mode="legacy"))
             with self.subTest(id=slot["id"], variant=slot["variant"]), patch.object(main, "client", fake), patch.object(main, "build_system_prompt", return_value=self.payloads[slot["payload"]]["messages"][0]["content"]), patch.object(main, "run_recommendation_tool", return_value={"query": {}, "recommendations": []}) as backend:
                 result = main.chat_with_bot(case["user_message"], "Winiary", **kwargs)
                 self.assertEqual(backend.call_count, row["application_replay"]["simulated_backend_calls"])

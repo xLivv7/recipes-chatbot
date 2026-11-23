@@ -28,6 +28,15 @@ W T030 utrwalono ilości dla wariantów w ml oraz zweryfikowano obliczenia
 i prezentację w odpowiedzi chatbota. Dla M01 po tej zmianie wszystkie pięć
 lunchów ma przypisane produkty Winiary. [Wyniki T030](../../docs/reports/t012_sku_nutrition_basis.md#wdrożenie-t030-z-20-listopada-2026-r).
 
+## T031 — weryfikacja poprawki routingu
+
+W odtworzeniu 228 prób application z regresji T013 uzyskano 182 poprawne
+oceny wobec 135 w legacy. Dla `intent_054` po zmianie każda z trzech prób
+wykonała jedno wyszukanie obiadu z oboma filtrami. Zachowano 27/27 decyzji
+bez wyszukania w podzbiorze ACC-11. Regresja techniczna przeszła 386/386.
+Ponowna ocena kryteriów wymaga kampanii opisanej w kontrakcie.
+[Szczegóły próby i plan ponownego pomiaru](routing-local.md).
+
 ## T013 — wynik pomiaru routingu
 
 Oceniono domyślną konfigurację legacy dla Winiary na commicie

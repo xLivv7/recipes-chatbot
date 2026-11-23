@@ -60,5 +60,6 @@ class CompletePromptExampleTests(unittest.TestCase):
             response = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(tool_calls=[call]))])
             with self.subTest(case=case_id), patch("main.client.chat.completions.create", return_value=response):
                 with patch("main.run_recommendation_tool") as backend, self.assertLogs("main", level="WARNING"):
-                    self.assertEqual(chat_with_bot(case["user_message"], "Winiary"), INVALID_TOOL_RESPONSE)
+                    self.assertEqual(chat_with_bot(case["user_message"], "Winiary", interpretation_mode="legacy"),
+                                     INVALID_TOOL_RESPONSE)
                     backend.assert_not_called()

@@ -6,16 +6,20 @@ implementacji [zadania](../specs/001-mvp-stabilization/tasks.md).
 
 ## Przepływ
 
-Domyślny tryb `legacy` korzysta z V0:
+Domyślny tryb `local_first` działa po T031:
 
 1. `main.chat_with_bot` sprawdza lokalne reguły alergii i wykluczeń.
-2. Model otrzymuje zapytanie, prompt i schemat `get_recommendations`.
-3. Aplikacja wymaga pojedynczego znanego wywołania i waliduje argumenty.
+2. Dla prośby w całości rozpoznanej lokalnie aplikacja przygotowuje argumenty
+   lub wykrywa sprzeczność i kończy bez wyszukania.
+3. Dla pozostałych próśb model V0 otrzymuje zapytanie, prompt i schemat
+   `get_recommendations`. Aplikacja wymaga pojedynczego znanego wywołania.
+   Obie ścieżki stosują ten sam walidator argumentów.
 4. Backend filtruje przepisy, wybiera SKU, liczy makro i porządkuje wyniki.
 5. Normalizacja przygotowuje payload, a lokalny renderer tworzy odpowiedź.
 
-Brak tool calla daje stały komunikat; tekst modelu nie zastępuje wywołania.
-Nie ma drugiego wywołania LLM redagującego dane przepisów.
+Brak wywołania w ścieżce modelowej daje stały komunikat. Tekst modelu
+pozostaje niewykonywalny. Tryb `legacy` służy do odtwarzania wcześniejszych
+pomiarów ścieżki V0. [Kontrakt T031](../specs/001-mvp-stabilization/routing-local.md).
 
 Po T026 istnieje wewnętrzny kandydat `facts_v1`, wybierany jawnie przez
 argument `interpretation_mode` funkcji `chat_with_bot`. Nie jest domyślnym
@@ -48,6 +52,7 @@ faktów przez rzeczywisty model pozostaje do pomiaru w T027.
 | [recommendation_preferences.py](../core/recommendation_preferences.py) | Słowniki i sprzeczności preferencji. |
 | [llm_tools.py](../core/llm_tools.py) i [tool_call_validation.py](../core/tool_call_validation.py) | Schemat i lokalna walidacja narzędzia. |
 | [request_safety.py](../core/request_safety.py) | Ograniczone reguły tekstowe przed modelem. |
+| [local_routing.py](../core/local_routing.py) | Rozpoznanie całej prośby i przygotowanie faktów do wspólnego kompilatora. |
 | [interpretation_contract.py](../core/interpretation_contract.py) | Wczytanie schematu IR-1, walidacja i budowanie żądania; bez SDK i bazy. |
 | [interpretation_compiler.py](../core/interpretation_compiler.py) | Czysta kompilacja zwalidowanych faktów do istniejących argumentów. |
 | [interpretation_adapter.py](../core/interpretation_adapter.py) | Granica SDK, metadane, protokół i diagnostyka; bez katalogu. |

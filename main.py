@@ -15,6 +15,7 @@ from core.request_safety import mentions_unsupported_allergy, mentions_unsupport
 from core.interpretation_contract import (CLIENT_CONFIGURATION, InterpretationConfigurationError,
                                           build_interpretation_request)
 from core.interpretation_adapter import empty_diagnostics, execute_interpretation_request
+from core.local_routing import route_local_request
 
 
 load_dotenv()
@@ -114,11 +115,11 @@ def run_recommendation_tool(function_args: dict) -> dict:
     return normalize_recommendations_output(raw_data)
 
 
-def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="legacy",
+def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="local_first",
                   interpretation_client=None, diagnostics=None) -> str:
     facts_mode = interpretation_mode in {"facts_v1", "facts_checked_v1"}
     checked = interpretation_mode == "facts_checked_v1"
-    if not facts_mode and interpretation_mode != "legacy":
+    if not facts_mode and interpretation_mode not in {"legacy", "local_first"}:
         raise ValueError("Unknown interpretation mode")
     if interpretation_client is not None and not facts_mode:
         raise ValueError("An interpretation client requires a facts mode")
@@ -155,6 +156,11 @@ def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="le
         function_args = outcome.arguments
         if outcome.action != "search" or function_args is None:
             raise RuntimeError("Invalid compiler result")
+    elif interpretation_mode == "local_first" and (local := route_local_request(user_message)) is not None:
+        trace["routing_source"] = "local"
+        if local.action == "no_search":
+            return NO_TOOL_RESPONSE
+        function_args = local.arguments
     else:
         messages = [
             {"role": "system", "content": build_system_prompt(brand_name)},

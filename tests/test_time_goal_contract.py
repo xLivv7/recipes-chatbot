@@ -52,7 +52,7 @@ class TimeGoalContractTests(unittest.TestCase):
         response = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(tool_calls=[call]))])
         with patch("main.client.chat.completions.create", return_value=response) as api:
             with patch("main.get_recommendations", return_value={"query": {}, "recommendations": []}) as backend:
-                chat_with_bot(case["user_message"], "Winiary")
+                chat_with_bot(case["user_message"], "Winiary", interpretation_mode="legacy")
                 backend.assert_called_once_with(**case["expected"])
             api.assert_called_once()
 

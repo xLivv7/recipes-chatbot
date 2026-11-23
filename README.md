@@ -18,14 +18,13 @@ pozostają kierunkiem dalszego rozwoju.
 
 ## Obecna architektura
 
-Zapytanie po polsku → lokalna kontrola zakresu → LLM wybierający narzędzie
-i argumenty → lokalna walidacja → deterministyczne rekomendacje i SKU
+Zapytanie po polsku → lokalna kontrola zakresu → lokalna interpretacja
+jednoznacznych próśb lub model V0 → walidacja → deterministyczne rekomendacje i SKU
 → obliczenie makro → lokalny renderer.
 
-Backend korzysta z Python, SQLAlchemy i PostgreSQL. Model interpretuje
-zapytanie; nie redaguje końcowych przepisów. Nie ma drugiego wywołania LLM
-z wynikami bazy ani wyszukiwania wektorowego. Szczegóły:
-[architektura](docs/architecture.md).
+Backend korzysta z Python, SQLAlchemy i PostgreSQL. Zapytania poza lokalną
+gramatyką interpretuje model. Końcowe przepisy formatuje renderer z danych
+katalogu. [Architektura](docs/architecture.md).
 
 ## Uruchomienie lokalne
 

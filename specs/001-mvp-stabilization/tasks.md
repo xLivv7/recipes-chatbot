@@ -10,22 +10,18 @@ Pozostałe stany: **gotowe do rozpoczęcia**, **w toku**, **oczekuje na zależno
 
 ## Teraz — poprawki po ocenie MVP
 
-- [ ] **T031 — poprawa kierowania zapytań do wyszukiwarki.** Gotowe do rozpoczęcia.
-  T013 wykazało 120 obsługiwanych próśb bez wyszukania, w tym 117 odpowiedzi z JSON-em
-  w treści wiadomości. Zacząć od zapisanego przypadku regresji `intent_054`.
-  Określić kontrakt decyzji i argumentów, przygotować małą próbę porównawczą
-  na danych rozwojowych i sprawdzić, czy obsługiwana prośba prowadzi do jednego
-  wyszukania z poprawnymi parametrami. Granice ACC-06 i ACC-11 obowiązują także
-  po zmianie. JSON z treści wiadomości pozostaje niewykonywalny.
-  Gotowe, gdy poprawka przechodzi regresję i uzgodnioną próbę porównawczą,
-  a jej zakres i sposób ponownego pomiaru ACC-09–11 są udokumentowane.
-  Jeśli holdout v2 posłuży do strojenia, przygotować nowy holdout do niezależnej oceny.
-  [Wynik routingu T013](verification.md#t013--wynik-pomiaru-routingu).
-
 Po poprawkach zamrozić nową parę kodu i katalogu oraz powtórzyć pomiary
 i scenariusze potrzebne do ponownej oceny zmienionych kryteriów.
 
 ## Wykonane
+
+- [x] **T031 — poprawa kierowania zapytań do wyszukiwarki.** Wdrożono lokalne
+  rozpoznawanie próśb objętych w całości gramatyką. Replay T013 poprawił wynik
+  z 135/228 do 182/228, a `intent_054` z 0/3 do 3/3, bez pogorszenia
+  poprawnych prób bazowych. Dla 27 prób ACC-11 zachowano brak wyszukania.
+  Regresja techniczna 386/386. Wykonano powtórkę M01–M12 offline na kopii
+  katalogu po T032. Wynik rozwojowy nie rozstrzyga ponownej akceptacji MVP.
+  [Kontrakt, wyniki i plan ponownego pomiaru](routing-local.md).
 
 - [x] **T032 — korekta danych receptur.** Przejrzano 180 receptur i wdrożono
   obie partie w `recipes_db`. Łącznie skorygowano 169 różnych receptur

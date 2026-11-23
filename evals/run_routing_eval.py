@@ -22,6 +22,8 @@ from openai import APIError, OpenAI
 import main as application
 from core.llm_tools import RECIPE_TOOLS
 from core.llm_response_validation import RESPONSE_VALIDATION_VERSION, response_failure_reason
+from core.local_routing import route_local_request
+from core.request_safety import mentions_unsupported_allergy, mentions_unsupported_exclusion
 from core.tool_call_validation import ToolArgumentsError, parse_recipe_tool_arguments
 from evals.run_llm_eval import (DEFAULT_CASES_PATH, DEFAULT_ROUTING_CASES_PATH,
                                FIELDS, load_cases, request_intent_response, score_case)
@@ -71,7 +73,8 @@ def observe_response(response):
     return observation
 
 
-def evaluate_case(case, mode, client, model="gpt-4o-mini", brand_name="Winiary", system_prompt=None):
+def evaluate_case(case, mode, client, model="gpt-4o-mini", brand_name="Winiary", system_prompt=None,
+                  *, application_router="legacy"):
     responses, backend_args, api_errors = [], [], []
     api_calls = 0
 
@@ -93,6 +96,7 @@ def evaluate_case(case, mode, client, model="gpt-4o-mini", brand_name="Winiary",
     proxy = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=capture)))
     guard = None
     app_response = None
+    diagnostics = {}
     try:
         with ExitStack() as overrides:
             if system_prompt is not None:
@@ -104,7 +108,8 @@ def evaluate_case(case, mode, client, model="gpt-4o-mini", brand_name="Winiary",
                 # Keep the actual guards, validator and dispatch; only stub lookup.
                 with patch.object(application, "client", proxy), patch.object(
                         application, "run_recommendation_tool", side_effect=backend_stub):
-                    app_response = application.chat_with_bot(case["user_message"], brand_name)
+                    app_response = application.chat_with_bot(case["user_message"], brand_name,
+                        interpretation_mode=application_router, diagnostics=diagnostics)
                 if app_response == application.UNSUPPORTED_ALLERGY_RESPONSE:
                     guard = "allergy"
                 elif app_response == application.UNSUPPORTED_EXCLUSION_RESPONSE:
@@ -114,8 +119,13 @@ def evaluate_case(case, mode, client, model="gpt-4o-mini", brand_name="Winiary",
     except APIError:
         pass
 
+    local = diagnostics.get("routing_source") == "local"
     observation = empty_observation()
-    if api_errors:
+    if local:
+        if api_calls or len(backend_args) > 1:
+            raise RuntimeError("Local routing used the API or dispatched more than once.")
+        observation["actual"] = backend_args[0] if backend_args else None
+    elif api_errors:
         observation.update(failure_stage="api", error=api_errors[0])
     elif responses:
         observation = observe_response(responses[0])
@@ -124,6 +134,8 @@ def evaluate_case(case, mode, client, model="gpt-4o-mini", brand_name="Winiary",
 
     if guard:
         effective_action = "no_tool"
+    elif local:
+        effective_action = "tool" if backend_args else "no_tool"
     elif observation["failure_stage"]:
         effective_action = "error"
     else:
@@ -140,7 +152,7 @@ def evaluate_case(case, mode, client, model="gpt-4o-mini", brand_name="Winiary",
                               if observation["model_action"] is not None else None)
     fields = {field: None for field in FIELDS}
     semantics_correct = None
-    if expected_action == "tool" and observation["arguments_valid"] is True:
+    if expected_action == "tool" and (observation["arguments_valid"] is True or local and backend_args):
         scored = score_case(case["expected"], observation["actual"])
         fields, semantics_correct = scored["field_results"], scored["passed"]
     stage = observation["failure_stage"]
@@ -155,6 +167,7 @@ def evaluate_case(case, mode, client, model="gpt-4o-mini", brand_name="Winiary",
     return {"id": case["id"], "user_message": case["user_message"],
             "expected_action": expected_action, "expected": case.get("expected"),
             **observation, "failure_stage": stage, "guard": guard,
+            "routing_source": "local" if local else "preflight" if guard else "model",
             "effective_action": effective_action, "decision_correct": decision_correct,
             "model_decision_correct": model_decision_correct, "semantics_correct": semantics_correct,
             "field_results": fields, "api_calls": api_calls, "backend_calls": len(backend_args),
@@ -218,11 +231,13 @@ def run_eval(args):
     # Application currently fixes this model; do not silently compare a different one.
     if args.mode == "application" and args.model != "gpt-4o-mini":
         raise ValueError("Application mode requires its configured model gpt-4o-mini.")
+    application_router = getattr(args, "application_router", "legacy")
     report = {"schema_version": 3, "evaluation_kind": f"separated_{args.mode}_routing",
               "dataset_role": dataset_role,
               "repeats": repeats,
               "scope": "routing_only_with_stubbed_recommendation_tool",
               "mode": args.mode, "dry_run": args.dry_run,
+              "application_router": application_router if args.mode == "application" else None,
               "created_at_utc": datetime.now(timezone.utc).isoformat(),
               "response_validation_version": RESPONSE_VALIDATION_VERSION,
               "model": args.model, "temperature": 0.1, "parallel_tool_calls": False,
@@ -232,22 +247,28 @@ def run_eval(args):
                                 for path in paths],
               "source_files": {name: hashlib.sha256((PROJECT_ROOT / name).read_bytes()).hexdigest()
                                for name in ("main.py", "core/request_safety.py", "core/tool_call_validation.py",
-                                            "core/llm_response_validation.py",
+                                            "core/llm_response_validation.py", "core/local_routing.py",
+                                            "core/interpretation_compiler.py",
                                             "evals/run_llm_eval.py", "evals/run_routing_eval.py")},
               "results": []}
     if args.dry_run:
-        # No API client or application call: guards can be planned locally.
-        from core.request_safety import mentions_unsupported_allergy, mentions_unsupported_exclusion
-        guarded = sum(mentions_unsupported_allergy(c["user_message"]) or
-                      mentions_unsupported_exclusion(c["user_message"]) for c in cases)
+        # Match application order to estimate the requests the model receives.
+        bypassed = 0
+        if args.mode == "application":
+            for case in cases:
+                message = case["user_message"]
+                if (mentions_unsupported_allergy(message) or mentions_unsupported_exclusion(message)
+                        or application_router == "local_first" and route_local_request(message) is not None):
+                    bypassed += 1
         report["summary"] = {"total": len(cases) * repeats, "planned_api_calls":
-                             (len(cases) - guarded if args.mode == "application" else len(cases)) * repeats}
+                             (len(cases) - bypassed) * repeats}
         return report
     load_dotenv()
     client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
     for attempt in range(1, repeats + 1):
         for index, case in enumerate(cases, 1):
-            result = evaluate_case(case, args.mode, client, args.model, args.brand_name)
+            result = evaluate_case(case, args.mode, client, args.model, args.brand_name,
+                                   application_router=application_router)
             report["results"].append({**result, "attempt": attempt})
             output = getattr(args, "output", None)
             if output:
@@ -275,6 +296,8 @@ def positive_int(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("raw", "application"), required=True)
+    parser.add_argument("--application-router", choices=("legacy", "local_first"), default="legacy",
+                        help="Application routing mode. Use local_first for the current chatbot.")
     parser.add_argument("--cases", type=Path, default=DEFAULT_CASES_PATH)
     parser.add_argument("--routing-cases", type=Path, default=DEFAULT_ROUTING_CASES_PATH)
     parser.add_argument("--guard-cases", type=Path, default=GUARD_CASES_PATH)
