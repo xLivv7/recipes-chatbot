@@ -4,10 +4,10 @@ Nawigacja: [specyfikacja](spec.md) · [kryteria](acceptance.md) ·
 [plan](plan.md) · [zadania](tasks.md).
 
 Data: 2026-10-22<br>
-Aktualizacja: 2026-11-23, raport końcowy T039<br>
-Status: konfiguracja `fb715e0` domyślnie używa GPT-4.1. Wyniki T037
-i T038 potwierdzono kontrolą równoważności T039. Decyzja autorki
-o akceptacji MVP pozostaje otwarta.
+Aktualizacja: 2026-11-23, przyjęcie MVP<br>
+Status: autorka przyjęła wersję `fb715e0` z domyślnym GPT-4.1
+i zamrożonym katalogiem. Wyniki T037 i T038 potwierdzono kontrolą
+równoważności T039.
 [Końcowa ocena ACC-01–ACC-14](../../docs/reports/mvp_acceptance_2026-11-23.md)
 · [Historyczna decyzja T013](../../docs/reports/t013_mvp_acceptance_2026-11-21.md).
 Ostatnia pełna regresja techniczna 392/392 po T039.

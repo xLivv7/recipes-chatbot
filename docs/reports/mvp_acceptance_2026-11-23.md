@@ -1,7 +1,7 @@
 # Raport końcowy stabilizacji MVP
 
-**23 listopada 2026 r.** Rekomendacja techniczna obejmuje przyjęcie wersji
-`fb715e0` jako lokalnego demonstratora asystenta kulinarnego dla Winiary.
+**23 listopada 2026 r.** Autorka przyjęła wersję `fb715e0` jako
+lokalny demonstrator asystenta kulinarnego dla Winiary.
 Oceniony zakres obejmuje interpretację próśb po polsku, wybór przepisów
 i produktów marki, obliczanie wartości odżywczych oraz prezentację wyników.
 Widget na stronie marki i usługa SaaS należą do kolejnego etapu.
@@ -106,6 +106,7 @@ jednej marki i konfiguracji określonej w raporcie.
 
 ## Decyzja autorki
 
-**Status: oczekuje na zapis decyzji autorki projektu.** Dowody techniczne
-wspierają przyjęcie wskazanej wersji w zakresie lokalnego demonstratora.
-Decyzja powinna wskazywać datę, commit i krótkie uzasadnienie.
+**Przyjęte 23 listopada 2026 r.** Autorka zaakceptowała wersję
+`fb715e0746fe2b83709fcfbc7b635a0c98a5a177` z GPT-4.1, kontraktem V0
+i zamrożonym katalogiem wskazanym w raporcie. Podstawę techniczną
+stanowią wyniki T037–T039 i powyższa ocena ACC-01–ACC-14.

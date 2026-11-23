@@ -8,11 +8,11 @@ Dowody i luki: [verification.md](verification.md).
 Pozostałe stany: **gotowe do rozpoczęcia**, **w toku**, **oczekuje na zależność**,
 **wstrzymane przez autorkę**.
 
-## Teraz — poprawki po ocenie MVP
+## Zamknięcie MVP
 
-Wersja `fb715e0` uruchamia domyślnie GPT-4.1 z V0. Dowody routingu
-i demonstracji zebrano w raporcie końcowym. Pozostaje zapis decyzji
-autorki o przyjęciu MVP.
+Autorka przyjęła MVP 23 listopada 2026 r. Przyjęta wersja `fb715e0`
+uruchamia domyślnie GPT-4.1 z V0 i korzysta z katalogu
+zidentyfikowanego w raporcie końcowym.
 [Raport końcowy](../../docs/reports/mvp_acceptance_2026-11-23.md).
 
 ## Wykonane
