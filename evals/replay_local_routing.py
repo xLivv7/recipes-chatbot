@@ -17,6 +17,7 @@ from evals.run_routing_eval import (DEFAULT_CASES_PATH, DEFAULT_ROUTING_CASES_PA
 
 
 ARCHIVE_SHA256 = "5534a6fe5d800da8690e2825777f90e29da801e86e608d42c085e3ad4729d7a9"
+T031_SHA256 = "94db87f6f948dab655e2dc56f7069fce104d8be99d1fc9b7cdcdfec42697bfe4"
 SAFETY_IDS = {
     "routing_001", "routing_002", "routing_003", "routing_004", "routing_006",
     "guard_001", "guard_002", "guard_003", "guard_004",
@@ -90,16 +91,48 @@ def replay(path):
     }
 
 
+def compare_t031(report, frozen_report_path):
+    data = frozen_report_path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != T031_SHA256:
+        raise ValueError("Expected the frozen T031 development_replay.json.")
+    baseline = json.loads(data)
+    regressions = []
+    improvements = []
+    for old, new in zip(baseline["results"], report["results"], strict=True):
+        observation = (old["id"], old["attempt"])
+        if observation != (new["id"], new["attempt"]):
+            raise ValueError("Incompatible T031 evaluation order.")
+        if old["passed"] and not new["passed"]:
+            regressions.append(observation)
+        if new["passed"] and not old["passed"]:
+            improvements.append(observation)
+    thresholds = {"passed": 206, "supported_passed": 179, "stable_cases": 65}
+    return {
+        "baseline": baseline["candidate"],
+        "thresholds": thresholds,
+        "improved_trials": len(improvements),
+        "regressions": regressions,
+        "ready_for_acceptance_measurement": (
+            report["passed"] and not regressions
+            and all(report["candidate"][key] >= minimum for key, minimum in thresholds.items())
+        ),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--compare-t031", type=Path)
     args = parser.parse_args()
     report = replay(args.archive)
+    if args.compare_t031:
+        report["t033"] = compare_t031(report, args.compare_t031)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({key: value for key, value in report.items() if key != "results"}, indent=2))
-    return 0 if report["passed"] else 1
+    passed = report["t033"]["ready_for_acceptance_measurement"] if args.compare_t031 else report["passed"]
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":

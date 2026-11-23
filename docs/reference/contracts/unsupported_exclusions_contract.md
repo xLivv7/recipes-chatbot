@@ -69,6 +69,11 @@ Wiadomosci ze znakami cytowania nie korzystaja z wyjatku lokalnej negacji;
 nie interpretujemy zakresu cytatow. Nie dotyczy to ochrony alergii:
 jej pierwszenstwo i rozpoznawanie wzmianek, takze zanegowanych, sa bez zmian.
 
+W T033 po przecinku listę może zamknąć pełna końcowa klauzula znosząca
+pojedynczy wymóg bez glutenu lub bez laktozy. Rozpoznawane są też formy
+przymiotnikowe. Cytaty, dodatkowe człony listy i jawne nieobsługiwane
+wykluczenia nadal podlegają wcześniejszym regułom.
+
 Przed T024 piec znanych przypadkow bylo falszywie blokowanych. Historyczne
 raporty T021/T023 zachowuja tamten wynik. Po T024 przechodza preflight;
 to nie dowod, ze model wywola narzedzie lub dobierze poprawne argumenty.

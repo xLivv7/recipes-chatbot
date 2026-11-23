@@ -59,7 +59,7 @@ wyszukaniu. Wszystkie trzy próby błędów dały oczekiwane komunikaty.
 
 ## Odtworzenie i ponowny pomiar ACC-09–ACC-11
 
-Odtworzenie porównania offline z katalogu projektu:
+Odtworzenie porównania offline w wersji T031 (commit `4e942c5`):
 
 ```powershell
 venv\Scripts\python.exe evals\replay_local_routing.py --archive 'dokumentacja pracy\T013_20261120_224518\routing_campaign_01\regression_application.jsonl' --output 'dokumentacja pracy\T031_20261122\development_replay.json'
@@ -84,3 +84,36 @@ venv\Scripts\python.exe evals\run_routing_eval.py --mode application --applicati
 
 Wykonany replay potwierdza działanie poprawki na utrwalonym materiale.
 Ponowna ocena ACC-09–ACC-11 i demonstracja MVP czekają na nowy pomiar.
+
+## T033 — rozszerzenie lokalnego routingu
+
+Po T031 pozostało 46 obsługiwanych prób bez wyszukania. Rozszerzono
+rozpoznawanie pełnych wypowiedzi o przymiotnikowe formy filtrów, wybrane
+frazy diety i białka oraz pojedyncze opcjonalne wykluczenia. „Rybna kolacja”
+wymaga ryby. „Kolacja bez mięsa, ale ryby mogą być” ustawia dietę
+pescetariańską z dowolnym źródłem białka zgodnym z dietą. „Kolacja bez
+glutenu, nie musi być bezlaktozowa” zachowuje wyłącznie filtr glutenu.
+Klauzule po przecinku są ograniczone do wskazanych form. Alergie i jawnie
+wymagane nieobsługiwane wykluczenia zatrzymuje preflight.
+
+| Miara | T031 | T033 | Próg rozwojowy |
+| --- | ---: | ---: | ---: |
+| Poprawne próby ogółem | 182/228 | 225/228 | 206/228 |
+| Poprawne obsługiwane prośby | 152/198 | 195/198 | 179/198 |
+| Poprawne we wszystkich trzech powtórzeniach | 59/76 | 75/76 | 65/76 |
+| Próby bez wyszukania w podzbiorze ACC-11 | 27/27 | 27/27 | 27/27 |
+
+Porównanie par po identyfikatorze próby wykazało 43 poprawy i zero regresji.
+Trzy pozostałe błędy to powtórzenia „daj coś keto”, czyli prośby bez wyraźnej
+kategorii posiłku. W tym przypadku aplikacja korzysta z V0. Holdout v2
+pozostał poza strojeniem. Pełna regresja przeszła 388/388 bez pominięć.
+Całą próbę rozwojową wykonano bez wywołań API.
+[Wyniki](../../dokumentacja%20pracy/T033_20261123/development_replay.json)
+· [Regresja techniczna](../../dokumentacja%20pracy/T033_20261123/regression.log).
+
+Zamrożony kandydat jest wskazany w prywatnym planie kampanii T034. Plan
+obejmuje 696 ocen, zapisuje hash katalogu i używa jawnego `local_first`
+w application. Raw mierzy V0. Użycie holdoutu przy przygotowaniu planu
+służy wyłącznie ustaleniu harmonogramu i liczby wywołań. Wyniki
+odtworzenia rozwojowego pozwalają przejść do pomiaru. Kryteria akceptacji
+rozstrzygnie nowa kampania. [Zamrożony plan](../../dokumentacja%20pracy/T033_20261123/routing_campaign_01/plan.json).

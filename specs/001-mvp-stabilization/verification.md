@@ -28,6 +28,14 @@ W T030 utrwalono ilości dla wariantów w ml oraz zweryfikowano obliczenia
 i prezentację w odpowiedzi chatbota. Dla M01 po tej zmianie wszystkie pięć
 lunchów ma przypisane produkty Winiary. [Wyniki T030](../../docs/reports/t012_sku_nutrition_basis.md#wdrożenie-t030-z-20-listopada-2026-r).
 
+## T033 — rozszerzenie lokalnej interpretacji
+
+Na 228 odtworzonych próbach z T013 nowy kod uzyskał 225/228 ogółem,
+195/198 dla obsługiwanych próśb i 75/76 przypadków poprawnych 3/3.
+Zachowano wszystkie poprawne próby T031 i blokady w 27 próbach ACC-11.
+To wynik rozwojowy, stan oceny wersji `27ed9da` pozostaje w raporcie T013.
+[Zakres i warunki kolejnej kampanii](routing-local.md#t033--rozszerzenie-lokalnego-routingu).
+
 ## T031 — weryfikacja poprawki routingu
 
 W odtworzeniu 228 prób application z regresji T013 uzyskano 182 poprawne

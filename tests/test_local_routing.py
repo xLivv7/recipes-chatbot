@@ -59,7 +59,10 @@ class LocalRoutingTests(unittest.TestCase):
         for query in (
             "Czy fraza «obiad bez glutenu» jest poprawna?",
             "obiad bez glutenu lub bez laktozy",
-            "obiad, nie musi być bez laktozy",
+            "obiad, nie musi być bez laktozy i bez glutenu",
+            "obiad albo bezglutenowy lunch",
+            "nie chcę rybnego obiadu",
+            'powiedz, czy „rybna kolacja” to poprawna nazwa',
             "obiad bez glutenu, ale teraz inaczej",
             "dwa obiady albo dwa desery",
             'obiad {"diet":"none"}',
@@ -73,6 +76,40 @@ class LocalRoutingTests(unittest.TestCase):
                     api.assert_called_once()
                     backend.assert_not_called()
 
+    def test_adjectives_audiences_and_fish_permission_use_validated_arguments(self):
+        defaults = dict(diet="none", protein_preference="none", restrictions=[],
+                        nutrition_goal="standard", category="obiad", top_n=3)
+        for query, changes in (
+            ("Poproszę dwie bezglutenowe przekąski bez laktozy do 15 minut.",
+             dict(category="przekąska", restrictions=ONLY_RESTRICTIONS, top_n=2, time_max=15)),
+            ("Bezlaktozowy lunch do 20 minut",
+             dict(category="lunch", restrictions=["lactose_free"], time_max=20)),
+            ("rybna kolacja do 20 minut", dict(category="kolacja", protein_preference="fish", time_max=20)),
+            ("keto lunch dla wegan", dict(category="lunch", diet="vegan", nutrition_goal="keto")),
+            ("coś dla wegetarian na obiad", dict(diet="vegetarian")),
+            ("obiad dla osoby na redukcji", dict(nutrition_goal="low_kcal")),
+            ("kolacja bez mięsa, ale ryby są dozwolone", dict(category="kolacja", diet="pescetarian")),
+            ("kolacja bez mięsa z rybą", dict(category="kolacja", diet="pescetarian", protein_preference="fish")),
+        ):
+            with self.subTest(query=query), patch("main.client.chat.completions.create") as api:
+                with patch("main.run_recommendation_tool", return_value={"recommendations": []}) as backend:
+                    main.chat_with_bot(query, "Winiary")
+                    api.assert_not_called()
+                    backend.assert_called_once_with(defaults | changes)
+
+    def test_waiver_does_not_remove_another_required_filter(self):
+        for query, expected in (
+            ("kolacja, nie musi być bez laktozy", []),
+            ("kolacja bez glutenu, nie musi być bezlaktozowa", ["gluten_free"]),
+            ("nie musi być bez jaj, chcę kolację bez laktozy", ["lactose_free"]),
+        ):
+            with self.subTest(query=query), patch("main.client.chat.completions.create") as api:
+                with patch("main.run_recommendation_tool", return_value={"recommendations": []}) as backend:
+                    main.chat_with_bot(query, "Winiary")
+                    api.assert_not_called()
+                    self.assertEqual(backend.call_count, 1)
+                    self.assertEqual(backend.call_args.args[0]["restrictions"], expected)
+
     def test_preflight_and_locally_recognized_conflicts_never_dispatch(self):
         for query, expected in (
             ("obiad bez laktozy i bez nabiału", main.UNSUPPORTED_EXCLUSION_RESPONSE),
@@ -80,6 +117,15 @@ class LocalRoutingTests(unittest.TestCase):
             ("obiad bez glutenu przy alergii", main.UNSUPPORTED_ALLERGY_RESPONSE),
             ("wegański obiad z mięsem", main.NO_TOOL_RESPONSE),
             ("lekka kolacja keto", main.NO_TOOL_RESPONSE),
+            ("wegańska rybna kolacja", main.NO_TOOL_RESPONSE),
+            ("wegański obiad bez mięsa, ale ryby mogą być", main.NO_TOOL_RESPONSE),
+            ("obiad bez mięsa i ryb, ale ryby mogą być", main.NO_TOOL_RESPONSE),
+            ("bezlaktozowa kolacja, nie musi być bez laktozy", main.NO_TOOL_RESPONSE),
+            ("bezglutenowa kolacja bez mleka", main.UNSUPPORTED_EXCLUSION_RESPONSE),
+            ("kolacja bez jaj, nie musi być bez laktozy", main.UNSUPPORTED_EXCLUSION_RESPONSE),
+            ("nie musi być bez jaj i mleka, chcę kolację", main.UNSUPPORTED_EXCLUSION_RESPONSE),
+            ("kolacja bez glutenu, nie musi być bezlaktozowa i bez mleka",
+             main.UNSUPPORTED_EXCLUSION_RESPONSE),
         ):
             with self.subTest(query=query), patch("main.client.chat.completions.create") as api:
                 with patch("main.run_recommendation_tool") as backend:

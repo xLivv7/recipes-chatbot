@@ -92,7 +92,8 @@ class UnsupportedExclusionTests(unittest.TestCase):
         for message in ("bez glutenu i laktozy", *KNOWN_FALSE_BLOCKS):
             with self.subTest(message=message), patch("main.client.chat.completions.create", return_value=response) as api:
                 with patch("main.get_recommendations") as backend:
-                    self.assertEqual(chat_with_bot(message, "Winiary"), NO_TOOL_RESPONSE)
+                    self.assertEqual(chat_with_bot(message, "Winiary", interpretation_mode="legacy"),
+                                     NO_TOOL_RESPONSE)
                     api.assert_called_once()
                     self.assertEqual(api.call_args.kwargs["messages"][1]["content"], message)
                     backend.assert_not_called()

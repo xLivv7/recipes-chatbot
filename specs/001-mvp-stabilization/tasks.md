@@ -10,10 +10,21 @@ Pozostałe stany: **gotowe do rozpoczęcia**, **w toku**, **oczekuje na zależno
 
 ## Teraz — poprawki po ocenie MVP
 
-Po poprawkach zamrozić nową parę kodu i katalogu oraz powtórzyć pomiary
-i scenariusze potrzebne do ponownej oceny zmienionych kryteriów.
+- [ ] **T034 — ponowne sprawdzenie ACC-09–ACC-11.** Oczekuje na zgodę
+  na płatną kampanię dla zamrożonego kandydata po T033. Powtórzyć regresję
+  i holdout v2 po trzy razy w trybach raw i application. Po wyniku routingu
+  wrócić do demonstracji M01–M12 i oceny ACC-12 oraz ACC-14 na tym samym
+  kodzie i katalogu. [Plan i zasady ponownego pomiaru](routing-local.md#t033--rozszerzenie-lokalnego-routingu).
 
 ## Wykonane
+
+- [x] **T033 — rozszerzenie lokalnego routingu.** Objęto całe jednoznaczne
+  prośby z przymiotnikowymi filtrami, doprecyzowaniem diety i białka
+  oraz pojedynczym opcjonalnym wykluczeniem. Odtworzenie 228 prób
+  poprawiło wynik T031 z 182/228 do 225/228. Dla obsługiwanych próśb
+  uzyskano 195/198, dla stabilności 75/76. Zachowano każdą poprawną
+  próbę T031 i brak wyszukania w 27 próbach ACC-11. Holdout v2
+  pozostaje poza strojeniem. [Zakres, progi i dowody](routing-local.md#t033--rozszerzenie-lokalnego-routingu).
 
 - [x] **T031 — poprawa kierowania zapytań do wyszukiwarki.** Wdrożono lokalne
   rozpoznawanie próśb objętych w całości gramatyką. Replay T013 poprawił wynik

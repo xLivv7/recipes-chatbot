@@ -34,6 +34,9 @@ _CLAUSE_PREFIXES = (("ryby", "moga", "byc"), ("ryby", "sa", "dozwolone"),
 _QUICK_MEAL_MODIFIERS = {"szybki", "szybka", "szybkie", "ekspresowy", "ekspresowa", "ekspresowe"}
 _MEAL_HEADS = {"sniadanie", "lunch", "obiad", "kolacja", "kolacje", "deser", "przekaska", "przekaske"}
 _OPTIONAL_EXCLUSION = re.compile(r"\bnie\s+mus(?:i|za)\s+byc\s*$")
+_WAIVED_SUPPORTED_FILTER = re.compile(
+    r"nie mus(?:i|za) byc (?:bez (?:glutenu|laktozy)|bez(?:glutenow|laktozow)(?:y|a|e|ych))"
+)
 _QUOTE_MARKS = "\"'„”“«»`"
 
 
@@ -109,6 +112,13 @@ def mentions_unsupported_exclusion(user_message: str) -> bool:
                 if next_index < len(tokens) and tokens[next_index] in _JOINERS:
                     next_index += 1
                 if next_index < len(tokens) and tokens[next_index] == "bez":
+                    break
+                # A complete trailing waiver ends the list, but any attached
+                # conjunction or additional head still needs normal checking.
+                tail = tokens[next_index:]
+                if tail and tail[-1] in {".", "?", "!"}:
+                    tail = tail[:-1]
+                if not any(mark in text for mark in _QUOTE_MARKS) and _WAIVED_SUPPORTED_FILTER.fullmatch(" ".join(tail)):
                     break
                 # Only explicit new-clause starters end a comma-separated list.
                 # Other ambiguous tails are rejected rather than silently lost.
