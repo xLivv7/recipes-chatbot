@@ -109,7 +109,7 @@ def evaluate_case(case, mode, client, model="gpt-4o-mini", brand_name="Winiary",
                 with patch.object(application, "client", proxy), patch.object(
                         application, "run_recommendation_tool", side_effect=backend_stub):
                     app_response = application.chat_with_bot(case["user_message"], brand_name,
-                        interpretation_mode=application_router, diagnostics=diagnostics)
+                        interpretation_mode=application_router, diagnostics=diagnostics, routing_model=model)
                 if app_response == application.UNSUPPORTED_ALLERGY_RESPONSE:
                     guard = "allergy"
                 elif app_response == application.UNSUPPORTED_EXCLUSION_RESPONSE:
@@ -228,9 +228,8 @@ def run_eval(args):
         raise ValueError("Duplicate ids across datasets.")
     if args.limit:
         cases = cases[:args.limit]
-    # Application currently fixes this model; do not silently compare a different one.
-    if args.mode == "application" and args.model != "gpt-4o-mini":
-        raise ValueError("Application mode requires its configured model gpt-4o-mini.")
+    if args.mode == "application" and args.model not in application.ROUTING_MODELS:
+        raise ValueError("Application mode requires a supported routing model.")
     application_router = getattr(args, "application_router", "legacy")
     report = {"schema_version": 3, "evaluation_kind": f"separated_{args.mode}_routing",
               "dataset_role": dataset_role,

@@ -9,7 +9,7 @@ from openai import APIConnectionError
 
 from evals.run_routing_eval import (DEFAULT_CASES_PATH, DEFAULT_ROUTING_CASES_PATH,
                                    GUARD_CASES_PATH, evaluate_case, observe_response,
-                                   run_eval, summarize)
+                                   load_cases, run_eval, summarize)
 
 
 def tool_args():
@@ -93,6 +93,38 @@ class SeparatedRoutingEvalTests(unittest.TestCase):
         self.assertEqual(result["backend_calls"], 1)
         self.assertEqual(result["actual"], tool_args())
         self.assertIs(client.chat.completions.create.call_args.kwargs["parallel_tool_calls"], False)
+
+    def test_t035_false_block_reaches_candidate_with_the_current_tool_contract(self):
+        cases = load_cases(DEFAULT_CASES_PATH.with_name("routing_comparison_cases.json"))
+        request = next(item for item in cases if item["id"] == "pilot_10")
+        actual = {name: value for name, value in request["expected"].items() if value is not None}
+        payloads = []
+        for model in ("gpt-4o-mini", "gpt-4.1"):
+            with self.subTest(model=model):
+                client = Mock()
+                client.chat.completions.create.return_value = response(json.dumps(actual))
+                result = evaluate_case(request, "application", client, model=model,
+                                       application_router="local_first")
+                self.assertTrue(result["passed"])
+                self.assertEqual((result["api_calls"], result["backend_calls"]), (1, 1))
+                self.assertEqual(result["actual"], actual)
+                client.chat.completions.create.assert_called_once()
+                payload = dict(client.chat.completions.create.call_args.kwargs)
+                self.assertEqual(payload.pop("model"), model)
+                self.assertEqual(payload["tool_choice"], "auto")
+                self.assertEqual(payload["tools"][0]["function"]["name"], "get_recommendations")
+                payloads.append(payload)
+        self.assertEqual(*payloads)
+
+    def test_candidate_keeps_guard_for_positive_exclusion(self):
+        client = Mock()
+        request = case("Deser bez mleka i nie musi być szybki.", "no_tool")
+        result = evaluate_case(request, "application", client, model="gpt-4.1",
+                               application_router="local_first")
+        self.assertEqual(result["guard"], "exclusion")
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["backend_calls"], 0)
+        client.chat.completions.create.assert_not_called()
 
     def test_application_rejects_multiple_calls_without_backend(self):
         client = Mock()

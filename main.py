@@ -115,14 +115,21 @@ def run_recommendation_tool(function_args: dict) -> dict:
     return normalize_recommendations_output(raw_data)
 
 
+DEFAULT_ROUTING_MODEL = "gpt-4o-mini"
+VERIFICATION_ROUTING_MODEL = "gpt-4.1"
+ROUTING_MODELS = (DEFAULT_ROUTING_MODEL, VERIFICATION_ROUTING_MODEL)
+
+
 def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="local_first",
-                  interpretation_client=None, diagnostics=None) -> str:
+                  interpretation_client=None, diagnostics=None, routing_model=DEFAULT_ROUTING_MODEL) -> str:
     facts_mode = interpretation_mode in {"facts_v1", "facts_checked_v1"}
     checked = interpretation_mode == "facts_checked_v1"
     if not facts_mode and interpretation_mode not in {"legacy", "local_first"}:
         raise ValueError("Unknown interpretation mode")
     if interpretation_client is not None and not facts_mode:
         raise ValueError("An interpretation client requires a facts mode")
+    if routing_model not in ROUTING_MODELS or (facts_mode and routing_model != DEFAULT_ROUTING_MODEL):
+        raise ValueError("Unsupported routing model for this interpretation mode")
     trace = diagnostics if diagnostics is not None else {}
     trace.clear()
     if facts_mode:
@@ -168,7 +175,7 @@ def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="lo
         ]
         try:
             response = client.chat.completions.create(
-                model="gpt-4o-mini", messages=messages, tools=RECIPE_TOOLS,
+                model=routing_model, messages=messages, tools=RECIPE_TOOLS,
                 tool_choice="auto", parallel_tool_calls=False, temperature=0.1,
             )
         except APIError as exc:

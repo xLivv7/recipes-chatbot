@@ -35,6 +35,26 @@ class PreflightGrammarTests(unittest.TestCase):
             with self.subTest(message=message):
                 self.assertFalse(mentions_unsupported_exclusion(message))
 
+    def test_explicit_speed_waiver_is_a_separate_clause(self):
+        for message in (
+            "Podaj mi pomysł na deser. Nie musi być bez laktozy i nie musi być szybki.",
+            "Lunch bez laktozy oraz nie musi być ekspresowy!",
+            "Nie muszą być bez jaj i nie muszą być szybkie",
+        ):
+            with self.subTest(message=message):
+                self.assertFalse(mentions_unsupported_exclusion(message))
+
+    def test_speed_waiver_does_not_hide_required_or_ambiguous_exclusions(self):
+        for message in (
+            "Deser bez mleka i nie musi być szybki.",
+            "Deser, nie musi być bez laktozy i nie musi być szybki, ale bez mleka.",
+            "Nie musi być bez laktozy i nie musi być szybki ani jaj.",
+            "Nie musi być bez laktozy i mleka.",
+            "„Nie musi być bez jaj i nie musi być szybki”.",
+        ):
+            with self.subTest(message=message):
+                self.assertTrue(mentions_unsupported_exclusion(message))
+
     def test_additional_positive_exclusion_is_never_waived_by_a_released_clause(self):
         for prefix in KNOWN_FALSE_BLOCKS:
             for requirement in ("bez mleka", "bez jaj", "unikam orzechów", "bezmleczna kolacja"):

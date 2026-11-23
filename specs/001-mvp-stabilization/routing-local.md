@@ -118,3 +118,101 @@ służyło wyłącznie ustaleniu harmonogramu i liczby wywołań. Kampania T034
 potwierdziła wynik regresji. Na holdoucie poprawność i stabilność pozostały
 poniżej progów. [Zamrożony plan](../../dokumentacja%20pracy/T033_20261123/routing_campaign_01/plan.json)
 · [Wynik T034](verification.md#t034--ponowny-pomiar-routingu).
+
+## T035 — porównanie modelu i kontraktu
+
+Trzy warianty mają tę samą kontrolę wejścia i lokalny router. A używa
+bieżącego `gpt-4o-mini` i kontraktu V0, B używa `gpt-4.1` z V0,
+a C używa `gpt-4o-mini` z wymaganym narzędziem `report_recipe_intent`.
+W C model przekazuje `search`, `clarify` albo `no_search`.
+Tylko poprawne `search` z kompletem argumentów przechodzi walidację
+przed symulowanym wyszukaniem. Zwykła treść odpowiedzi modelu pozostaje
+niewykonywalna. W A i B rejestrowane jest wywołanie podstawionego backendu
+z bieżącej aplikacji, a w C decyzja o jego wywołaniu z prototypu.
+
+Próba obejmuje 18 syntetycznych zapytań rozwojowych, po trzy rundy i trzy
+warianty. Zmieniamy kolejność wariantów. Wyniki liczy się dla całego zestawu z osobnym podzbiorem
+faktycznie interpretowanym przez model. `clarify` dla jasnej obsługiwanej
+prośby jest błędem. Na prośbie niejednoznacznej osobno sprawdza się, czy
+wariant bez wyszukania umie jawnie zgłosić doprecyzowanie.
+[Przypadki](../../evals/routing_comparison_cases.json)
+· [Runner](../../evals/run_routing_comparison.py)
+· [Zatwierdzony plan](../../dokumentacja%20pracy/T035_20261123/pilot/plan.json).
+
+### Wynik próby rozwojowej
+
+Wykonano wszystkie 162 oceny i 126 zaplanowanych wywołań bez błędów API
+i ponowień. Wspólny limit odpowiedzi wynosił 384 tokeny. API zwróciło
+`gpt-4o-mini-2024-07-18` dla A i C oraz `gpt-4.1-2025-04-14` dla B.
+Koszt referencyjny przy pełnych stawkach to 0,24083230 USD.
+
+| Wariant | Poprawne ogółem | Poprawne obsługiwane próby | Poprawne prośby obsługiwane przez model | Przypadki poprawne 3/3 | Błędne wyszukania w próbach bez wyszukania | Koszt USD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A — `gpt-4o-mini`, V0 | 34/54 | 22/39 | 16/30 | 10/18 | 3/15 | 0,01620705 |
+| B — `gpt-4.1`, V0 | 51/54 | 36/39 | 30/30 | 17/18 | 0/15 | 0,21638200 |
+| C — `gpt-4o-mini`, nowy kontrakt | 47/54 | 32/39 | 26/30 | 15/18 | 0/15 | 0,00824325 |
+
+B poprawił 17 obserwacji A i zachował wszystkie wcześniej poprawne.
+Wspólna ochrona wejścia zatrzymała `pilot_10`, czyli prośbę o deser z
+opcjami „nie musi być bez laktozy” i „nie musi być szybki”. To jedyna
+porażka B, powtórzona trzy razy. W C wszystkie odpowiedzi przeszły
+dekodowanie kontraktu. Cztery wyszukania zachowały źródło białka lub cel,
+lecz dodały niezamówioną dietę (pescetariańską dla prośby o rybę i
+wegańską dla jednej próby z opcjonalną potrawą roślinną). C jawnie wybrał
+`clarify` 3/3 dla jednej niejednoznacznej prośby. W porównaniu A–C
+zmieniły się prompt i kontrakt, więc wynik dotyczy całej ścieżki C.
+
+B jest pierwszym kandydatem do dalszej weryfikacji. Wspólną blokadę
+`pilot_10` należy skorygować i sprawdzić kontrast z obowiązkowym
+nieobsługiwanym wykluczeniem. Wnioski dotyczą 18 nowych zapytań
+rozwojowych. Akceptacja ACC-09–ACC-11 wymaga osobnego pomiaru.
+[Pełne wyniki](../../dokumentacja%20pracy/T035_20261123/pilot/results.json).
+
+## T036 — kandydat i korekta kontroli wejścia
+
+Autorka wybrała `gpt-4.1` z V0 do dalszej weryfikacji. W bieżącej
+aplikacji model jest wybierany przez `routing_model`. Domyślne
+uruchomienie nadal używa `gpt-4o-mini`. Próba kandydata korzysta
+z tego samego lokalnego routera, promptu i schematu `get_recommendations`.
+
+W `pilot_10` po „nie musi być bez laktozy” kontrola czytała „i nie
+musi być szybki” jako kolejny człon listy wykluczeń. Pełna klauzula
+jawnie znosząca wymóg szybkości kończy teraz listę. Zadbano o kontrasty
+z obowiązkowym „bez mleka”, dalszą wyliczanką i cytatem. Na 76
+przypadkach regresji decyzje preflight pozostały identyczne. W 18
+przypadkach T035 zmienił się wyłącznie `pilot_10`.
+
+Na kopii katalogu po T032, z atrapą poprawnej odpowiedzi GPT-4.1,
+aplikacja raz uruchomiła wyszukiwarkę i zwróciła desery R134, R140
+i R150. Argumenty zawierały kategorię `deser`, pustą listę ograniczeń
+i brak limitu czasu. Pełna regresja przeszła 392/392 bez pominięć,
+bez nowych wywołań API.
+[Weryfikacja](../../dokumentacja%20pracy/T036_20261123/verification.json)
+· [Log regresji](../../dokumentacja%20pracy/T036_20261123/regression.log).
+
+Planowanie kolejnej regresji w trybie application:
+
+```powershell
+venv\Scripts\python.exe evals\run_routing_eval.py --mode application --application-router local_first --model gpt-4.1 --repeats 3 --dry-run
+```
+
+Zamrożone źródła T035 zachowano osobno z wartościami SHA-256 z planu.
+[Źródła T035](../../dokumentacja%20pracy/T035_20261123/frozen_sources).
+
+## T037 — pomiar akceptacyjny GPT-4.1
+
+Kandydat T036 używa `gpt-4.1`, kontraktu V0, lokalnego routera i
+poprawionego preflight. Kampania obejmuje 76 przypadków regresji
+i 40 przypadków zatwierdzonego holdoutu v2, każdy trzy razy w raw
+i application. Holdout v2 był już oceniany w T034 i zachowuje etykiety.
+Wybór modelu w T035 i korektę T036 sprawdzono na osobnych przypadkach
+rozwojowych. Raw mierzy model z V0. Application rejestruje decyzję
+aplikacji, zweryfikowane argumenty i jedno wywołanie kontrolowanej
+wyszukiwarki tam, gdzie wymaga tego etykieta.
+
+Osobne trzy próby `pilot_10` sprawdzają poprawioną prośbę o deser
+na żywej odpowiedzi GPT-4.1. Oczekiwania obejmują kategorię `deser`,
+brak filtra laktozy i limitu czasu oraz jedno wyszukanie. Wynik
+diagnostyczny pozostaje poza mianownikami ACC-09–ACC-11.
+Realna demonstracja M01–M12 stanowi osobny etap.
+[Zamrożony plan](../../dokumentacja%20pracy/T037_20261123/routing_campaign_01/plan.json).

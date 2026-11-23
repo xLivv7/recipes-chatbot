@@ -37,6 +37,9 @@ _OPTIONAL_EXCLUSION = re.compile(r"\bnie\s+mus(?:i|za)\s+byc\s*$")
 _WAIVED_SUPPORTED_FILTER = re.compile(
     r"nie mus(?:i|za) byc (?:bez (?:glutenu|laktozy)|bez(?:glutenow|laktozow)(?:y|a|e|ych))"
 )
+_WAIVED_SPEED = re.compile(
+    r"nie mus(?:i|za) byc (?:" + "|".join(sorted(_QUICK_MEAL_MODIFIERS)) + ")"
+)
 _QUOTE_MARKS = "\"'„”“«»`"
 
 
@@ -63,14 +66,22 @@ def _starts_new_clause(tokens: list[str], index: int) -> bool:
             or _starts_meal_clause(tokens, index))
 
 
+def _matches_complete_clause(tokens: list[str], pattern: re.Pattern) -> bool:
+    if tokens and tokens[-1] in {".", "?", "!"}:
+        tokens = tokens[:-1]
+    return pattern.fullmatch(" ".join(tokens)) is not None
+
+
 def mentions_unsupported_exclusion(user_message: str) -> bool:
     """Recognize a limited exclusion grammar, rejecting unsupported clauses.
 
     Only a local "nie musi/musza byc bez" waives one exclusion head.
+    A complete coordinated speed waiver can follow that head.
     Other negations, quoted optional exclusions and ambiguous lists remain
     conservative. See docs/reference/contracts/unsupported_exclusions_contract.md.
     """
     text = _plain_polish(user_message)
+    unquoted = not any(mark in text for mark in _QUOTE_MARKS)
     for word in re.findall(r"\bbez\w+\b", text):
         if not re.fullmatch(r"bez(?:glutenow|laktozow|piecz|wzgled)\w*", word):
             return True
@@ -79,7 +90,7 @@ def mentions_unsupported_exclusion(user_message: str) -> bool:
         tokens = re.findall(r"\w+|[^\w\s]", text[match.end():])
         optional_first_head = (match.group() == "bez"
                                and _OPTIONAL_EXCLUSION.search(text[:match.start()]) is not None
-                               and not any(mark in text for mark in _QUOTE_MARKS))
+                               and unquoted)
         if match.group() == "bez" and any(
                 tuple(tokens[:len(phrase)]) == phrase for phrase in _GENERAL_PHRASES):
             continue
@@ -104,7 +115,10 @@ def mentions_unsupported_exclusion(user_message: str) -> bool:
                 index += 1
                 if index < len(tokens) and tokens[index] == "bez":
                     break
-                if joiner in {"i", "oraz"} and _starts_meal_clause(tokens, index):
+                if joiner in {"i", "oraz"} and (
+                    _starts_meal_clause(tokens, index)
+                    or (unquoted and _matches_complete_clause(tokens[index:], _WAIVED_SPEED))
+                ):
                     break
                 continue
             if index < len(tokens) and tokens[index] == ",":
@@ -115,10 +129,7 @@ def mentions_unsupported_exclusion(user_message: str) -> bool:
                     break
                 # A complete trailing waiver ends the list, but any attached
                 # conjunction or additional head still needs normal checking.
-                tail = tokens[next_index:]
-                if tail and tail[-1] in {".", "?", "!"}:
-                    tail = tail[:-1]
-                if not any(mark in text for mark in _QUOTE_MARKS) and _WAIVED_SUPPORTED_FILTER.fullmatch(" ".join(tail)):
+                if unquoted and _matches_complete_clause(tokens[next_index:], _WAIVED_SUPPORTED_FILTER):
                     break
                 # Only explicit new-clause starters end a comma-separated list.
                 # Other ambiguous tails are rejected rather than silently lost.

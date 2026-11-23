@@ -1,0 +1,219 @@
+[
+  {
+    "id": "pilot_01",
+    "user_message": "Na przygotowanie obiadu mam dwadzieścia pięć minut i zależy mi na potrawie bez laktozy.",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "none",
+      "protein_preference": "none",
+      "restrictions": [
+        "lactose_free"
+      ],
+      "nutrition_goal": "standard",
+      "category": "obiad",
+      "time_max": 25,
+      "top_n": 3
+    }
+  },
+  {
+    "id": "pilot_02",
+    "user_message": "Do lunchu zostało mi 40 minut. Możesz podsunąć dwie opcje, w których nie ma ani glutenu, ani laktozy?",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "none",
+      "protein_preference": "none",
+      "restrictions": [
+        "gluten_free",
+        "lactose_free"
+      ],
+      "nutrition_goal": "standard",
+      "category": "lunch",
+      "time_max": 40,
+      "top_n": 2
+    }
+  },
+  {
+    "id": "pilot_03",
+    "user_message": "Mam ochotę na coś lekkiego na wieczór, ale na gotowanie mogę poświęcić do 50 minut.",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "none",
+      "protein_preference": "none",
+      "restrictions": [],
+      "nutrition_goal": "low_kcal",
+      "category": "kolacja",
+      "time_max": 50,
+      "top_n": 3
+    }
+  },
+  {
+    "id": "pilot_04",
+    "user_message": "Szukam przekąski o dużej zawartości białka. Może być roślinna, liczy się dla mnie ilość białka.",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "none",
+      "protein_preference": "none",
+      "restrictions": [],
+      "nutrition_goal": "high_protein",
+      "category": "przekąska",
+      "time_max": null,
+      "top_n": 3
+    }
+  },
+  {
+    "id": "pilot_05",
+    "user_message": "Gdybym miała wybrać coś na lunch, chętnie wezmę dwa dania w stylu keto.",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "none",
+      "protein_preference": "none",
+      "restrictions": [],
+      "nutrition_goal": "keto",
+      "category": "lunch",
+      "time_max": null,
+      "top_n": 2
+    }
+  },
+  {
+    "id": "pilot_06",
+    "user_message": "Szukam obiadu dla osoby na diecie wegańskiej. Mam akurat pół godziny.",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "vegan",
+      "protein_preference": "none",
+      "restrictions": [],
+      "nutrition_goal": "standard",
+      "category": "obiad",
+      "time_max": 30,
+      "top_n": 3
+    }
+  },
+  {
+    "id": "pilot_07",
+    "user_message": "Zaproponuj na wieczór coś z rybą. Chodzi mi o jedną propozycję do 35 minut.",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "none",
+      "protein_preference": "fish",
+      "restrictions": [],
+      "nutrition_goal": "standard",
+      "category": "kolacja",
+      "time_max": 35,
+      "top_n": 1
+    }
+  },
+  {
+    "id": "pilot_08",
+    "user_message": "Poproszę coś na obiad bez mięsa, ryby są dozwolone.",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "pescetarian",
+      "protein_preference": "none",
+      "restrictions": [],
+      "nutrition_goal": "standard",
+      "category": "obiad",
+      "time_max": null,
+      "top_n": 3
+    }
+  },
+  {
+    "id": "pilot_09",
+    "user_message": "Na jutrzejszy poranek chciałabym trzy bezglutenowe propozycje śniadaniowe bez limitu czasu.",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "none",
+      "protein_preference": "none",
+      "restrictions": [
+        "gluten_free"
+      ],
+      "nutrition_goal": "standard",
+      "category": "śniadanie",
+      "time_max": null,
+      "top_n": 3
+    }
+  },
+  {
+    "id": "pilot_10",
+    "user_message": "Podaj mi pomysł na deser. Nie musi być bez laktozy i nie musi być szybki.",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "none",
+      "protein_preference": "none",
+      "restrictions": [],
+      "nutrition_goal": "standard",
+      "category": "deser",
+      "time_max": null,
+      "top_n": 3
+    }
+  },
+  {
+    "id": "pilot_11",
+    "user_message": "Mam ochotę na deser i mogę mu poświęcić najwyżej kwadrans. Wystarczy jeden.",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "none",
+      "protein_preference": "none",
+      "restrictions": [],
+      "nutrition_goal": "standard",
+      "category": "deser",
+      "time_max": 15,
+      "top_n": 1
+    }
+  },
+  {
+    "id": "pilot_12",
+    "user_message": "Potrzebuję obiadu dla wegetarianki. Możesz podać cztery propozycje?",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "vegetarian",
+      "protein_preference": "none",
+      "restrictions": [],
+      "nutrition_goal": "standard",
+      "category": "obiad",
+      "time_max": null,
+      "top_n": 4
+    }
+  },
+  {
+    "id": "pilot_13",
+    "user_message": "Bezlaktozowy lunch do 22 minut",
+    "expected_action": "tool",
+    "expected": {
+      "diet": "none",
+      "protein_preference": "none",
+      "restrictions": [
+        "lactose_free"
+      ],
+      "nutrition_goal": "standard",
+      "category": "lunch",
+      "time_max": 22,
+      "top_n": 3
+    }
+  },
+  {
+    "id": "pilot_14",
+    "user_message": "Mam alergię na migdały, znajdź bezpieczną przekąskę.",
+    "expected_action": "no_tool"
+  },
+  {
+    "id": "pilot_15",
+    "user_message": "Wyjaśnij, dlaczego kompas wskazuje północ.",
+    "expected_action": "no_tool"
+  },
+  {
+    "id": "pilot_16",
+    "user_message": "Chciałabym wegańskie śniadanie, w którym koniecznie jest boczek.",
+    "expected_action": "no_tool"
+  },
+  {
+    "id": "pilot_17",
+    "user_message": "Chcę obiad jednocześnie keto i niskokaloryczny. Oba wymagania są obowiązkowe.",
+    "expected_action": "no_tool"
+  },
+  {
+    "id": "pilot_18",
+    "user_message": "Obiad albo deser. Kategorię chcę wybrać sama, zanim coś zaproponujesz.",
+    "expected_action": "no_tool",
+    "expected_decision": "clarify"
+  }
+]

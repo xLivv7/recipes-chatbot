@@ -74,6 +74,11 @@ pojedynczy wymóg bez glutenu lub bez laktozy. Rozpoznawane są też formy
 przymiotnikowe. Cytaty, dodatkowe człony listy i jawne nieobsługiwane
 wykluczenia nadal podlegają wcześniejszym regułom.
 
+W T036 po „i” lub „oraz” listę może zamknąć wyraźna, pełna klauzula
+znosząca wymóg szybkości, np. „nie musi być bez laktozy i nie musi być
+szybki”. Obowiązkowe wykluczenie przed spójnikiem zachowuje znaczenie.
+Cytat i dalszy niejednoznaczny człon listy podlegają zwykłej kontroli.
+
 Przed T024 piec znanych przypadkow bylo falszywie blokowanych. Historyczne
 raporty T021/T023 zachowuja tamten wynik. Po T024 przechodza preflight;
 to nie dowod, ze model wywola narzedzie lub dobierze poprawne argumenty.

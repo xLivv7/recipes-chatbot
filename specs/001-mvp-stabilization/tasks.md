@@ -10,11 +10,32 @@ Pozostałe stany: **gotowe do rozpoczęcia**, **w toku**, **oczekuje na zależno
 
 ## Teraz — poprawki po ocenie MVP
 
+- [ ] **T037 — pomiar akceptacyjny GPT-4.1 z V0.** Przygotowanie.
+  Ocenić zamrożonego kandydata T036 na regresji i zatwierdzonym holdoucie
+  v2 w trzech rundach raw i application. Osobno wykonać trzy próby
+  `pilot_10` w application i sprawdzić prawidłowe wyszukanie deserów.
+  Zachować dotychczasowe etykiety oraz progi ACC-09–ACC-11.
+  [Plan pomiaru](routing-local.md#t037--pomiar-akceptacyjny-gpt-41).
+
 Po pomiarze T034 wynik na holdoucie pozostaje poniżej progów poprawności
 i stabilności. Ponowna demonstracja M01–M12 oraz ocena ACC-12 i ACC-14
 na zamrożonym kandydacie pozostają do wykonania.
 
 ## Wykonane
+
+- [x] **T036 — wybór kandydata i korekta preflight.** Do dalszej
+  weryfikacji autorka wybrała `gpt-4.1` z V0. `pilot_10` przechodzi
+  preflight. Z atrapą odpowiedzi modelu wykonuje jedno wyszukanie
+  trzech deserów bez dodatkowego filtra laktozy i limitu czasu.
+  Regresja 392/392. [Kontrakt i dowód](routing-local.md#t036--kandydat-i-korekta-kontroli-wejścia).
+
+- [x] **T035 — porównanie modelu i kontraktu decyzji.** Ukończono
+  162 oceny przy 126 wywołaniach. A uzyskał 34/54, B z `gpt-4.1`
+  uzyskał 51/54, a C z prostszym kontraktem 47/54. B osiągnął 30/30
+  obsługiwanych prób na ścieżce modelowej. Jeden przypadek zatrzymał
+  wspólny preflight we wszystkich wariantach. B jest kandydatem do
+  kolejnej weryfikacji, wynik ma charakter rozwojowy.
+  [Metoda i wyniki](routing-local.md#t035--porównanie-modelu-i-kontraktu).
 
 - [x] **T034 — ponowne sprawdzenie ACC-09–ACC-11.** Kampania kandydata
   `527b1f9` ukończona. Uzyskano 696 ocen przy 498 wywołaniach API.
