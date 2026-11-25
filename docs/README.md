@@ -1,7 +1,6 @@
 # Dokumentacja techniczna i dowody
 
-**Pracę zaczynaj od [specyfikacji](../specs/001-mvp-stabilization/spec.md)
-i [zadań](../specs/001-mvp-stabilization/tasks.md).** Ten katalog nie jest backlogiem.
+**Pracę zaczynaj od [indeksu specyfikacji](../specs/README.md).**
 
 | Miejsce | Rola | Punkt wejścia |
 | --- | --- | --- |

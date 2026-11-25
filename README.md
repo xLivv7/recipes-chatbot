@@ -1,14 +1,15 @@
 # Branded Recipe Chatbot
 
 Prototyp asystenta kulinarnego dla marki spożywczej, rozwijany w ramach pracy
-inżynierskiej. Obecny etap to stabilizacja istniejących funkcji dla Winiary:
-niezawodność, poprawność rekomendacji i jakość odpowiedzi. SaaS i widget
-pozostają kierunkiem dalszego rozwoju.
+inżynierskiej. Przyjęto lokalny demonstrator dla Winiary. Kolejny etap
+obejmuje przygotowanie pilotażu widgetu na jednej stronie testowej marki.
 
 ## Od czego zacząć
 
 | Potrzeba | Dokument |
 | --- | --- |
+| Jaki jest zakres następnego etapu? | [Specyfikacja pilotażu widgetu](specs/002-widget-pilot/spec.md) |
+| Od czego zacząć pilotaż? | [Zadania pilotażu](specs/002-widget-pilot/tasks.md) |
 | Co budujemy i jakie decyzje obowiązują? | [Specyfikacja MVP](specs/001-mvp-stabilization/spec.md) |
 | Po czym poznamy gotowość MVP? | [Kryteria akceptacji](specs/001-mvp-stabilization/acceptance.md) |
 | W jakiej kolejności pracujemy? | [Plan](specs/001-mvp-stabilization/plan.md) |

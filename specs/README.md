@@ -1,7 +1,10 @@
 # Specyfikacje i sposób pracy SDD
 
-Aktywny etap: [001 — stabilizacja MVP](001-mvp-stabilization/spec.md).
-Najbliższe zadanie i stan prac: [tasks.md](001-mvp-stabilization/tasks.md).
+Aktualny etap w przygotowaniu to [002 — pilotaż widgetu](002-widget-pilot/spec.md).
+Najbliższe zadanie i stan prac opisuje [lista zadań etapu 002](002-widget-pilot/tasks.md).
+
+[001 — stabilizacja MVP](001-mvp-stabilization/spec.md) zakończyła się
+przyjęciem demonstratora 23 listopada 2026 r. [Raport końcowy](../docs/reports/mvp_acceptance_2026-11-23.md).
 
 ## Role plików
 
