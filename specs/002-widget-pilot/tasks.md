@@ -2,14 +2,26 @@
 
 [Specyfikacja](spec.md) · [Kryteria](acceptance.md) · [Plan](plan.md) · [Weryfikacja](verification.md)
 
+## Ukończone
+
+- [x] **T002-00 — zweryfikować następcę GPT-4.1.** Ukończono 25 listopada
+  2026 r. GPT-6 Luna nie spełniła ACC-09 i ACC-10 na holdoucie. GPT-6 Sol
+  zaliczył ACC-09–ACC-11 i 12/12 scenariuszy. Ustawiono Sol jako domyślny
+  model, sprawdzono punkt wejścia `main.py` i zaliczono 392/392 testy.
+  [Raport Luna](../../docs/reports/t002-00_luna_routing_2026-11-25.md)
+  · [Raport Sol](../../docs/reports/t002-00_sol_routing_2026-11-25.md).
+
 ## Najbliższe zadanie
 
-- [ ] **T002-01 — uzgodnić zakres i warunki pilotażu.** Wskazać stronę,
-  sposób osadzenia, środowisko, liczbę testerów i okres próby. Uzgodnić progi
-  czasu, ruch, budżet, informację dla testerów oraz zakres i okres
-  przechowywania diagnostyki. Zadanie jest ukończone, gdy decyzje są wpisane
-  do specyfikacji i kryteriów, a do scenariuszy przypisano oczekiwane wyniki.
-  Dotyczy ACC-002-01–08.
+- [ ] **T002-01 — uzgodnić zakres i warunki pilotażu.** W toku.
+  - Uzgodniono własną stronę demonstracyjną i katalog Winiary, progi czasu
+    oraz wykorzystanie M01–M12 z dodatkowymi próbami przeglądarkowymi.
+  - Do ustalenia pozostały sposób osadzenia i udostępnienia strony, termin,
+    grupa testerów, obsługa pilotażu, limity ruchu i kosztu, minimalna liczba
+    pomiarów, dopuszczalny odsetek awarii, informacja dla testerów oraz zakres
+    i okres przechowywania diagnostyki.
+  - Zadanie jest ukończone, gdy decyzje są wpisane do specyfikacji i kryteriów,
+    a do scenariuszy przypisano oczekiwane wyniki. Dotyczy ACC-002-01–08.
 
 ## Po T002-01
 

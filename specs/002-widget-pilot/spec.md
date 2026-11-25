@@ -1,19 +1,23 @@
-# Specyfikacja — pilotaż widgetu na stronie klienta
+# Specyfikacja — pilotaż widgetu na stronie demonstracyjnej
 
-Wersja 0.1 · 23 listopada 2026 r. · Projekt do uzgodnienia w [T002-01](tasks.md).
+Wersja 0.3 · 25 listopada 2026 r. · Część ustaleń w [T002-01](tasks.md) pozostaje otwarta.
 
 [Kryteria](acceptance.md) · [Plan](plan.md) · [Zadania](tasks.md) · [Weryfikacja](verification.md)
 
 ## Cel i zakres
 
-Pilotaż ma sprawdzić, czy osoba odwiedzająca stronę testową Winiary może
-samodzielnie zapytać po polsku o posiłek i skorzystać z odpowiedzi asystenta
-bez opuszczania strony. Pierwsza próba obejmuje jedną stronę testową i jeden
-katalog Winiary. Dostęp ma uzgodniona grupa testerów.
+Pilotaż ma sprawdzić, czy osoba odwiedzająca własną stronę demonstracyjną
+projektu może samodzielnie zapytać po polsku o posiłek i skorzystać
+z odpowiedzi asystenta bez opuszczania strony. Próba obejmuje jedną stronę,
+jeden katalog Winiary i uzgodnioną grupę testerów. Winiary występuje w pracy
+jako marka demonstracyjna. Integracja ze stroną klienta wymagałaby osobnego
+uzgodnienia i dostępu do jego środowiska.
 
 Punktem odniesienia jest przyjęty demonstrator `fb715e0` z katalogiem
 udokumentowanym w [raporcie 001](../../docs/reports/mvp_acceptance_2026-11-23.md).
-Integracja korzysta z `local_first`, GPT-4.1 i kontraktu V0. Reguły
+Konfiguracja odniesienia MVP obejmuje `local_first`, GPT-4.1 i kontrakt V0.
+Dla pilotażu wybrano GPT-6 Sol z `reasoning_effort="none"` na podstawie
+[T002-00](../../docs/reports/t002-00_sol_routing_2026-11-25.md). Reguły
 rekomendacji, dobór SKU, obliczanie makro oraz granice diet i wykluczeń
 wynikają ze [specyfikacji 001](../001-mvp-stabilization/spec.md).
 
@@ -45,9 +49,10 @@ marek, konta i rozliczenia SaaS, pamięć rozmowy, nowe diety oraz implementacja
 
 ## Ustalenia przed implementacją
 
-W [T002-01](tasks.md) ustalić stronę i sposób osadzenia widgetu, środowisko,
+W [T002-01](tasks.md) wybrać środowisko i sposób udostępnienia własnej strony,
 grupę testerów oraz osoby odpowiedzialne za dane i wyłączenie pilotażu. Zapisać
 informację dla testerów, zakres i okres przechowywania diagnostyki, limity
-ruchu i budżet oraz zatwierdzić progi i scenariusze pomiaru z [acceptance.md](acceptance.md).
+ruchu i budżet. Uzgodnić pozostałe parametry i oczekiwane wyniki scenariuszy
+z [acceptance.md](acceptance.md).
 Wyniki 001 stanowią punkt odniesienia dla zachowania backendu. Wyniki widgetu
 powstaną w próbach etapu 002.

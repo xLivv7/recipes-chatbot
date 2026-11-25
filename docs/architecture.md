@@ -11,10 +11,11 @@ Domyślny tryb `local_first` działa po T031:
 1. `main.chat_with_bot` sprawdza lokalne reguły alergii i wykluczeń.
 2. Dla prośby w całości rozpoznanej lokalnie aplikacja przygotowuje argumenty
    lub wykrywa sprzeczność i kończy bez wyszukania.
-3. Dla pozostałych próśb GPT-4.1 otrzymuje zapytanie, prompt V0 i schemat
-   `get_recommendations`. Aplikacja wymaga pojedynczego znanego wywołania.
-   Limit odpowiedzi modelu wynosi 384 tokeny. Obie ścieżki stosują ten sam
-   walidator argumentów.
+3. Dla pozostałych próśb GPT-6 Sol otrzymuje zapytanie, prompt V0 i schemat
+   `get_recommendations` z `reasoning_effort="none"`. Aplikacja wymaga
+   pojedynczego znanego wywołania. Limit odpowiedzi modelu wynosi 384 tokeny.
+   Obie ścieżki stosują ten sam walidator argumentów.
+   [Weryfikacja T002-00](reports/t002-00_sol_routing_2026-11-25.md).
 4. Backend filtruje przepisy, wybiera SKU, liczy makro i porządkuje wyniki.
 5. Normalizacja przygotowuje payload, a lokalny renderer tworzy odpowiedź.
 

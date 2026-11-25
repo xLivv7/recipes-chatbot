@@ -1,8 +1,8 @@
 # Kryteria akceptacji — pilotaż widgetu
 
-Projekt do uzgodnienia w [T002-01](tasks.md). Wszystkie kryteria dotyczą
-jednego środowiska i są sprawdzane od strony przeglądarki lub serwera zgodnie
-z tabelą. Wyniki zapisujemy w [verification.md](verification.md).
+Progi czasu i podejście do scenariuszy zaakceptowano 25 listopada 2026 r.
+Pozostałe parametry wymagają uzgodnienia w [T002-01](tasks.md). Wszystkie
+kryteria dotyczą jednego środowiska. Wyniki zapisujemy w [verification.md](verification.md).
 
 | ID | Warunek zaliczenia | Wymagania |
 | --- | --- | --- |
@@ -17,8 +17,8 @@ z tabelą. Wyniki zapisujemy w [verification.md](verification.md).
 
 ## Parametry pomiaru do uzgodnienia
 
-- Progi startowe do dyskusji to p95 do **3 s** dla ścieżki lokalnej i do
-  **15 s** dla modelowej oraz komunikat do **20 s** przy przekroczeniu czasu.
+- Zaakceptowane progi to p95 do **3 s** dla ścieżki lokalnej i do **15 s**
+  dla modelowej oraz komunikat do **20 s** przy przekroczeniu czasu.
   p95 liczyć osobno dla zakończonych odpowiedzi każdej ścieżki. Liczbę awarii
   i przekroczeń czasu raportować obok p95, wraz z liczebnością i profilem ruchu.
   Zatrzymanie oczekiwania w widgetcie musi być zgodne z limitami serwera
@@ -28,7 +28,8 @@ z tabelą. Wyniki zapisujemy w [verification.md](verification.md).
   maksymalny rozmiar pytania, tempo, współbieżność oraz limit liczby
   wywołań i kwotę budżetu. Koszt
   referencyjny porównać z danymi dostawcy, jeśli są dostępne dla tej próby.
-- Zamrozić scenariusze i oczekiwane rezultaty przed pomiarem. Wykorzystać
+- Zaakceptowane podejście do scenariuszy. Wykorzystać
   [M01–M12](../001-mvp-stabilization/final-evaluation-cases.md) do kontroli
-  zgodności zachowania i dodać przypadki właściwe dla
-  widgetu. W raporcie podać wersję kodu, katalogu, modelu i środowiska.
+  zgodności zachowania i dodać przypadki przeglądarkowe dla widgetu. Zamrozić
+  konkretne przypadki i oczekiwane wyniki przed pomiarem. W raporcie podać
+  wersję kodu, katalogu, modelu i środowiska.

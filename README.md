@@ -1,8 +1,8 @@
 # Branded Recipe Chatbot
 
 Prototyp asystenta kulinarnego dla marki spożywczej, rozwijany w ramach pracy
-inżynierskiej. Przyjęto lokalny demonstrator dla Winiary. Kolejny etap
-obejmuje przygotowanie pilotażu widgetu na jednej stronie testowej marki.
+inżynierskiej. Przyjęto lokalny demonstrator z katalogiem Winiary. Kolejny
+etap obejmuje pilotaż widgetu na własnej stronie demonstracyjnej projektu.
 
 ## Od czego zacząć
 
@@ -20,8 +20,8 @@ obejmuje przygotowanie pilotażu widgetu na jednej stronie testowej marki.
 ## Obecna architektura
 
 Zapytanie po polsku → lokalna kontrola zakresu → lokalna interpretacja
-jednoznacznych próśb lub GPT-4.1 z kontraktem V0 → walidacja → deterministyczne rekomendacje i SKU
-→ obliczenie makro → lokalny renderer.
+jednoznacznych próśb lub GPT-6 Sol z kontraktem V0 → walidacja →
+deterministyczne rekomendacje i SKU → obliczenie makro → lokalny renderer.
 
 Backend korzysta z Python, SQLAlchemy i PostgreSQL. Zapytania poza lokalną
 gramatyką interpretuje model. Końcowe przepisy formatuje renderer z danych
@@ -37,8 +37,9 @@ w repozytorium. Dane są poza Git; sam klon nie odtworzy katalogu.
 venv\Scripts\python.exe main.py
 ```
 
-Domyślnie aplikacja używa GPT-4.1 z limitem odpowiedzi 384 tokenów dla
-zapytań przekazanych do API. Przykładowe zapytanie może naliczyć koszt.
+Domyślnie aplikacja używa GPT-6 Sol z `reasoning_effort="none"` i limitem
+odpowiedzi 384 tokenów dla zapytań przekazanych do API. Przykładowe zapytanie
+może naliczyć koszt. [Weryfikacja](docs/reports/t002-00_sol_routing_2026-11-25.md).
 Przykład jest zapisany w `main.py`; nie jest to interaktywna konsola.
 Stan bazowy opisuje [raport](docs/reports/baseline_2026-10-22.md).
 

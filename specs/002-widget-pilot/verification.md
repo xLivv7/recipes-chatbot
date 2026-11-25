@@ -2,7 +2,14 @@
 
 [Specyfikacja](spec.md) · [Kryteria](acceptance.md) · [Zadania](tasks.md)
 
-Stan na 23 listopada 2026 r. Wszystkie próby etapu 002 są zaplanowane.
+Stan na 25 listopada 2026 r. W T002-00 GPT-6 Luna nie spełniła ACC-09
+i ACC-10 na holdoucie. GPT-6 Sol spełnił ACC-09–ACC-11, a M01–M12
+odtworzyły zachowanie T038. Po przełączeniu modelu domyślnego punkt
+wejścia `main.py` podał trzy rekomendacje z lokalnego PostgreSQL przy
+kontrolowanej odpowiedzi modelu. M01–M12 odtworzyły pomiar Sol.
+Próby widgetu pozostają zaplanowane.
+[Raport Luna](../../docs/reports/t002-00_luna_routing_2026-11-25.md)
+· [Raport Sol](../../docs/reports/t002-00_sol_routing_2026-11-25.md).
 [Raport etapu 001](../../docs/reports/mvp_acceptance_2026-11-23.md) dokumentuje
 punkt odniesienia dla backendu i katalogu.
 
