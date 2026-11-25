@@ -146,7 +146,8 @@ class InterpretationApplicationTests(unittest.TestCase):
                 main.chat_with_bot("Podaj przepis", "Winiary")
                 legacy.assert_called_once()
                 factory.assert_not_called()
-                self.assertEqual(legacy.call_args.kwargs["model"], "gpt-4.1")
+                self.assertEqual(legacy.call_args.kwargs["model"], "gpt-6-sol")
+                self.assertEqual(legacy.call_args.kwargs["reasoning_effort"], "none")
                 self.assertEqual(legacy.call_args.kwargs["tool_choice"], "auto")
                 self.assertEqual(legacy.call_args.kwargs["max_completion_tokens"], 384)
         for kwargs in (dict(interpretation_mode="unknown"), dict(interpretation_client=fake_client())):

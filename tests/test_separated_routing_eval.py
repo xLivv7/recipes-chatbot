@@ -99,7 +99,7 @@ class SeparatedRoutingEvalTests(unittest.TestCase):
         request = next(item for item in cases if item["id"] == "pilot_10")
         actual = {name: value for name, value in request["expected"].items() if value is not None}
         payloads = []
-        for model in ("gpt-4o-mini", "gpt-4.1"):
+        for model in ("gpt-4o-mini", "gpt-4.1", "gpt-6-luna", "gpt-6-sol"):
             with self.subTest(model=model):
                 client = Mock()
                 client.chat.completions.create.return_value = response(json.dumps(actual))
@@ -112,11 +112,13 @@ class SeparatedRoutingEvalTests(unittest.TestCase):
                 payload = dict(client.chat.completions.create.call_args.kwargs)
                 self.assertEqual(payload.pop("model"), model)
                 self.assertEqual(payload.pop("max_completion_tokens", None),
-                                 384 if model == "gpt-4.1" else None)
+                                 None if model == "gpt-4o-mini" else 384)
+                self.assertEqual(payload.pop("reasoning_effort", None),
+                                 "none" if model in ("gpt-6-luna", "gpt-6-sol") else None)
                 self.assertEqual(payload["tool_choice"], "auto")
                 self.assertEqual(payload["tools"][0]["function"]["name"], "get_recommendations")
                 payloads.append(payload)
-        self.assertEqual(*payloads)
+        self.assertEqual(payloads, [payloads[0]] * len(payloads))
 
     def test_candidate_keeps_guard_for_positive_exclusion(self):
         client = Mock()

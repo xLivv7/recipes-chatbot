@@ -115,10 +115,13 @@ def run_recommendation_tool(function_args: dict) -> dict:
     return normalize_recommendations_output(raw_data)
 
 
-DEFAULT_ROUTING_MODEL = "gpt-4.1"
 LEGACY_ROUTING_MODEL = "gpt-4o-mini"
-VERIFICATION_ROUTING_MODEL = DEFAULT_ROUTING_MODEL
-ROUTING_MODELS = (DEFAULT_ROUTING_MODEL, LEGACY_ROUTING_MODEL)
+VERIFICATION_ROUTING_MODEL = "gpt-4.1"
+LUNA_ROUTING_MODEL = "gpt-6-luna"
+SOL_ROUTING_MODEL = "gpt-6-sol"
+DEFAULT_ROUTING_MODEL = SOL_ROUTING_MODEL
+GPT_6_ROUTING_MODELS = (LUNA_ROUTING_MODEL, SOL_ROUTING_MODEL)
+ROUTING_MODELS = (VERIFICATION_ROUTING_MODEL, LEGACY_ROUTING_MODEL, *GPT_6_ROUTING_MODELS)
 MVP_MAX_COMPLETION_TOKENS = 384
 
 
@@ -178,8 +181,10 @@ def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="lo
             {"role": "user", "content": user_message},
         ]
         model_options = {}
-        if routing_model == DEFAULT_ROUTING_MODEL:
+        if routing_model != LEGACY_ROUTING_MODEL:
             model_options["max_completion_tokens"] = MVP_MAX_COMPLETION_TOKENS
+        if routing_model in GPT_6_ROUTING_MODELS:
+            model_options["reasoning_effort"] = "none"
         try:
             response = client.chat.completions.create(
                 model=routing_model, messages=messages, tools=RECIPE_TOOLS,
