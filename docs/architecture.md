@@ -23,6 +23,18 @@ Brak wywołania w ścieżce modelowej daje stały komunikat. Tekst modelu
 pozostaje niewykonywalny. Tryb `legacy` służy do odtwarzania wcześniejszych
 pomiarów ścieżki V0. [Kontrakt T031](../specs/001-mvp-stabilization/routing-local.md).
 
+Lokalne API w `widget_api.py` korzysta z tego samego rozstrzygnięcia co CLI.
+Zwraca dane kart po wspólnej walidacji payloadu. Starlette obsługuje żądania
+HTTP, a Uvicorn uruchamia serwer na adresie lokalnym. Limit 18 s obejmuje
+całe żądanie API. Punkt wejścia CLI nadal używa własnego timeoutu modelu.
+[Kontrakt HTTP](../specs/002-widget-pilot/http-contract.md).
+
+Ten sam serwer obsługuje stronę demonstracyjną `/` i widok `/widget`.
+Pływający dymek otwiera okno z widokiem w `iframe`. Wewnątrz okna można
+przewijać wiadomości i karty przepisów, a pole wiadomości jest stale
+dostępne. Widget wyświetla dane jako tekst i wysyła do API pojedyncze
+pytania. [Strona](../web/index.html) · [Widok widgetu](../web/widget.html).
+
 Po T026 istnieje wewnętrzny kandydat `facts_v1`, wybierany jawnie przez
 argument `interpretation_mode` funkcji `chat_with_bot`. Nie jest domyślnym
 trybem interfejsu. Zachowuje ten sam preflight i końcowy przepływ backendu:
@@ -69,7 +81,8 @@ i przepisy JSONB. Pliki źródłowe i baza są poza Git; curation jest wersjonow
 Aktualizacja danych wymaga ponownego wczytania katalogu, zwykle restartu.
 
 Przykład dotyczy Winiary. `brand_name` nie izoluje katalogów klientów.
-Brak widgetu, publicznego API i pamięci rozmowy mieści się w granicach MVP.
+Lokalny widget należy do etapu 002. Publiczne API i pamięć rozmowy są poza
+zakresem demonstracji.
 Reguły tekstowe nie rozpoznają wszystkich parafraz, renderer nie potwierdza
 prawdziwości danych. Ograniczenia katalogowe nie są gwarancją alergologiczną.
 

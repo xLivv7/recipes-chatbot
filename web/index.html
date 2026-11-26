@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kuchnia na co dzień – demonstrator</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/demo.js" defer></script>
+</head>
+<body class="demo-page">
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="site-name" href="/">Kuchnia <span>na co dzień</span></a>
+      <nav aria-label="Nawigacja główna">
+        <a href="#inspiracje">Inspiracje</a>
+        <button type="button" data-open-chat>Asystent kulinarny</button>
+      </nav>
+      <span class="demonstrator-label">Demonstrator pracy inżynierskiej</span>
+    </div>
+  </header>
+  <main class="site-content">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">Pomysły na <em>domowy obiad</em></h1>
+        <p>Powiedz, na co masz ochotę. Asystent zaproponuje dania z demonstracyjnego katalogu Winiary.</p>
+        <button type="button" class="hero-action" data-open-chat>Zapytaj o przepis <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="hero-media">
+        <img class="hero-photo" src="/assets/photos/pasta.jpg" alt="Makaron z sosem pomidorowym i świeżymi ziołami" fetchpriority="high">
+      </div>
+    </section>
+    <section class="inspirations" aria-labelledby="inspiracje">
+      <h2 id="inspiracje">Co dziś ugotujemy?</h2>
+      <div class="idea-grid">
+        <button type="button" class="idea" data-open-chat data-message="Podaj jeden przepis na lunch.">
+          <img src="/assets/photos/soup.jpg" alt="">
+          <span>Pomysł na lunch <span aria-hidden="true">↗</span></span>
+        </button>
+        <button type="button" class="idea" data-open-chat data-message="Podaj dwie kolacje do 30 minut.">
+          <img src="/assets/photos/salad.jpg" alt="">
+          <span>Kolacja do 30 minut <span aria-hidden="true">↗</span></span>
+        </button>
+        <button type="button" class="idea" data-open-chat data-message="Daj mi dwa śniadania.">
+          <img src="/assets/photos/pancakes.jpg" alt="">
+          <span>Pomysł na śniadanie <span aria-hidden="true">↗</span></span>
+        </button>
+      </div>
+    </section>
+  </main>
+  <section id="chat-window" class="chat-window" aria-label="Okno asystenta kulinarnego" hidden>
+    <iframe id="recipe-widget" title="Asystent kulinarny – czat" src="/widget"></iframe>
+  </section>
+  <button type="button" id="chat-launcher" class="chat-launcher" aria-controls="chat-window" aria-expanded="false">
+    <span class="bubble-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span id="chat-launcher-label">Otwórz czat</span>
+  </button>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asystent kulinarny</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/widget.js" defer></script>
+</head>
+<body class="widget-page">
+  <main class="chat-panel">
+    <header class="chat-header">
+      <span class="chat-avatar" aria-hidden="true"><span class="bubble-icon"><i></i><i></i><i></i></span></span>
+      <div>
+        <h1 id="chat-title" tabindex="-1">Asystent kulinarny</h1>
+        <p>Katalog Winiary</p>
+      </div>
+      <button type="button" id="chat-close" class="chat-close" aria-label="Zamknij okno czatu">×</button>
+    </header>
+    <section id="chat-scroll" class="chat-scroll" aria-label="Wiadomości">
+      <p class="message assistant-message">Cześć! Napisz, jakiego posiłku szukasz. Możesz podać czas przygotowania i swoje preferencje.</p>
+      <div class="examples" role="group" aria-label="Przykładowe pytania">
+        <button type="button" class="example" data-message="Podaj jeden przepis na lunch.">Pomysł na lunch</button>
+        <button type="button" class="example" data-message="Podaj dwa obiady wegetariańskie.">Wegetariańskie</button>
+        <button type="button" class="example" data-message="Poproszę dwie kolacje bez laktozy do pół godziny.">Bez laktozy</button>
+      </div>
+      <div id="conversation" role="log" aria-label="Rozmowa z asystentem"></div>
+      <noscript><p>Aby wyszukiwać przepisy, włącz JavaScript.</p></noscript>
+    </section>
+    <form id="question-form" class="composer" novalidate>
+      <p id="composer-feedback" class="composer-feedback" role="status"></p>
+      <div class="composer-input">
+        <label for="question" class="sr-only">Napisz wiadomość</label>
+        <textarea id="question" name="message" rows="2" required aria-describedby="question-note question-count" placeholder="Napisz wiadomość…"></textarea>
+        <button id="submit-question" class="submit-button" type="submit">Wyślij</button>
+      </div>
+      <div class="question-help">
+        <span id="question-note">Każde pytanie jest samodzielne.</span>
+        <span id="question-count">0 / 500</span>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

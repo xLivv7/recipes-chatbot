@@ -4,13 +4,15 @@ import asyncio
 from hashlib import sha256
 import json
 import logging
+from pathlib import Path
 from time import monotonic
 from uuid import uuid4
 
 from starlette.applications import Starlette
 from starlette.requests import ClientDisconnect, Request
-from starlette.responses import JSONResponse
+from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Mount, Route
+from starlette.staticfiles import StaticFiles
 
 from core.recommendations import CATALOG
 from core.response_renderer import ResponsePayloadError, recommendation_list, validate_recipe_list
@@ -20,6 +22,7 @@ from main import (API_ERROR_RESPONSE, CATALOG_ERROR_RESPONSE, INVALID_TOOL_RESPO
 
 
 ENDPOINT = "/api/v1/recommendations"
+WEB_ROOT = Path(__file__).resolve().with_name("web")
 MAX_BODY_BYTES = 8192
 MAX_MESSAGE_LENGTH = 500
 REQUEST_TIMEOUT_SECONDS = 18
@@ -151,9 +154,20 @@ async def method_not_allowed(request: Request, exc):
     return response
 
 
+async def demo_page(request: Request):
+    return FileResponse(WEB_ROOT / "index.html")
+
+
+async def widget_page(request: Request):
+    return FileResponse(WEB_ROOT / "widget.html")
+
+
 app = Starlette(
     routes=[
+        Route("/", demo_page),
+        Route("/widget", widget_page),
         Route(ENDPOINT, recommendations_endpoint, methods=["POST"]),
+        Mount("/assets", app=StaticFiles(directory=WEB_ROOT / "assets")),
     ],
     exception_handlers={405: method_not_allowed},
 )

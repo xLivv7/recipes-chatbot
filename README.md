@@ -2,14 +2,14 @@
 
 Prototyp asystenta kulinarnego dla marki spożywczej, rozwijany w ramach pracy
 inżynierskiej. Przyjęto lokalny demonstrator z katalogiem Winiary. Kolejny
-etap obejmuje pilotaż widgetu na własnej stronie demonstracyjnej projektu.
+etap obejmuje lokalną demonstrację widgetu na własnej stronie projektu.
 
 ## Od czego zacząć
 
 | Potrzeba | Dokument |
 | --- | --- |
-| Jaki jest zakres następnego etapu? | [Specyfikacja pilotażu widgetu](specs/002-widget-pilot/spec.md) |
-| Od czego zacząć pilotaż? | [Zadania pilotażu](specs/002-widget-pilot/tasks.md) |
+| Jaki jest zakres następnego etapu? | [Specyfikacja demonstracji widgetu](specs/002-widget-pilot/spec.md) |
+| Od czego zacząć pracę nad widgetem? | [Zadania etapu 002](specs/002-widget-pilot/tasks.md) |
 | Co budujemy i jakie decyzje obowiązują? | [Specyfikacja MVP](specs/001-mvp-stabilization/spec.md) |
 | Po czym poznamy gotowość MVP? | [Kryteria akceptacji](specs/001-mvp-stabilization/acceptance.md) |
 | W jakiej kolejności pracujemy? | [Plan](specs/001-mvp-stabilization/plan.md) |
@@ -42,6 +42,34 @@ odpowiedzi 384 tokenów dla zapytań przekazanych do API. Przykładowe zapytanie
 może naliczyć koszt. [Weryfikacja](docs/reports/t002-00_sol_routing_2026-11-25.md).
 Przykład jest zapisany w `main.py`; nie jest to interaktywna konsola.
 Stan bazowy opisuje [raport](docs/reports/baseline_2026-10-22.md).
+
+### Lokalna strona i API widgetu
+
+Po zainstalowaniu zależności z `requirements.txt` uruchom serwer w katalogu
+projektu.
+
+```powershell
+venv\Scripts\python.exe -m uvicorn widget_api:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Otwórz [stronę demonstracyjną](http://127.0.0.1:8000/) w przeglądarce.
+Dymek **Otwórz czat** w prawym dolnym rogu otwiera widget. Okno można
+zwinąć przyciskiem zamknięcia lub klawiszem Escape. Kolejne pytania i
+odpowiedzi są widoczne do odświeżenia strony. Odpowiedź samego endpointu
+można sprawdzić w drugim terminalu.
+
+```powershell
+Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/v1/recommendations' `
+  -ContentType 'application/json; charset=utf-8' -Body '{"message":"Podaj jeden lunch."}'
+```
+
+[Pola i statusy odpowiedzi](specs/002-widget-pilot/http-contract.md).
+
+Zdjęcia ilustracyjne pochodzą z Pexels.
+[Makaron](https://www.pexels.com/photo/close-up-shot-of-penne-pasta-on-a-plate-10489231/)
+· [Zupa](https://www.pexels.com/photo/close-up-of-a-bowl-of-a-creamy-tomato-soup-18097893/)
+· [Sałatka](https://www.pexels.com/photo/1640777/)
+· [Placuszki](https://www.pexels.com/photo/pancakes-with-honey-and-berries-4725648/).
 
 ### Odtworzenie backendu z kopii katalogu (T011)
 
