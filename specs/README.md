@@ -1,6 +1,6 @@
 # Specyfikacje i sposób pracy SDD
 
-Aktualny etap w przygotowaniu to [002 — pilotaż widgetu](002-widget-pilot/spec.md).
+Aktualny etap w przygotowaniu to [002 — lokalna demonstracja widgetu](002-widget-pilot/spec.md).
 Najbliższe zadanie i stan prac opisuje [lista zadań etapu 002](002-widget-pilot/tasks.md).
 
 [001 — stabilizacja MVP](001-mvp-stabilization/spec.md) zakończyła się
