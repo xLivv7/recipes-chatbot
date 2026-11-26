@@ -9,6 +9,12 @@ Generyczne odpowiedniki mają osobne ilości w gramach. Polecenie
 `python apply_data_curation.py --volumes-only` odtwarza zaakceptowane objętości.
 Ponowne wykonanie zmieniło zero wierszy.
 
+T030 usunęło listę czasowo pomijanych SKU. Bulion drobiowy jest wyborem
+domyślnym przy dostępnej objętości. Reguły wegańska i wegetariańska wskazują
+bulion warzywny. Dla diety pescetariańskiej obecny katalog nie ma reguły
+wyboru bulionu warzywnego, a drobiowy pomija `SKU_EXCLUDED_DIETS`.
+Dobór SKU nadal uwzględnia ograniczenia glutenu i laktozy.
+
 Tabela Sosu Czosnkowego **300 ml** z importu odpowiada deklaracji dla tej butelki
 (543 kcal, 1,2 g białka, 55,8 g tłuszczu i 8,8 g węglowodanów na 100 ml).
 Karta producenta porównywana w pierwszym przeglądzie opisuje obecnie butelkę **200 ml**.
@@ -37,9 +43,9 @@ i R077 (sałatka tabbouleh).
 
 ## Przebieg przeglądu przed T030
 
-**Ustalenie z 20 listopada 2026 r.** Autorka zaakceptowała opis bulionu w mililitrach gotowego wywaru. Przy przyszłym przywróceniu SKU przepis ma podać sposób przygotowania według opakowania oraz objętość wywaru do odmierzenia. Obliczenia mają używać tej samej objętości i tabeli produktu po przygotowaniu. Wariant generyczny wymaga danych zgodnych z jego jednostką i postacią. Obecna implementacja receptur używa gramów.
+**Ustalenie z 20 listopada 2026 r.** Autorka zaakceptowała opis bulionu w mililitrach gotowego wywaru. Przepis podaje sposób przygotowania według opakowania oraz objętość wywaru do odmierzenia. Obliczenia używają tej samej objętości i tabeli produktu po przygotowaniu. Wariant generyczny zachowuje dane na 100 g i ilość w gramach.
 
-W rozmowie o przybliżeniu dla Majonezu Wegańskiego i Sosu Czosnkowego sprawdzono ilości na porcję w PostgreSQL. Koncept majonezu C001 występuje w 21 przepisach w ilości 15–100 g na porcję, w tym w dziesięciu co najmniej 50 g. Koncept sosu C004 występuje w dziewięciu przepisach w ilości 15–50 g na porcję, w tym w czterech po 50 g. Są to gramatury składników przed doborem marki. Brak pomiaru gęstości dla tych dwóch SKU pozostawia błąd przybliżenia nieokreślony. Decyzja o wprowadzeniu tego przybliżenia jest otwarta.
+W rozmowie o przybliżeniu dla Majonezu Wegańskiego i Sosu Czosnkowego sprawdzono ilości na porcję w PostgreSQL. Koncept majonezu C001 występuje w 21 przepisach w ilości 15–100 g na porcję, w tym w dziesięciu co najmniej 50 g. Koncept sosu C004 występuje w dziewięciu przepisach w ilości 15–50 g na porcję, w tym w czterech po 50 g. Są to gramatury składników przed doborem marki. Brak pomiaru gęstości dla tych dwóch SKU pozostawiał błąd przybliżenia nieokreślony. Ostatecznie w T030 zapisano osobne objętości w przepisach.
 
 **Aktualizacja 19 listopada 2026 r.** Autorka przyjęła tabelę producenta dla słoika Majonezu Dekoracyjnego 400 ml. Na 100 g przypada 704 kcal, 1,5 g białka, 76,3 g tłuszczu i 2,9 g węglowodanów. To rozstrzygnięcie dla tego konkretnego wariantu ma pierwszeństwo przed oznaczeniem „per 100 ml” w historycznym CSV. Liczby zaimportowane do PostgreSQL są już zgodne z tabelą. Przywrócono wybór SKU w istniejących regułach. Cztery pozostałe SKU są nadal czasowo pomijane. [Karta Winiary dla 400 ml](https://www.winiary.pl/produkty/majonez-dekoracyjny-winiary-400-ml/)
 
@@ -65,7 +71,7 @@ Symulacja w kopii katalogu w pamięci pominęła siedem reguł tych SKU. Backend
 
 ## DEC-04 — decyzja autorki i działanie MVP
 
-18 listopada 2026 r. autorka zatwierdziła czasowe pominięcie wszystkich pięciu SKU i przejęła sprawdzenie produktów. T012 zakończono dla obecnego zakresu MVP. W PostgreSQL zachowano rekordy, ich liczby i reguły. Lista `SKUS_PENDING_NUTRITION_REVIEW` w [module rekomendacji](../../core/recommendations.py) obowiązuje także po odtworzeniu bazy. Gdy pasująca reguła wskazuje produkt z listy, silnik przechodzi do wariantu generycznego. Dzięki temu np. reguła bulionu dla wegan nie prowadzi do domyślnego bulionu drobiowego.
+18 listopada 2026 r. autorka zatwierdziła czasowe pominięcie wszystkich pięciu SKU i przejęła sprawdzenie produktów. W PostgreSQL zachowano rekordy, ich liczby i reguły. Przed T030 lista `SKUS_PENDING_NUTRITION_REVIEW` w module rekomendacji wymuszała przejście do wariantu generycznego po dopasowaniu reguły wskazującej pominięty produkt.
 
 Generyczny majonez C001 ma w katalogu flagę `is_vegan_ok=0`. Przy C004 i C007 podstawowe flagi diety dopuszczały kombinacje sprzeczne z zatwierdzonym opisem generycznego składnika. Dla wariantu generycznego wykluczono C004 (sos z nabiałem) z diety wegańskiej i C007 (wywar mięsno-warzywny) z diet wegańskiej, wegetariańskiej i pescetariańskiej. W takim przypadku aplikacja pomija przepis. Obowiązują też dotychczasowe filtry glutenu i laktozy. [Definicje składników](../../curation/lactose_concept_policy.csv) · [Polityka wariantów generycznych](../../core/recommendation_catalog.py)
 
@@ -75,7 +81,7 @@ Generyczny majonez C001 ma w katalogu flagę `is_vegan_ok=0`. Przy C004 i C007 p
 - Backend i renderer sprawdzono na parametrach M01–M08. Długości list wyniosły kolejno 5, 5, 2, 2, 2, 2, 5 i 0. W M01 produkty marki wystąpiły w R083 (Sos Spaghetti) i R072 (Sos Amerykański BBQ). Trzy kolejne lunche były generyczne. W R069 cztery wartości na porcję to 309,30 kcal, 12,004 g białka, 5,883 g tłuszczu i 53,848 g węglowodanów. Przykładowe ID w zamrożonym materiale T010 odnoszą się do wcześniejszego katalogu. Pełna demonstracja i ocena odpowiedzi przez autorkę pozostają w T013.
 - Pełna regresja przeszła **376/376**, bez pominięć. Liczba wywołań API i zapisów w PostgreSQL wyniosła zero. [Raport regresji](../../dokumentacja%20pracy/2026-11-18_t012/full.json)
 
-### Przywrócenie pojedynczego SKU
+### Sposób przywracania SKU rozważany przed T030
 
 Przy zachowaniu produktu można użyć etykiety na 100 g lub udokumentować masę znanej objętości oraz zgodną tabelę na 100 ml. Jeśli 100 ml właściwej postaci waży *m* gramów, każdą z czterech wartości na 100 ml mnożymy przez *100 / m*. Pomiar powinien identyfikować wariant i postać produktu. Przy bulionach potrzebne jest też jednoznaczne oznaczenie gotowego wywaru w odpowiedzi.
 

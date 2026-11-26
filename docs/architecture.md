@@ -82,7 +82,9 @@ DEC-02/03 wdrożono w T006: brak polityki kandydata zgłasza błąd danych,
 a błąd przygotowania nie jest pomijany. `RecommendationDataError` kończy
 zapytanie stałym komunikatem i diagnostyką; nieoczekiwane wyjątki propagują.
 Dowody: [raport T006](reports/t006_2026-11-03.md).
-Przegląd pięciu SKU jest wstrzymany; luka makro pozostaje otwarta.
+T030 zastąpiło czasowe pominięcie SKU obsługą objętości dla dwóch bulionów,
+sosu czosnkowego i Majonezu Wegańskiego. `SKU_EXCLUDED_DIETS` określa
+niezgodności produktu z konkretną dietą. [Decyzje i kontrola T030](reports/t012_sku_nutrition_basis.md).
 
 Dowody rozdzielają [mapa](../specs/001-mvp-stabilization/verification.md)
 i [raporty](reports/baseline_2026-10-22.md).
