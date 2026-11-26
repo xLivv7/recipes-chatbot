@@ -9,6 +9,9 @@ class ResponsePayloadError(ValueError):
     """The backend payload cannot be presented without guessing facts."""
 
 
+NO_RESULTS_RESPONSE = "Nie znaleziono przepisów spełniających podane kryteria."
+
+
 def _text(value):
     if not isinstance(value, str) or not value.strip():
         raise ResponsePayloadError("Expected non-empty text.")
@@ -75,26 +78,35 @@ def _validate_recipe(recipe):
         _text(step)
 
 
-def render_recommendations(data, brand_name="Winiary"):
-    """Render a validated backend payload in its original order, without mutation.
-
-    Raises ResponsePayloadError on invalid facts. The caller owns error fallback.
-    SKU assignments must be preserved by payload normalization.
-    """
+def recommendation_list(data):
     if not isinstance(data, dict) or not isinstance(data.get("query"), dict):
         raise ResponsePayloadError("Expected payload and query objects.")
     recipes = data.get("recommendations")
     if not isinstance(recipes, list):
         raise ResponsePayloadError("Expected recommendations list.")
-    brand = _text(brand_name)
+    return recipes
+
+
+def validate_recipe_list(recipes):
     ids = set()
     for recipe in recipes:
         _validate_recipe(recipe)
         if recipe["recipe_id"] in ids:
             raise ResponsePayloadError("Duplicate recipe ID.")
         ids.add(recipe["recipe_id"])
+
+
+def render_recommendations(data, brand_name="Winiary"):
+    """Render a validated backend payload in its original order, without mutation.
+
+    Raises ResponsePayloadError on invalid facts. The caller owns error fallback.
+    SKU assignments must be preserved by payload normalization.
+    """
+    recipes = recommendation_list(data)
+    brand = _text(brand_name)
+    validate_recipe_list(recipes)
     if not recipes:
-        return "Nie znaleziono przepisów spełniających podane kryteria."
+        return NO_RESULTS_RESPONSE
     sections = []
     for recipe in recipes:
         nutrition = recipe["nutrition_per_serving"]

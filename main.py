@@ -1,15 +1,18 @@
 import os
 import logging
+from dataclasses import dataclass
+from time import monotonic
 
 from dotenv import load_dotenv
-from openai import APIError, OpenAI
+from openai import APIError, APITimeoutError, OpenAI
 
 from core.llm_tools import RECIPE_TOOLS
 from core.llm_response_validation import response_failure_reason
 from core.recommendation_normalization import normalize_recommendations_output
 from core.recommendations import get_recommendations
 from core.recommendation_errors import RecommendationDataError
-from core.response_renderer import ResponsePayloadError, render_recommendations
+from core.response_renderer import (NO_RESULTS_RESPONSE, ResponsePayloadError,
+                                    recommendation_list, render_recommendations)
 from core.tool_call_validation import ToolArgumentsError, parse_recipe_tool_arguments
 from core.request_safety import mentions_unsupported_allergy, mentions_unsupported_exclusion
 from core.interpretation_contract import (CLIENT_CONFIGURATION, InterpretationConfigurationError,
@@ -30,6 +33,8 @@ NO_TOOL_RESPONSE = (
 )
 INVALID_TOOL_RESPONSE = "Nie udało się odczytać parametrów zapytania. Doprecyzuj wymagania i spróbuj ponownie."
 API_ERROR_RESPONSE = "Usługa interpretacji zapytań jest obecnie niedostępna. Spróbuj ponownie później."
+CATALOG_ERROR_RESPONSE = "Nie udało się przygotować przepisów z powodu niespójnych danych. Spróbuj ponownie później."
+PAYLOAD_ERROR_RESPONSE = "Nie udało się wyświetlić przepisów z powodu niespójnych danych. Spróbuj ponownie później."
 UNSUPPORTED_ALLERGY_RESPONSE = (
     "Nie wyszukano przepisów. W zapytaniu pojawia się temat alergii lub uczulenia. "
     "Ten chatbot nie obsługuje doboru przepisów pod kątem alergii ani ryzyka kontaktu z alergenami. "
@@ -112,7 +117,11 @@ def run_recommendation_tool(function_args: dict) -> dict:
         time_max=function_args.get("time_max"),
         top_n=function_args.get("top_n", 3),
     )
-    return normalize_recommendations_output(raw_data)
+    recommendation_list(raw_data)
+    try:
+        return normalize_recommendations_output(raw_data)
+    except (AttributeError, TypeError) as exc:
+        raise ResponsePayloadError("Invalid data during recommendation normalization.") from exc
 
 
 LEGACY_ROUTING_MODEL = "gpt-4o-mini"
@@ -125,8 +134,32 @@ ROUTING_MODELS = (VERIFICATION_ROUTING_MODEL, LEGACY_ROUTING_MODEL, *GPT_6_ROUTI
 MVP_MAX_COMPLETION_TOKENS = 384
 
 
-def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="local_first",
-                  interpretation_client=None, diagnostics=None, routing_model=None) -> str:
+@dataclass(frozen=True)
+class RecommendationAnswer:
+    status: str
+    message: str = ""
+    code: str | None = None
+    data: dict | None = None
+
+
+def _remaining_time(deadline):
+    remaining = deadline - monotonic()
+    if remaining <= 0:
+        raise TimeoutError
+    return remaining
+
+
+def _invalid_payload(trace, facts_mode, *, log_error):
+    if facts_mode:
+        trace.update(effective_action="error", failure_stage="render")
+    if log_error:
+        logging.getLogger(__name__).exception("Invalid recommendation response payload")
+    return RecommendationAnswer("error", PAYLOAD_ERROR_RESPONSE, "invalid_recommendation_payload")
+
+
+def resolve_recommendations(user_message: str, brand_name: str, *, interpretation_mode="local_first",
+                            interpretation_client=None, diagnostics=None, routing_model=None,
+                            deadline=None) -> RecommendationAnswer:
     facts_mode = interpretation_mode in {"facts_v1", "facts_checked_v1"}
     checked = interpretation_mode == "facts_checked_v1"
     if not facts_mode and interpretation_mode not in {"legacy", "local_first"}:
@@ -142,13 +175,15 @@ def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="lo
     if facts_mode:
         trace.update(empty_diagnostics(checked))
     if mentions_unsupported_allergy(user_message):
+        trace["routing_source"] = "guard"
         if facts_mode:
             trace.update(guard="allergy", effective_action="no_tool")
-        return UNSUPPORTED_ALLERGY_RESPONSE
+        return RecommendationAnswer("no_search", UNSUPPORTED_ALLERGY_RESPONSE)
     if mentions_unsupported_exclusion(user_message):
+        trace["routing_source"] = "guard"
         if facts_mode:
             trace.update(guard="exclusion", effective_action="no_tool")
-        return UNSUPPORTED_EXCLUSION_RESPONSE
+        return RecommendationAnswer("no_search", UNSUPPORTED_EXCLUSION_RESPONSE)
     if facts_mode:
         try:
             request = build_interpretation_request(user_message, brand_name)
@@ -156,7 +191,7 @@ def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="lo
             trace.update(validation_status="error", effective_action="error",
                          failure_stage="configuration", error=exc.reason)
             logging.getLogger(__name__).warning("IR configuration failure: %s", exc.reason)
-            return INVALID_TOOL_RESPONSE
+            return RecommendationAnswer("error", INVALID_TOOL_RESPONSE, "invalid_model_response")
         if interpretation_client is None:
             with OpenAI(**CLIENT_CONFIGURATION) as owned_client:
                 outcome = execute_interpretation_request(owned_client, user_message, request, checked=checked)
@@ -164,18 +199,21 @@ def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="lo
             outcome = execute_interpretation_request(interpretation_client, user_message, request, checked=checked)
         trace.update(outcome.diagnostics)
         if outcome.action == "error":
-            return API_ERROR_RESPONSE if trace["failure_stage"] == "api" else INVALID_TOOL_RESPONSE
+            if trace["failure_stage"] == "api":
+                return RecommendationAnswer("error", API_ERROR_RESPONSE, "model_unavailable")
+            return RecommendationAnswer("error", INVALID_TOOL_RESPONSE, "invalid_model_response")
         if outcome.action == "no_search":
-            return NO_TOOL_RESPONSE
+            return RecommendationAnswer("no_search", NO_TOOL_RESPONSE)
         function_args = outcome.arguments
         if outcome.action != "search" or function_args is None:
             raise RuntimeError("Invalid compiler result")
     elif interpretation_mode == "local_first" and (local := route_local_request(user_message)) is not None:
         trace["routing_source"] = "local"
         if local.action == "no_search":
-            return NO_TOOL_RESPONSE
+            return RecommendationAnswer("no_search", NO_TOOL_RESPONSE)
         function_args = local.arguments
     else:
+        trace["routing_source"] = "model"
         messages = [
             {"role": "system", "content": build_system_prompt(brand_name)},
             {"role": "user", "content": user_message},
@@ -186,49 +224,69 @@ def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="lo
         if routing_model in GPT_6_ROUTING_MODELS:
             model_options["reasoning_effort"] = "none"
         try:
-            response = client.chat.completions.create(
+            model_client = client if deadline is None else client.with_options(timeout=_remaining_time(deadline))
+            response = model_client.chat.completions.create(
                 model=routing_model, messages=messages, tools=RECIPE_TOOLS,
                 tool_choice="auto", parallel_tool_calls=False, temperature=0.1,
                 **model_options,
             )
         except APIError as exc:
+            if deadline is not None and isinstance(exc, APITimeoutError):
+                raise TimeoutError from exc
             logging.getLogger(__name__).warning("LLM API failure: %s", type(exc).__name__)
-            return API_ERROR_RESPONSE
+            return RecommendationAnswer("error", API_ERROR_RESPONSE, "model_unavailable")
         failure_reason = response_failure_reason(response)
         if failure_reason:
             logging.getLogger(__name__).warning("Invalid LLM response: %s", failure_reason)
-            return INVALID_TOOL_RESPONSE
+            return RecommendationAnswer("error", INVALID_TOOL_RESPONSE, "invalid_model_response")
         response_message = response.choices[0].message
         if not response_message.tool_calls:
-            return NO_TOOL_RESPONSE
+            return RecommendationAnswer("no_search", NO_TOOL_RESPONSE)
         if len(response_message.tool_calls) != 1:
-            return INVALID_TOOL_RESPONSE
+            return RecommendationAnswer("error", INVALID_TOOL_RESPONSE, "invalid_model_response")
         tool_call = response_message.tool_calls[0]
         if tool_call.function.name != "get_recommendations":
-            return INVALID_TOOL_RESPONSE
+            return RecommendationAnswer("error", INVALID_TOOL_RESPONSE, "invalid_model_response")
         try:
             function_args = parse_recipe_tool_arguments(tool_call.function.arguments)
         except ToolArgumentsError:
             logging.getLogger(__name__).warning("Invalid recipe tool arguments")
-            return INVALID_TOOL_RESPONSE
+            return RecommendationAnswer("error", INVALID_TOOL_RESPONSE, "invalid_model_response")
     try:
+        if deadline is not None:
+            _remaining_time(deadline)
         if facts_mode:
             trace["backend_calls"] = 1
         function_result = run_recommendation_tool(function_args)
-        return render_recommendations(function_result, brand_name)
+        if recommendation_list(function_result):
+            return RecommendationAnswer("recommendations", data=function_result)
+        return RecommendationAnswer("no_results", NO_RESULTS_RESPONSE, data=function_result)
     except RecommendationDataError as exc:
         if facts_mode:
             trace.update(effective_action="error", failure_stage="dispatch")
-        logging.getLogger(__name__).warning(
-            'Recommendation data failure: reason=%s recipe=%s concept=%s sku=%s',
-            exc.reason, exc.recipe_id, exc.concept_id, exc.sku_id,
-        )
-        return "Nie udało się przygotować przepisów z powodu niespójnych danych. Spróbuj ponownie później."
+        if deadline is None:
+            logging.getLogger(__name__).warning(
+                'Recommendation data failure: reason=%s recipe=%s concept=%s sku=%s',
+                exc.reason, exc.recipe_id, exc.concept_id, exc.sku_id,
+            )
+        return RecommendationAnswer("error", CATALOG_ERROR_RESPONSE, "catalog_error")
     except ResponsePayloadError:
-        if facts_mode:
-            trace.update(effective_action="error", failure_stage="render")
-        logging.getLogger(__name__).exception("Invalid recommendation response payload")
-        return "Nie udało się wyświetlić przepisów z powodu niespójnych danych. Spróbuj ponownie później."
+        return _invalid_payload(trace, facts_mode, log_error=deadline is None)
+
+
+def chat_with_bot(user_message: str, brand_name: str, *, interpretation_mode="local_first",
+                  interpretation_client=None, diagnostics=None, routing_model=None) -> str:
+    trace = diagnostics if diagnostics is not None else {}
+    answer = resolve_recommendations(user_message, brand_name, interpretation_mode=interpretation_mode,
+                                     interpretation_client=interpretation_client, diagnostics=trace,
+                                     routing_model=routing_model)
+    if answer.data is None:
+        return answer.message
+    try:
+        return render_recommendations(answer.data, brand_name)
+    except ResponsePayloadError:
+        facts_mode = interpretation_mode in {"facts_v1", "facts_checked_v1"}
+        return _invalid_payload(trace, facts_mode, log_error=True).message
 
 
 if __name__ == "__main__":

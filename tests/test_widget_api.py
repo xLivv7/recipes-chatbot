@@ -1,0 +1,192 @@
+import asyncio
+from copy import deepcopy
+import json
+from threading import Event
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+from uuid import UUID
+
+import httpx
+from openai import APIConnectionError, APITimeoutError
+
+import main
+import widget_api
+from core.recommendation_errors import RecommendationDataError
+
+
+def model_response(arguments=None, *, content=None):
+    calls = [] if arguments is None else [
+        SimpleNamespace(function=SimpleNamespace(name="get_recommendations", arguments=arguments))
+    ]
+    message = SimpleNamespace(tool_calls=calls, content=content, refusal=None)
+    return SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="tool_calls" if calls else "stop")])
+
+
+class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.browser = httpx.AsyncClient(transport=httpx.ASGITransport(app=widget_api.app), base_url="http://localhost")
+        self.addAsyncCleanup(self.browser.aclose)
+        self.model = Mock()
+        sdk = patch.object(main.client, "with_options", return_value=self.model)
+        self.sdk = sdk.start()
+        self.addCleanup(sdk.stop)
+
+    async def post(self, message):
+        return await self.browser.post(widget_api.ENDPOINT, json={"message": message})
+
+    def response_body(self, response, status, kind, code=None):
+        self.assertEqual(response.status_code, status)
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertEqual(response.headers["content-type"].split(";")[0], "application/json")
+        body = response.json()
+        UUID(body["request_id"])
+        self.assertEqual(body["status"], kind)
+        expected = {"request_id", "status", "recommendations" if kind == "recommendations" else "message"}
+        if code is not None:
+            expected.add("code")
+            self.assertEqual(body["code"], code)
+        self.assertEqual(set(body), expected)
+        return body
+
+    async def test_catalog_recommendations_preserve_ml_and_g_and_empty_search(self):
+        response = await self.post("Podaj pięć przepisów na lunch.")
+        cards = self.response_body(response, 200, "recommendations")["recommendations"]
+        self.assertEqual(len(cards), 5)
+        first = cards[0]
+        self.assertEqual(first["recipe_id"], "R069")
+        self.assertEqual(set(first), {"recipe_id", "title_pl", "time_min", "servings", "nutrition_per_serving",
+                                      "ingredients", "steps_pl", "used_skus"})
+        self.assertEqual(first["ingredients"][0], {"name_pl": "pomidor", "grams_total": 400})
+        self.assertEqual(first["ingredients"][1]["ml_total"], 500)
+        self.assertEqual(first["ingredients"][1]["client_sku_id"], first["used_skus"][0]["client_sku_id"])
+        self.assertIn("500 ml gotowego wywaru", first["steps_pl"][0])
+
+        body = self.response_body(await self.post("Podaj jeden deser do przygotowania w minutę."), 200, "no_results")
+        self.assertEqual(body["message"], main.NO_RESULTS_RESPONSE)
+        self.assertNotEqual(body["request_id"], response.json()["request_id"])
+        self.sdk.assert_not_called()
+
+    async def test_guards_and_valid_no_tool_stop_before_backend(self):
+        self.model.chat.completions.create.return_value = model_response(content="Informacja z modelu")
+        with patch("main.run_recommendation_tool") as backend:
+            for question, message in (("Mam alergię na mleko.", main.UNSUPPORTED_ALLERGY_RESPONSE),
+                                      ("Deser bez nabiału.", main.UNSUPPORTED_EXCLUSION_RESPONSE),
+                                      ("Kto napisał powieść «Lalka»?", main.NO_TOOL_RESPONSE)):
+                with self.subTest(question=question):
+                    body = self.response_body(await self.post(question), 200, "no_search")
+                    self.assertEqual(body["message"], message)
+            backend.assert_not_called()
+        self.sdk.assert_called_once()
+        self.assertLessEqual(self.sdk.call_args.kwargs["timeout"], 18)
+        self.model.chat.completions.create.assert_called_once()
+        self.assertEqual(self.model.chat.completions.create.call_args.kwargs["model"], "gpt-6-sol")
+
+    async def test_malformed_input_extra_fields_and_unicode_limits(self):
+        invalid = (b"{", b"[]", b"{}", b'{"message":null}', b'{"message":17}', b'{"message":" \\t"}',
+                   b'{"message":"\\ud800"}', b'{"message":"\xff"}', b'{"message":"a","message":"b"}',
+                   b'{"message":"a","brand":"other"}', b'{"message":"a","catalog":"other"}')
+        with patch.object(widget_api, "resolve_recommendations",
+                          return_value=main.RecommendationAnswer("no_search", main.NO_TOOL_RESPONSE)) as resolve:
+            for raw in invalid:
+                with self.subTest(raw=raw):
+                    response = await self.browser.post(widget_api.ENDPOINT, content=raw,
+                                                       headers={"Content-Type": "application/json"})
+                    self.response_body(response, 400, "error", "invalid_request")
+            self.response_body(await self.post("😀" * 501), 422, "error", "message_too_long")
+            resolve.assert_not_called()
+            self.response_body(await self.post("\u2002" + "😀" * 500 + "\u3000"), 200, "no_search")
+            self.assertEqual(resolve.call_args.args, ("😀" * 500, "Winiary"))
+
+    async def test_body_limit_is_enforced_on_stream_without_content_length(self):
+        body = b'{"message":"lunch"}'
+        headers = {"Content-Type": "application/json"}
+
+        async def chunks(excess):
+            yield body
+            yield b" " * (widget_api.MAX_BODY_BYTES - len(body))
+            if excess:
+                yield b" "
+
+        with patch.object(widget_api, "resolve_recommendations",
+                          return_value=main.RecommendationAnswer("no_search", main.NO_TOOL_RESPONSE)) as resolve:
+            response = await self.browser.post(widget_api.ENDPOINT, headers=headers, content=chunks(True))
+            self.response_body(response, 413, "error", "body_too_large")
+            resolve.assert_not_called()
+            response = await self.browser.post(widget_api.ENDPOINT, headers=headers, content=chunks(False))
+            self.response_body(response, 200, "no_search")
+            resolve.assert_called_once()
+
+    async def test_unsupported_media_type_and_http_methods(self):
+        response = await self.browser.post(widget_api.ENDPOINT, content=b'{"message":"lunch"}')
+        self.response_body(response, 415, "error", "unsupported_media_type")
+        response = await self.browser.get(widget_api.ENDPOINT)
+        self.assertEqual(response.headers["allow"], "POST")
+        self.response_body(response, 405, "error", "method_not_allowed")
+        head = await self.browser.head(widget_api.ENDPOINT)
+        self.assertEqual((head.status_code, head.headers["allow"], head.content), (405, "POST", b""))
+        self.sdk.assert_not_called()
+
+    async def test_model_error_invalid_tool_and_timeout_do_not_start_a_search(self):
+        request = httpx.Request("POST", "https://offline.invalid/")
+        with patch("main.run_recommendation_tool") as backend:
+            for error, response, status, code in (
+                (APIConnectionError(request=request), None, 503, "model_unavailable"),
+                (None, model_response("{"), 502, "invalid_model_response"),
+                (APITimeoutError(request), None, 504, "request_timeout"),
+            ):
+                with self.subTest(code=code):
+                    self.model.chat.completions.create.side_effect = error
+                    self.model.chat.completions.create.return_value = response
+                    body = self.response_body(await self.post("Podaj przepis"), status, "error", code)
+                    self.assertNotIn("offline.invalid", body["message"])
+            backend.assert_not_called()
+
+    async def test_invalid_catalog_and_payload_return_only_safe_error(self):
+        query = "Podaj pięć przepisów na lunch."
+        invalid = deepcopy(main.run_recommendation_tool({"category": "lunch", "top_n": 2}))
+        invalid["recommendations"][1]["ingredients"][0]["grams_total"] = -5
+        for field in ({"query": {}}, {"query": {}, "recommendations": 7}, invalid):
+            with self.subTest(payload_type=type(field.get("recommendations"))), patch("main.get_recommendations", return_value=field):
+                self.response_body(await self.post(query), 500, "error", "invalid_recommendation_payload")
+        for error, code in ((RecommendationDataError("SECRET_CATALOG"), "catalog_error"),
+                            (RuntimeError("SECRET_EXCEPTION"), "internal_error")):
+            with self.subTest(code=code), patch("main.get_recommendations", side_effect=error):
+                body = self.response_body(await self.post(query), 500, "error", code)
+                self.assertNotIn("SECRET", body["message"])
+
+    async def test_deadline_discards_late_model_result_before_lookup(self):
+        release = Event()
+        finished = Event()
+        resolve = widget_api._resolve
+
+        def model_waits(**kwargs):
+            release.wait(2)
+            return model_response(json.dumps(dict(diet="none", protein_preference="none", restrictions=[],
+                                                  nutrition_goal="standard", category="kolacja", top_n=3)))
+
+        def track(*args):
+            try:
+                return resolve(*args)
+            finally:
+                finished.set()
+
+        self.model.chat.completions.create.side_effect = model_waits
+        with patch("widget_api.REQUEST_TIMEOUT_SECONDS", 0.05), patch("widget_api._resolve", side_effect=track), \
+                patch("main.run_recommendation_tool") as backend:
+            try:
+                self.response_body(await self.post("Podaj przepis"), 504, "error", "request_timeout")
+            finally:
+                release.set()
+            self.assertTrue(await asyncio.to_thread(finished.wait, 2))
+            backend.assert_not_called()
+
+    async def test_diagnostics_log_metadata_without_prompt_or_result_text(self):
+        question = "SPECIFIC_PRIVATE_QUESTION"
+        self.model.chat.completions.create.return_value = model_response(content="SPECIFIC_PRIVATE_RESPONSE")
+        with self.assertLogs(widget_api.LOGGER, level="INFO") as logs:
+            body = self.response_body(await self.post(question), 200, "no_search")
+        line = logs.output[0]
+        for required in (body["request_id"], "route=model", "elapsed_ms=", "status=no_search", widget_api.CATALOG_VERSION):
+            self.assertIn(required, line)
+        self.assertNotIn("SPECIFIC_PRIVATE", line)
