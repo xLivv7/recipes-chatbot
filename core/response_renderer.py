@@ -12,12 +12,16 @@ class ResponsePayloadError(ValueError):
 NO_RESULTS_RESPONSE = "Nie znaleziono przepisów spełniających podane kryteria."
 
 
-def _text(value):
+def validate_catalog_text(value):
     if not isinstance(value, str) or not value.strip():
         raise ResponsePayloadError("Expected non-empty text.")
-    value = " ".join(value.split())
     if re.search(r"https?://|www\.", value, re.IGNORECASE):
         raise ResponsePayloadError("URLs are not allowed in displayed catalog text.")
+
+
+def _text(value):
+    validate_catalog_text(value)
+    value = " ".join(value.split())
     value = html.escape(value, quote=True)
     return re.sub(r"([\\`*_{}\[\]()#+.!|>~-])", r"\\\1", value)
 

@@ -49,8 +49,9 @@ Te kryteria warto zaimplementowac jako pierwsze.
 | `ingredients_data` nie jest pusta | `ERROR` |
 | kazdy element `ingredients_data` jest obiektem | `ERROR` |
 | kazdy element ma `concept_id` | `ERROR` |
-| kazdy element ma `grams` | `ERROR` |
-| `grams` jest liczba dodatnia | `ERROR` |
+| każdy element ma `grams` lub `sku_ml` | `ERROR` |
+| podana ilość jest liczbą dodatnią | `ERROR` |
+| pozycja wyłącznie w ml ma poprawne `sku_form` | `ERROR` |
 | `steps_pl` jest niepusta lista tekstow | `ERROR` |
 
 ## Etap 2C: walidatory slownikow

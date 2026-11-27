@@ -10,27 +10,33 @@
   do zarządzania sprawdzono w Chrome.
   [Weryfikacja ACC-003-01](verification.md#t003-01--wejście-do-panelu-i-podgląd).
 
-- [ ] **T003-02 — ustalić kontrakt zapisu i odświeżania katalogu.** Opisać
-  pola, walidację, przypisanie do marki oraz moment udostępnienia nowego
-  produktu lub przepisu w działającym katalogu. Ukończone, gdy przykłady
-  zapisu poprawnego i odrzuconego oraz procedura odświeżania są gotowe
-  do implementacji. ACC-003-02–04.
+- [x] **T003-02 — ustalić kontrakt zapisu i publikacji katalogu.**
+  Autorka zaakceptowała pola i walidację produktów i przepisów, kopię
+  sprzed zapisu, oddzielną publikację i oba sposoby cofania zmian.
+  [Kontrakt katalogu](catalog-contract.md). ACC-003-02–04.
 
-- [ ] **T003-03 — dodać listę i formularz produktów.** Podłączyć zapis SKU
-  do istniejących konceptów, z walidacją danych odżywczych i podstawy
-  ilościowej. Ukończone po próbie poprawnego zapisu i odrzucenia błędnych
-  danych na kopii bazy. Zależy od T003-01 i T003-02. ACC-003-02.
+- [x] **T003-03 — dodać listę i formularz produktów.** Panel wyszukuje
+  koncepty, nadaje kody SKU i zapisuje dane na 100 g oraz na 100 ml.
+  Edycja pozwala poprawić pojedyncze pole z zachowaniem kodu SKU.
+  Przed pierwszym zapisem utrwalono aktywną wersję czatu w PostgreSQL.
+  Na kopii bazy sprawdzono transakcję z kopią stanu roboczego, walidację
+  obu podstaw i widoczność roboczych SKU wyłącznie w panelu.
+  [Weryfikacja T003-03](verification.md#t003-03--produkty-i-zapis-roboczy).
+  [Weryfikacja edycji](verification.md#edycja-produktów).
+  ACC-003-02 i zapis roboczy z ACC-003-04.
 
-- [ ] **T003-04 — dodać listę, formularz i podgląd przepisów.** Zapisać
-  metadane, składniki i kroki w formacie zgodnym z backendem.
-  Ukończone, gdy poprawny przepis jest widoczny na liście po zapisie
-  i przechodzi walidację, a błędny nie trafia do bazy.
-  Zależy od T003-01 i T003-02. ACC-003-03.
+- [x] **T003-04 — dodać listę, formularz i podgląd przepisów.** Panel
+  wyświetla robocze przepisy i pozwala dodać recepturę z ilościami w g lub ml.
+  Na kopii PostgreSQL sprawdzono podgląd, zapis, kopię stanu i odrzucenie
+  przepisu bez zgodnego wariantu odżywczego.
+  [Weryfikacja T003-04](verification.md#t003-04--przepisy-i-podgląd).
+  ACC-003-03 i zapis roboczy z ACC-003-04.
 
-- [ ] **T003-05 — udostępnić zapisane zmiany w czacie.** Wdrożyć uzgodnione
-  odświeżanie katalogu po zapisie. Ukończone, gdy karta nowego przepisu
-  pojawia się dla kontrolowanego pytania i zachowuje zapisane dane.
-  Zależy od T003-02–04. ACC-003-04.
+- [ ] **T003-05 — dodać publikację, historię i cofanie zmian.** Użyć
+  podstawy odżywczej SKU i ilości przepisu przy obliczeniach, a następnie
+  umożliwić publikację oraz osobne cofanie zapisu i publikacji.
+  Ukończone po sprawdzeniu odpowiedzi czatu na kolejnych wersjach
+  katalogu, również po restarcie. Zależy od T003-04. ACC-003-04.
 
 - [ ] **T003-06 — dodać edytor wyglądu widgetu.** Ustalić dopuszczalne
   ustawienia, pokazać podgląd dymka i czatu oraz zapisać motyw dla Winiary.
@@ -38,7 +44,7 @@
   pozostaje widoczny po przeładowaniu strony. Zależy od T003-01. ACC-003-05.
 
 - [ ] **T003-07 — przejść demonstrację panelu i zapisać wyniki.** Sprawdzić
-  dodanie SKU, zapis i wyświetlenie nowego przepisu w czacie, zmianę motywu
+  dodanie SKU, zapis, publikację i cofanie zmian, zmianę motywu
   oraz przypadki odrzucenia błędnych danych. Ukończone po zapisaniu
   rezultatów względem ACC-003-01–05. Zależy od T003-03–06.
 

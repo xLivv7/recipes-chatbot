@@ -250,9 +250,9 @@ Reguly poprawnosci:
 | `time_min` musi byc liczba dodatnia | `ERROR` |
 | `servings` musi byc liczba dodatnia | `ERROR` |
 | `ingredients_data` musi byc lista obiektow | `ERROR` |
-| kazdy skladnik przepisu musi miec `concept_id` i `grams` | `ERROR` |
+| każdy składnik musi mieć `concept_id` i ilość w `grams` lub `sku_ml` | `ERROR` |
 | kazdy `concept_id` w przepisie musi istniec w `ingredients` | `ERROR` |
-| `grams` musi byc liczba dodatnia | `ERROR` |
+| podana ilość w g lub ml musi być dodatnia | `ERROR` |
 | `steps_pl` musi byc niepusta lista tekstow | `ERROR` |
 | deklarowana dieta przepisu, jesli zostanie dodana, musi wynikac ze skladnikow | `ERROR` |
 | przepis powinien miec kompletne makro obliczalne z `nutrients` lub SKU | `ERROR` |

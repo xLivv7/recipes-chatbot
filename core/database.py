@@ -1,5 +1,6 @@
 import os
-from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey
+from sqlalchemy import (CheckConstraint, Column, DateTime, Float, ForeignKey, ForeignKeyConstraint, Integer, Sequence,
+                        String, UniqueConstraint, create_engine, func)
 from sqlalchemy.orm import relationship, declarative_base, sessionmaker
 from sqlalchemy.dialects.postgresql import JSONB
 from dotenv import load_dotenv
@@ -73,3 +74,41 @@ class Recipe(Base):
     servings = Column(Float) 
     ingredients_data = Column(JSONB) 
     steps_pl = Column(JSONB)
+
+
+ADMIN_SKU_SEQUENCE = Sequence("admin_sku_code_seq")
+
+
+class SkuNutrition(Base):
+    """The basis and form of the four per-100 values stored with a SKU."""
+
+    __tablename__ = "sku_nutrition"
+    __table_args__ = (
+        CheckConstraint("basis IN ('per_100_g', 'per_100_ml')"),
+        CheckConstraint("form IN ('as_sold', 'prepared')"),
+    )
+
+    sku_id = Column(String, ForeignKey("client_skus.id", ondelete="CASCADE"), primary_key=True)
+    basis = Column(String, nullable=False)
+    form = Column(String, nullable=False)
+
+
+class CatalogVersion(Base):
+    __tablename__ = "catalog_versions"
+    __table_args__ = (UniqueConstraint("client_id", "id"),)
+
+    id = Column(Integer, primary_key=True)
+    client_id = Column(Integer, ForeignKey("clients.id"), nullable=False, index=True)
+    operation = Column(String, nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    catalog = Column(JSONB, nullable=False)
+
+
+class CatalogPublication(Base):
+    __tablename__ = "catalog_publications"
+    __table_args__ = (
+        ForeignKeyConstraint(("client_id", "version_id"), ("catalog_versions.client_id", "catalog_versions.id")),
+    )
+
+    client_id = Column(Integer, ForeignKey("clients.id"), primary_key=True)
+    version_id = Column(Integer, nullable=False)

@@ -8,13 +8,20 @@ from pathlib import Path
 from time import monotonic
 from uuid import uuid4
 
+from sqlalchemy.exc import SQLAlchemyError
 from starlette.applications import Starlette
 from starlette.requests import ClientDisconnect, Request
 from starlette.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from core.recommendations import CATALOG
+from core.admin_products import (
+    ProductNotFound, ProductValidationError, add_product, list_products, suggest_concepts,
+    update_product,
+)
+from core.admin_recipes import RecipeValidationError, add_recipe, get_recipe_card, list_recipes, preview_recipe
+from core.catalog_storage import CatalogNotReady
+from core.recommendation_catalog import BRAND_NAME, CATALOG
 from core.response_renderer import ResponsePayloadError, recommendation_list, validate_recipe_list
 from core.tool_call_validation import _unique_object
 from main import (API_ERROR_RESPONSE, CATALOG_ERROR_RESPONSE, INVALID_TOOL_RESPONSE,
@@ -26,7 +33,6 @@ WEB_ROOT = Path(__file__).resolve().with_name("web")
 MAX_BODY_BYTES = 8192
 MAX_MESSAGE_LENGTH = 500
 REQUEST_TIMEOUT_SECONDS = 18
-BRAND_NAME = "Winiary"
 UNICODE_WHITESPACE = "\t\n\v\f\r \x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
 LOGGER = logging.getLogger("uvicorn.error.widget_api")
 
@@ -44,7 +50,6 @@ ERRORS = {
     "request_timeout": (504, "Upłynął czas oczekiwania. Spróbuj ponownie."),
 }
 RECIPE_FIELDS = ("recipe_id", "title_pl", "time_min", "servings", "steps_pl")
-ADMIN_RECIPE_FIELDS = ("recipe_id", "title_pl", "category", "time_min", "servings")
 NUTRIENT_FIELDS = ("kcal", "protein", "fat", "carbs")
 INGREDIENT_FIELDS = ("name_pl", "grams_total", "ml_total", "client_sku_id")
 
@@ -62,26 +67,33 @@ class InvalidRequest(ValueError):
     """A rejected request with a public error code."""
 
 
-async def _read_message(request: Request) -> str:
+async def _read_json(request: Request, *, max_bytes=MAX_BODY_BYTES):
     content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     if content_type != "application/json":
         raise InvalidRequest("unsupported_media_type")
 
     body = bytearray()
     async for chunk in request.stream():
-        if len(body) + len(chunk) > MAX_BODY_BYTES:
+        if len(body) + len(chunk) > max_bytes:
             raise InvalidRequest("body_too_large")
         body.extend(chunk)
 
     try:
-        data = json.loads(body.decode("utf-8"), object_pairs_hook=_unique_object)
+        return json.loads(body.decode("utf-8"), object_pairs_hook=_unique_object)
+    except (ValueError, RecursionError) as exc:
+        raise InvalidRequest("invalid_request") from exc
+
+
+async def _read_message(request: Request) -> str:
+    data = await _read_json(request)
+    try:
         if not isinstance(data, dict) or set(data) != {"message"} or not isinstance(data["message"], str):
             raise ValueError
         message = data["message"].strip(UNICODE_WHITESPACE)
         message.encode("utf-8")
         if not message:
             raise ValueError
-    except (ValueError, RecursionError) as exc:
+    except ValueError as exc:
         raise InvalidRequest("invalid_request") from exc
     if len(message) > MAX_MESSAGE_LENGTH:
         raise InvalidRequest("message_too_long")
@@ -164,11 +176,73 @@ async def admin_page(request: Request):
 
 
 async def admin_recipes(request: Request):
-    recipes = sorted(CATALOG.recipes, key=lambda recipe: recipe["recipe_id"])
-    return JSONResponse(
-        {"recipes": [{field: recipe[field] for field in ADMIN_RECIPE_FIELDS} for recipe in recipes]},
-        headers={"Cache-Control": "no-store"},
-    )
+    try:
+        if request.method == "POST":
+            return await _submit_recipe(request)
+        if "recipe_id" in request.path_params:
+            recipe = await asyncio.to_thread(get_recipe_card, request.path_params["recipe_id"])
+            if recipe is None:
+                return JSONResponse({"message": "Przepis nie jest już dostępny."}, status_code=404)
+            return JSONResponse({"recipe": recipe}, headers={"Cache-Control": "no-store"})
+        recipes = await asyncio.to_thread(list_recipes)
+        return JSONResponse(recipes, headers={"Cache-Control": "no-store"})
+    except RecipeValidationError as exc:
+        return JSONResponse({"message": str(exc), "fields": exc.fields}, status_code=422)
+    except InvalidRequest as exc:
+        return JSONResponse({"message": "Nie można odczytać danych przepisu."},
+                            status_code=ERRORS[exc.args[0]][0])
+    except ClientDisconnect:
+        return JSONResponse({"message": "Przerwano połączenie."}, status_code=400)
+    except CatalogNotReady:
+        return JSONResponse({"message": "Najpierw przygotuj katalog panelu."}, status_code=503)
+    except SQLAlchemyError as exc:
+        LOGGER.error("Admin recipes operation failed: %s", type(exc).__name__)
+        return JSONResponse({"message": "Operacja na katalogu nie powiodła się."}, status_code=503)
+
+
+async def _submit_recipe(request: Request):
+    data = await _read_json(request, max_bytes=128 * 1024)
+    if request.url.path.endswith("/preview"):
+        recipe = await asyncio.to_thread(preview_recipe, data)
+        return JSONResponse({"recipe": recipe}, headers={"Cache-Control": "no-store"})
+    recipe_id = await asyncio.to_thread(add_recipe, data)
+    return JSONResponse({"id": recipe_id}, status_code=201, headers={"Cache-Control": "no-store"})
+
+
+async def admin_concepts(request: Request):
+    try:
+        concepts = await asyncio.to_thread(suggest_concepts, request.query_params.get("q", "")[:120])
+    except SQLAlchemyError:
+        return JSONResponse({"message": "Nie udało się odczytać konceptów."}, status_code=503)
+    return JSONResponse({"concepts": concepts}, headers={"Cache-Control": "no-store"})
+
+
+async def admin_products(request: Request):
+    try:
+        if request.method == "PATCH":
+            changes = await _read_json(request)
+            sku_id = await asyncio.to_thread(update_product, request.path_params["sku_id"], changes)
+            return JSONResponse({"id": sku_id}, headers={"Cache-Control": "no-store"})
+        if request.method == "POST":
+            product = await _read_json(request)
+            sku_id = await asyncio.to_thread(add_product, product)
+            return JSONResponse({"id": sku_id}, status_code=201, headers={"Cache-Control": "no-store"})
+        products = await asyncio.to_thread(list_products)
+        return JSONResponse(products, headers={"Cache-Control": "no-store"})
+    except InvalidRequest as exc:
+        status, _ = ERRORS[exc.args[0]]
+        return JSONResponse({"message": "Nie można odczytać danych produktu."}, status_code=status)
+    except ClientDisconnect:
+        return JSONResponse({"message": "Przerwano połączenie."}, status_code=400)
+    except ProductValidationError as exc:
+        return JSONResponse({"message": str(exc), "fields": exc.fields}, status_code=422)
+    except ProductNotFound:
+        return JSONResponse({"message": "Produkt nie jest już dostępny w katalogu."}, status_code=404)
+    except CatalogNotReady:
+        return JSONResponse({"message": "Najpierw przygotuj katalog panelu."}, status_code=503)
+    except SQLAlchemyError as exc:
+        LOGGER.error("Admin products operation failed: %s", type(exc).__name__)
+        return JSONResponse({"message": "Operacja na katalogu nie powiodła się."}, status_code=503)
 
 
 async def demo_page(request: Request):
@@ -183,7 +257,12 @@ app = Starlette(
     routes=[
         Route("/", home),
         Route("/admin", admin_page),
-        Route("/api/admin/recipes", admin_recipes),
+        Route("/api/admin/concepts", admin_concepts),
+        Route("/api/admin/products", admin_products, methods=["GET", "POST"]),
+        Route("/api/admin/products/{sku_id}", admin_products, methods=["PATCH"]),
+        Route("/api/admin/recipes", admin_recipes, methods=["GET", "POST"]),
+        Route("/api/admin/recipes/preview", admin_recipes, methods=["POST"]),
+        Route("/api/admin/recipes/{recipe_id}", admin_recipes, methods=["GET"]),
         Route("/demo/winiary", demo_page),
         Route("/widget", widget_page),
         Route(ENDPOINT, recommendations_endpoint, methods=["POST"]),

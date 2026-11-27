@@ -29,9 +29,12 @@ HTTP, a Uvicorn uruchamia serwer na adresie lokalnym. Limit 18 s obejmuje
 całe żądanie API. Punkt wejścia CLI nadal używa własnego timeoutu modelu.
 [Kontrakt HTTP](../specs/002-widget-pilot/http-contract.md).
 
-Adres `/` przekierowuje do lokalnego panelu pod `/admin`. Lista przepisów
-w panelu pobiera podstawowe dane z katalogu w pamięci przez
-`GET /api/admin/recipes`. Zakładka podglądu osadza stronę `/demo/winiary`.
+Adres `/` przekierowuje do lokalnego panelu pod `/admin`. Listy produktów
+i przepisów czytają dane robocze z PostgreSQL. Podgląd nowego przepisu
+waliduje dane i pokazuje składniki oraz kroki. Zapis produktu lub przepisu
+tworzy kopię katalogu w `catalog_versions` w tej samej transakcji. Zapis SKU
+utrwala też podstawę i postać w `sku_nutrition`.
+Zakładka podglądu osadza stronę `/demo/winiary`.
 Pływający dymek otwiera okno z widokiem `/widget` w `iframe`. Wewnątrz okna można
 przewijać wiadomości i karty przepisów, a pole wiadomości jest stale
 dostępne. Widget wyświetla dane jako tekst i wysyła do API pojedyncze
@@ -81,7 +84,9 @@ faktów przez rzeczywisty model pozostaje do pomiaru w T027.
 
 PostgreSQL przechowuje składniki, makro, polityki, klientów, SKU, reguły
 i przepisy JSONB. Pliki źródłowe i baza są poza Git; curation jest wersjonowane.
-Aktualizacja danych wymaga ponownego wczytania katalogu, zwykle restartu.
+W bazie przygotowanej dla panelu czat ładuje przy starcie publikację
+wskazaną w `catalog_publications`. W starszej bazie ładuje dotychczasowy
+katalog demonstracyjny. [Kontrakt zapisu i publikacji](../specs/003-management-panel/catalog-contract.md).
 
 Przykład dotyczy Winiary. `brand_name` nie izoluje katalogów klientów.
 Lokalny widget należy do etapu 002. Publiczne API i pamięć rozmowy są poza

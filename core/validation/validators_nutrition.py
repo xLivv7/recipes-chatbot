@@ -4,7 +4,7 @@ from typing import Any
 
 from core.validation.constants import NUTRIENT_FIELDS, SKU_NUTRIENT_FIELDS
 from core.validation.context import ValidationContext
-from core.validation.helpers import safe_float
+from core.validation.helpers import iter_recipe_ingredient_items, safe_float
 from core.validation.models import Severity, ValidationIssue, issue
 
 
@@ -36,7 +36,9 @@ def _validate_recipe_nutrition_coverage(ctx: ValidationContext) -> list[Validati
     issues: list[ValidationIssue] = []
     nutrient_ids = set(ctx.nutrient_by_ingredient)
 
-    for concept_id in sorted(ctx.used_recipe_concepts):
+    mass_concepts = {str(item["concept_id"]) for _, _, item in iter_recipe_ingredient_items(ctx.recipes)
+                     if isinstance(item, dict) and "grams" in item and item.get("concept_id")}
+    for concept_id in sorted(mass_concepts):
         if concept_id not in nutrient_ids:
             issues.append(
                 issue(

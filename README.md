@@ -67,6 +67,22 @@ Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/v1/recommendation
 
 [Pola i statusy odpowiedzi](specs/002-widget-pilot/http-contract.md).
 
+Aby włączyć zapis produktów i przepisów, przygotuj katalog w bazie wskazanej
+przez `DATABASE_URL`. W katalogu projektu uruchom poniższą komendę, a następnie
+uruchom ponownie Uvicorn.
+
+```powershell
+.\venv\Scripts\python.exe .\prepare_admin_catalog.py
+```
+
+Komenda tworzy początkową publikację dla czatu i przygotowuje historię
+zapisów. Ponowne uruchomienie komendy zachowuje aktywną wersję. W zakładce
+**Produkty** użyj **Edytuj** przy wybranym SKU. W zakładce **Przepisy**
+wybierz **Dodaj przepis**. Przed zapisem możesz sprawdzić składniki
+i kroki w podglądzie. Zmiany trafiają do katalogu roboczego. Obsługa
+publikacji z panelu jest opisana w T003-05.
+[Kontrakt i zakres publikacji](specs/003-management-panel/catalog-contract.md).
+
 Zdjęcia ilustracyjne pochodzą z Pexels.
 [Makaron](https://www.pexels.com/photo/close-up-shot-of-penne-pasta-on-a-plate-10489231/)
 · [Zupa](https://www.pexels.com/photo/close-up-of-a-bowl-of-a-creamy-tomato-soup-18097893/)

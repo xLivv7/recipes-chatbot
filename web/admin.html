@@ -6,6 +6,9 @@
   <title>Panel zarządzania – Asystent kulinarny</title>
   <link rel="stylesheet" href="/assets/admin.css">
   <script src="/assets/admin.js" defer></script>
+  <script src="/assets/admin-concepts.js" defer></script>
+  <script src="/assets/admin-products.js" defer></script>
+  <script src="/assets/admin-recipes.js" defer></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -29,11 +32,85 @@
       <div class="section-header">
         <div>
           <h1 id="recipes-title">Przepisy</h1>
-          <p>Przepisy dostępne w katalogu asystenta kulinarnego.</p>
+          <p>Przepisy w katalogu roboczym Winiary.</p>
         </div>
-        <button class="action" type="button" aria-describedby="recipe-form-note" disabled>Dodaj przepis</button>
+        <button class="action" id="open-recipe-form" type="button" aria-expanded="false" aria-controls="recipe-form" disabled>Dodaj przepis</button>
       </div>
-      <p class="note" id="recipe-form-note">Formularz dodawania przepisów jest w przygotowaniu.</p>
+      <p class="note" id="recipe-setup" hidden>Zapis będzie dostępny po przygotowaniu katalogu panelu.</p>
+      <p class="note" id="recipe-save-status" role="status" hidden></p>
+      <form class="product-form recipe-form" id="recipe-form" aria-labelledby="new-recipe-title" novalidate hidden>
+        <h2 id="new-recipe-title">Nowy przepis</h2>
+        <p class="note">Przepis zapisze się w katalogu roboczym.</p>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="recipe-name">Nazwa przepisu</label>
+            <input id="recipe-name" name="title_pl" required>
+            <span class="form-error"></span>
+          </div>
+          <div class="form-field">
+            <label for="recipe-category">Kategoria</label>
+            <select id="recipe-category" name="category" required>
+              <option value="">Wybierz kategorię</option>
+              <option value="śniadanie">Śniadanie</option>
+              <option value="lunch">Lunch</option>
+              <option value="obiad">Obiad</option>
+              <option value="kolacja">Kolacja</option>
+              <option value="deser">Deser</option>
+              <option value="przekąska">Przekąska</option>
+            </select>
+            <span class="form-error"></span>
+          </div>
+          <div class="form-field">
+            <label for="recipe-type">Typ dania</label>
+            <input id="recipe-type" name="dish_type" placeholder="np. zupa" required>
+            <span class="form-error"></span>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="recipe-time">Czas (min)</label>
+              <input id="recipe-time" name="time_min" inputmode="numeric" required>
+              <span class="form-error"></span>
+            </div>
+            <div class="form-field">
+              <label for="recipe-servings">Porcje</label>
+              <input id="recipe-servings" name="servings" inputmode="decimal" required>
+              <span class="form-error"></span>
+            </div>
+          </div>
+        </div>
+        <fieldset class="recipe-group">
+          <legend>Składniki</legend>
+          <p class="field-hint">Podaj ilości na cały przepis. Jeśli wpiszesz g i ml, stanowią osobne warianty.</p>
+          <div id="recipe-ingredients"></div>
+          <p id="recipe-ingredients-error" class="form-error"></p>
+          <button class="edit-product" id="add-recipe-ingredient" type="button">Dodaj składnik</button>
+        </fieldset>
+        <fieldset class="recipe-group">
+          <legend>Przygotowanie</legend>
+          <div id="recipe-steps"></div>
+          <p id="recipe-steps-error" class="form-error"></p>
+          <button class="edit-product" id="add-recipe-step" type="button">Dodaj krok</button>
+        </fieldset>
+        <p class="form-error" id="recipe-form-status" role="alert"></p>
+        <div class="recipe-actions">
+          <button class="edit-product" id="preview-new-recipe" type="button">Pokaż podgląd</button>
+          <button class="action" id="save-recipe" type="submit">Zapisz przepis</button>
+        </div>
+      </form>
+      <section id="recipe-card" class="product-form recipe-card" aria-labelledby="recipe-card-title" hidden>
+        <div class="recipe-card-top">
+          <div>
+            <p class="field-hint" id="recipe-card-label">Podgląd przepisu</p>
+            <h2 id="recipe-card-title" tabindex="-1"></h2>
+            <p class="note" id="recipe-card-meta"></p>
+          </div>
+          <button class="edit-product" id="close-recipe-card" type="button">Zamknij podgląd</button>
+        </div>
+        <h3>Składniki</h3>
+        <ul id="recipe-card-ingredients"></ul>
+        <h3>Przygotowanie</h3>
+        <ol id="recipe-card-steps"></ol>
+      </section>
       <div class="catalog">
         <p class="catalog-status" id="recipes-status" role="status">Wczytywanie przepisów…</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Lista przepisów" hidden>
@@ -44,16 +121,169 @@
                 <th scope="col">Kategoria</th>
                 <th scope="col">Czas</th>
                 <th scope="col">Porcje</th>
+                <th scope="col">Działania</th>
               </tr>
             </thead>
             <tbody id="recipe-list"></tbody>
           </table>
         </div>
       </div>
+      <template id="recipe-ingredient-template">
+        <fieldset class="recipe-item">
+          <legend class="recipe-item-label"></legend>
+          <div class="recipe-ingredient-grid">
+            <div class="form-field">
+              <label data-for="concept-search">Znajdź koncept składnika</label>
+              <input data-name="concept-search" type="search" placeholder="np. bulion" autocomplete="off">
+              <p class="field-hint concept-status" role="status"></p>
+              <select data-name="concept_id" aria-label="Wybierz znaleziony koncept" size="3" hidden></select>
+              <span class="form-error"></span>
+            </div>
+            <div class="form-field">
+              <label data-for="grams">Ilość (g)</label>
+              <input data-name="grams" inputmode="decimal">
+              <span class="form-error"></span>
+            </div>
+            <div class="form-field">
+              <label data-for="sku_ml">Ilość (ml)</label>
+              <input data-name="sku_ml" inputmode="decimal">
+              <span class="form-error"></span>
+            </div>
+            <div class="form-field">
+              <label data-for="sku_form">Postać dla ml</label>
+              <select data-name="sku_form">
+                <option value="">Wybierz postać</option>
+                <option value="as_sold">Produkt z opakowania</option>
+                <option value="prepared">Po przygotowaniu</option>
+              </select>
+              <span class="form-error"></span>
+            </div>
+          </div>
+          <button class="edit-product remove-recipe-item" type="button">Usuń składnik</button>
+        </fieldset>
+      </template>
+      <template id="recipe-step-template">
+        <div class="recipe-item">
+          <div class="form-field">
+            <label class="recipe-item-label"></label>
+            <textarea data-name="step" rows="2"></textarea>
+            <span class="form-error"></span>
+          </div>
+          <button class="edit-product remove-recipe-item" type="button">Usuń krok</button>
+        </div>
+      </template>
     </section>
     <section id="produkty" aria-labelledby="products-title" hidden>
-      <div class="section-header"><h1 id="products-title">Produkty</h1></div>
-      <p class="notice">Lista produktów i formularz dodawania są w przygotowaniu.</p>
+      <div class="section-header">
+        <div>
+          <h1 id="products-title">Produkty</h1>
+          <p>Produkty robocze w katalogu Winiary.</p>
+        </div>
+        <button class="action" id="open-product-form" type="button" aria-expanded="false" aria-controls="product-form" disabled>Dodaj produkt</button>
+      </div>
+      <p class="note" id="product-setup" hidden>Zapis będzie dostępny po przygotowaniu katalogu panelu.</p>
+      <p class="note" id="product-save-status" role="status" hidden></p>
+      <form class="product-form" id="product-form" aria-labelledby="product-form-title" novalidate hidden>
+        <h2 id="product-form-title">Nowy produkt</h2>
+        <p class="note" id="product-form-note">Kod SKU zostanie nadany przy zapisie. Zapis zmienia katalog roboczy.</p>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="product-name">Nazwa produktu</label>
+            <input id="product-name" name="name_pl" aria-describedby="product-name-error" required>
+            <span class="form-error" id="product-name-error" data-error="name_pl"></span>
+          </div>
+          <div class="form-field">
+            <label for="concept-search">Znajdź koncept składnika</label>
+            <input id="concept-search" type="search" placeholder="np. sos czosnkowy" aria-describedby="concept-status" autocomplete="off">
+            <p class="field-hint" id="concept-status" role="status"></p>
+            <select id="product-concept" name="concept_id" aria-label="Wybierz znaleziony koncept"
+                    aria-describedby="product-concept-error" size="3" required hidden></select>
+            <span class="form-error" id="product-concept-error" data-error="concept_id"></span>
+          </div>
+          <div class="form-field">
+            <label for="nutrition-basis">Podstawa wartości odżywczych</label>
+            <select id="nutrition-basis" name="nutrition_basis" aria-describedby="nutrition-basis-error" required>
+              <option value="">Wybierz jednostkę z etykiety</option>
+              <option value="per_100_g">Na 100 g</option>
+              <option value="per_100_ml">Na 100 ml</option>
+            </select>
+            <span class="form-error" id="nutrition-basis-error" data-error="nutrition_basis"></span>
+          </div>
+          <div class="form-field">
+            <label for="nutrition-form">Postać produktu</label>
+            <select id="nutrition-form" name="nutrition_form" aria-describedby="nutrition-form-error" required>
+              <option value="">Wybierz postać z etykiety</option>
+              <option value="as_sold">Produkt z opakowania</option>
+              <option value="prepared">Po przygotowaniu</option>
+            </select>
+            <span class="form-error" id="nutrition-form-error" data-error="nutrition_form"></span>
+          </div>
+        </div>
+        <fieldset class="nutrition-fields">
+          <legend id="nutrition-legend">Wartości z etykiety</legend>
+          <div class="form-grid form-grid-nutrients">
+            <div class="form-field">
+              <label for="product-kcal">Energia (kcal)</label>
+              <input id="product-kcal" name="nutrition_per_100.kcal" inputmode="decimal" aria-describedby="product-kcal-error" required>
+              <span class="form-error" id="product-kcal-error" data-error="nutrition_per_100.kcal"></span>
+            </div>
+            <div class="form-field">
+              <label for="product-protein">Białko (g)</label>
+              <input id="product-protein" name="nutrition_per_100.protein" inputmode="decimal" aria-describedby="product-protein-error" required>
+              <span class="form-error" id="product-protein-error" data-error="nutrition_per_100.protein"></span>
+            </div>
+            <div class="form-field">
+              <label for="product-fat">Tłuszcz (g)</label>
+              <input id="product-fat" name="nutrition_per_100.fat" inputmode="decimal" aria-describedby="product-fat-error" required>
+              <span class="form-error" id="product-fat-error" data-error="nutrition_per_100.fat"></span>
+            </div>
+            <div class="form-field">
+              <label for="product-carbs">Węglowodany (g)</label>
+              <input id="product-carbs" name="nutrition_per_100.carbs" inputmode="decimal" aria-describedby="product-carbs-error" required>
+              <span class="form-error" id="product-carbs-error" data-error="nutrition_per_100.carbs"></span>
+            </div>
+          </div>
+        </fieldset>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="product-gluten">Bez glutenu</label>
+            <select id="product-gluten" name="is_gluten_free" aria-describedby="product-gluten-error" required>
+              <option value="">Wybierz status</option>
+              <option value="1">Potwierdzone</option>
+              <option value="0">Niedopuszczone</option>
+            </select>
+            <span class="form-error" id="product-gluten-error" data-error="is_gluten_free"></span>
+          </div>
+          <div class="form-field">
+            <label for="product-lactose">Bez laktozy</label>
+            <select id="product-lactose" name="is_lactose_free" aria-describedby="product-lactose-error">
+              <option value="null">Status nieznany</option>
+              <option value="1">Potwierdzone</option>
+              <option value="0">Niedopuszczone</option>
+            </select>
+            <span class="form-error" id="product-lactose-error" data-error="is_lactose_free"></span>
+          </div>
+        </div>
+        <p class="form-error" id="product-form-status" role="alert"></p>
+        <button class="action" id="save-product" type="submit">Zapisz produkt</button>
+      </form>
+      <div class="catalog">
+        <p class="catalog-status" id="products-status" role="status">Wczytywanie produktów…</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Lista produktów" hidden>
+          <table class="products-table">
+            <thead>
+              <tr>
+                <th scope="col">Produkt</th>
+                <th scope="col">Koncept</th>
+                <th scope="col">Podstawa i postać</th>
+                <th scope="col">Wartości odżywcze</th>
+                <th scope="col">Działania</th>
+              </tr>
+            </thead>
+            <tbody id="product-list"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
     <section id="wyglad" aria-labelledby="appearance-title" hidden>
       <div class="section-header"><h1 id="appearance-title">Wygląd widgetu</h1></div>

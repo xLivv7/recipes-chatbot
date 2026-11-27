@@ -19,3 +19,76 @@ tylko do odczytu, a testy nie wykonały płatnych wywołań modelu.
 Pełna regresja offline przeszła **402/402**. Nowy test obejmuje przekierowanie,
 trzy widoki HTML i listę przepisów dostępną do odczytu.
 [Log regresji](../../dokumentacja%20pracy/T003-01_20261127/regression.log).
+
+## T003-02 — decyzja o kontrakcie katalogu
+
+Autorka zaakceptowała obie podstawy danych odżywczych, podpowiedzi
+konceptów, automatyczne kody SKU oraz przepisy z ilościami w g lub ml.
+Potwierdziła kopię stanu przed zapisem, oddzielną publikację oraz osobne
+cofanie danych roboczych i publikacji. Przykłady i zasady walidacji
+zapisano w [kontrakcie katalogu](catalog-contract.md). Weryfikacja działania
+obejmuje późniejsze zadania T003-03–05 oraz T003-07.
+
+## T003-03 — produkty i zapis roboczy
+
+Na odrębnej kopii PostgreSQL `recipes_t003_03_20261127_165926` przygotowano
+publikację początkową. Powtórzenie przygotowania zachowało wersję 1.
+Chrome wyświetlił listę produktów, podpowiedział sos czosnkowy (`C004`)
+i zapisał wartość na 100 ml z przecinkiem dziesiętnym. Formularz mieścił
+się przy szerokości 390 px. Niepoprawne pola i nieistniejący koncept
+zwróciły `422` bez wpisu produktu i kopii katalogu.
+
+Dwa równoczesne zapisy utworzyły unikalne SKU i kolejne kopie stanu.
+Sprawdzono podstawę 100 g, 100 ml z opakowania i 100 ml po przygotowaniu.
+Przy wymuszonym błędzie PostgreSQL wycofał produkt razem z kopią sprzed
+zapisu. Po trzech udanych zapisach katalog roboczy zawierał 23 produkty,
+a aktywna publikacja nadal 20, także po ponownym wczytaniu przez nowy
+proces. Porównanie pięciu zapytań na katalogu sprzed przygotowania i na
+publikacji dało identyczne wyniki. Siedem historycznych SKU oznaczono jako
+wymagające potwierdzenia podstawy. Żadne nie jest wskazywane przez reguły
+doboru. Próby wykonano offline.
+
+[Wyniki prób](../../dokumentacja%20pracy/T003-03_20261127/verification.json)
+· [Lista produktów](../../dokumentacja%20pracy/T003-03_20261127/produkty.png)
+· [Formularz](../../dokumentacja%20pracy/T003-03_20261127/formularz.png).
+
+Pełna regresja na dotychczasowym katalogu tylko do odczytu przeszła
+**404/404**. [Log regresji](../../dokumentacja%20pracy/T003-03_20261127/regression.log).
+
+### Edycja produktów
+
+W Chrome na odrębnej kopii `recipes_t003_03_edit_20261127` otwarto
+formularz z danymi SKU i zmieniono tylko białko z 2,5 g na 3,7 g.
+Kod produktu, inne pola i odpowiedź z aktywnego katalogu pozostały
+takie same. W PostgreSQL kopia sprzed edycji zawierała 2,5 g.
+Sprawdzono anulowanie formularza, odrzucenie błędnej wartości,
+odrzucenie zmiany kolidującej z regułą doboru oraz edycję nazwy
+historycznego produktu z nieustaloną podstawą. Przeszło 14 testów HTTP.
+[Wyniki prób edycji](../../dokumentacja%20pracy/T003-03-edit_20261127/verification.json)
+· [Formularz edycji](../../dokumentacja%20pracy/T003-03-edit_20261127/edycja.png).
+
+Odtworzono też odpowiedź HTTP `404` starszego serwera bez trasy edycji.
+Formularz zachował wpisane dane i podpowiedział restart serwera. Powtórny
+zapis z tej samej karty powiódł się na odrębnej kopii katalogu.
+
+## T003-04 — przepisy i podgląd
+
+Na kopii PostgreSQL `recipes_t003_04_20261127_182819` sprawdzono kartę
+zapisanego przepisu i podgląd formularza przed zapisem. Przepis `R181`
+zawierał 120 ml gotowego wywaru, 20 g ketchupu i dwa kroki. Po zapisie
+i przeładowaniu panelu jednostki oraz kolejność pozostały zgodne
+z formularzem. Podgląd nie utworzył wpisu ani kopii katalogu. Sprawdzono
+również formularz przy szerokości 390 px i podpowiedzi w zakładce produktów.
+
+Odrzucono brakujący koncept, ilość równą zero, niewłaściwą postać bulionu
+oraz wariant w ml bez możliwej reguły doboru. Dwa równoczesne zapisy
+otrzymały różne identyfikatory. Przed każdym poprawnym zapisem utworzono
+kopię stanu. Po ponownym uruchomieniu katalog roboczy zawierał nowe przepisy,
+a czat nadal korzystał z wersji początkowej. Walidator katalogu roboczego
+zgłosił zero błędów. Nie wykonano płatnych wywołań modelu.
+
+[Wyniki prób](../../dokumentacja%20pracy/T003-04_20261127/verification.json)
+· [Podgląd przepisu](../../dokumentacja%20pracy/T003-04_20261127/podglad.png).
+
+Pełna regresja offline przeszła **408/408**.
+[Log regresji](../../dokumentacja%20pracy/T003-04_20261127/regression.log).

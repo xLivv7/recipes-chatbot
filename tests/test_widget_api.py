@@ -49,7 +49,7 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(body), expected)
         return body
 
-    async def test_panel_entry_points_and_read_only_recipe_list(self):
+    async def test_panel_entry_points_and_working_recipe_list(self):
         root = await self.browser.get("/")
         self.assertEqual((root.status_code, root.headers["location"]), (307, "/admin"))
         for path, marker in (("/admin", 'id="recipe-list"'), ("/demo/winiary", 'id="chat-launcher"'),
@@ -59,19 +59,83 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(page.status_code, 200)
                 self.assertIn(marker, page.text)
 
-        with patch.object(widget_api, "CATALOG", SimpleNamespace(recipes=[
-            dict(recipe_id="R002", title_pl="Dwa", category="lunch", time_min=15, servings=1, steps_pl=["Krok"]),
+        records = {"recipes": [
             dict(recipe_id="R001", title_pl="Jeden", category="obiad", time_min=30, servings=2),
-        ])):
+            dict(recipe_id="R002", title_pl="Dwa", category="lunch", time_min=15, servings=1),
+        ], "writes_enabled": True}
+        with patch.object(widget_api, "list_recipes", return_value=records):
             response = await self.browser.get("/api/admin/recipes")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.headers["cache-control"], "no-store")
-        self.assertEqual(response.json(), {"recipes": [
-            dict(recipe_id="R001", title_pl="Jeden", category="obiad", time_min=30, servings=2),
-            dict(recipe_id="R002", title_pl="Dwa", category="lunch", time_min=15, servings=1),
-        ]})
-        self.assertEqual((await self.browser.post("/api/admin/recipes", json={})).status_code, 405)
+        self.assertEqual(response.json(), records)
+        self.assertEqual((await self.browser.put("/api/admin/recipes", json={})).status_code, 405)
         self.sdk.assert_not_called()
+
+    async def test_invalid_recipe_identifies_fields_before_snapshot_or_write(self):
+        data = {
+            "title_pl": "Zupa", "category": "lunch", "dish_type": "zupa", "time_min": 12.5, "servings": 2,
+            "ingredients_data": [{"concept_id": "C007", "sku_ml": 0}],
+            "steps_pl": [""],
+        }
+        with patch("core.admin_recipes.SessionLocal") as sessions:
+            response = await self.browser.post("/api/admin/recipes", json=data)
+            sessions.begin.assert_not_called()
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(set(response.json()["fields"]), {
+            "time_min", "ingredients_data[0].sku_ml", "ingredients_data[0].sku_form", "steps_pl[0]",
+        })
+
+    async def test_recipe_preview_and_save_have_separate_operations(self):
+        data = {
+            "ingredients_data": [{"concept_id": "C007", "sku_ml": 120, "sku_form": "prepared"}],
+            "steps_pl": ["Podgrzej wywar."],
+        }
+        with patch.object(widget_api, "preview_recipe", return_value=data) as preview, \
+                patch.object(widget_api, "add_recipe", return_value="R181") as add:
+            response = await self.browser.post("/api/admin/recipes/preview", json=data)
+            self.assertEqual((response.status_code, response.json()), (200, {"recipe": data}))
+            preview.assert_called_once_with(data)
+            add.assert_not_called()
+            response = await self.browser.post("/api/admin/recipes", json=data)
+        add.assert_called_once_with(data)
+        self.assertEqual((response.status_code, response.json()), (201, {"id": "R181"}))
+
+    async def test_product_form_errors_identify_basis_and_invalid_numeric_fields(self):
+        payload = {
+            "name_pl": "Sos", "concept_id": "C004", "nutrition_basis": "per_pack",
+            "nutrition_form": "as_sold", "is_gluten_free": 0, "is_lactose_free": None,
+            "nutrition_per_100": {"kcal": 10, "fat": 1, "protein": True, "carbs": -2},
+        }
+        with patch("core.admin_products.SessionLocal") as sessions:
+            response = await self.browser.post("/api/admin/products", json=payload)
+            sessions.begin.assert_not_called()
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(set(response.json()["fields"]), {
+            "nutrition_basis", "nutrition_per_100.protein", "nutrition_per_100.carbs",
+        })
+
+    async def test_product_creation_returns_server_assigned_sku_id(self):
+        body = {"name_pl": "Przykładowy sos"}
+        with patch.object(widget_api, "add_product", return_value="SKU-000021") as add:
+            response = await self.browser.post("/api/admin/products", json=body)
+        add.assert_called_once_with(body)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json(), {"id": "SKU-000021"})
+
+    async def test_product_edit_accepts_single_field_and_preserves_id(self):
+        payload = {"nutrition_per_100": {"protein": 2.5}}
+        with patch.object(widget_api, "update_product", return_value="SKU-000021") as update:
+            response = await self.browser.patch("/api/admin/products/SKU-000021", json=payload)
+        update.assert_called_once_with("SKU-000021", payload)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"id": "SKU-000021"})
+
+    async def test_product_edit_cannot_change_id_or_brand(self):
+        for payload in ({"id": "SKU-000008"}, {"client_id": 2}):
+            with self.subTest(payload=payload), patch("core.admin_products.SessionLocal") as sessions:
+                response = await self.browser.patch("/api/admin/products/SKU-000021", json=payload)
+                sessions.begin.assert_not_called()
+                self.assertEqual(response.status_code, 422)
 
     async def test_catalog_recommendations_preserve_ml_and_g_and_empty_search(self):
         response = await self.post("Podaj pięć przepisów na lunch.")
