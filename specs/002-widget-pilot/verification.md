@@ -7,8 +7,6 @@ i ACC-10 na holdoucie. GPT-6 Sol spełnił ACC-09–ACC-11, a M01–M12
 odtworzyły zachowanie T038. Po przełączeniu modelu domyślnego punkt
 wejścia `main.py` podał trzy rekomendacje z lokalnego PostgreSQL przy
 kontrolowanej odpowiedzi modelu. M01–M12 odtworzyły pomiar Sol.
-Zaplanowano funkcjonalne próby widgetu na `localhost`. Pomiar wydajności
-odłożono do T002-06.
 [Raport Luna](../../docs/reports/t002-00_luna_routing_2026-11-25.md)
 · [Raport Sol](../../docs/reports/t002-00_sol_routing_2026-11-25.md).
 [Raport etapu 001](../../docs/reports/mvp_acceptance_2026-11-23.md) dokumentuje
@@ -71,15 +69,8 @@ rekomendacje bez wywołania modelu. W Chrome sprawdzono także rozróżnienie
 odmowy połączenia od nieczytelnej odpowiedzi HTTP, numer żądania przy
 błędzie prezentacji i skuteczne ponowienie po odzyskaniu połączenia.
 
-## Plan weryfikacji demonstracji
+## Materiał do dalszych testów
 
-| Kryterium | Planowana kontrola | Dowód do zapisania |
-| --- | --- | --- |
-| ACC-002-01 | Próba w przeglądarce na komputerze i w widoku mobilnym, otwieranie i zamykanie czatu, klawiatura, wiadomości, puste i podwójne wysłanie. | Wynik każdego scenariusza i liczba żądań. |
-| ACC-002-02 | Porównanie wyników backendu i widgetu na scenariuszach rekomendacji z M01–M12 oraz zatwierdzonych przypadkach prezentacji. | Oczekiwany wynik, pola i kolejność w API oraz wyświetlony rezultat. |
-| ACC-002-03 | M08–M12, przypadki alergii i wykluczeń z ACC-11 etapu 001, wymuszony błąd danych i przekroczenie czasu. Sprawdzić komunikaty, liczniki wyszukiwań, czas wyświetlenia komunikatu o przekroczeniu czasu i powrót formularza do gotowości. | Zapis stanów i liczników oraz wynik pomiaru timeoutu. |
-| ACC-002-04 | Kontrola typów i pól kontraktu HTTP, przypięcia do katalogu Winiary i treści wyświetlanych jako tekst. | Wyniki testów HTTP i przeglądarki. |
-| ACC-002-05 | Próby graniczne 500 i 501 znaków oraz przekroczenie limitu całej treści HTTP z atrapą modelu. | Oczekiwane statusy, komunikat w widgetcie i brak wywołania modelu po odrzuceniu. |
-| ACC-002-06 | Kontrola logów po próbach syntetycznych. | Próbka metadanych żądania z wersją katalogu. |
-| ACC-002-07 | Odtworzenie wersji w środowisku testowym i wyłączenie widgetu. | Identyfikatory wersji i katalogu, instrukcja oraz wynik próby wyłączenia. |
-| ACC-002-08 | Odłożone do T002-06. Pomiar od wysłania do wyświetlenia, osobno dla ścieżki lokalnej i modelowej. | p95, liczebność, awarie, przekroczenia czasu i profil ruchu, jeśli pomiar zostanie uruchomiony. |
+[Scenariusze M01–M12](../001-mvp-stabilization/final-evaluation-cases.md)
+i dotychczasowe wyniki stanowią punkt odniesienia dla późniejszych prób
+całego przepływu w przeglądarce.

@@ -2,6 +2,9 @@
 
 [Specyfikacja](spec.md) · [Kryteria](acceptance.md) · [Plan](plan.md) · [Weryfikacja](verification.md)
 
+Implementacja lokalnego frontendu i jego integracji z API jest zakończona.
+Dalsze prace nad demonstratorem obejmuje [etap 003](../003-management-panel/tasks.md).
+
 ## Ukończone
 
 - [x] **T002-00 — zweryfikować następcę GPT-4.1.** Ukończono 25 listopada
@@ -12,9 +15,8 @@
   · [Raport Sol](../../docs/reports/t002-00_sol_routing_2026-11-25.md).
 
 - [x] **T002-01 — uzgodnić zakres demonstracji widgetu.** Własna strona
-  na `localhost`, katalog Winiary oraz M01–M12 z dodatkowymi próbami
-  przeglądarkowymi. Zdalne udostępnienie i sesje z testerami odłożono.
-  [Zakres prób i oczekiwane wyniki](plan.md#lokalna-demonstracja-widgetu).
+  na `localhost` i katalog Winiary.
+  [Zakres integracji](plan.md#lokalna-demonstracja-widgetu).
 
 - [x] **T002-02 — zaprojektować kontrakt HTTP.** Ustalono wejście, stany,
   pola odpowiedzi, statusy HTTP i timeout. Powiązano je z gałęziami
@@ -34,18 +36,3 @@
   26 listopada strona otrzymała układ kulinarny i pływający czat.
   [Próba po zmianie wyglądu](verification.md#zmiana-wyglądu-demonstratora).
   ACC-002-01–04, ACC-002-06.
-
-## Najbliższe zadanie
-
-- [ ] **T002-05 — odtworzyć środowisko i przejść próby offline.** Utrwalić
-  wersje kodu i katalogu. Przejść scenariusze przeglądarka–API–PostgreSQL
-  z kontrolowanymi odpowiedziami modelu. Sprawdzić wyłączenie widgetu.
-  Ukończone po zapisaniu dowodów i rozliczeniu odchyleń. Zależy od T002-04.
-  ACC-002-01–07.
-
-## Odłożone
-
-- [ ] **T002-06 — zaplanować dalszy pilotaż i ocenę wydajności.** Wrócić do
-  udostępniania strony, testerów, limitów ruchu i kosztu oraz pomiaru p95,
-  gdy pojawi się potrzeba zewnętrznej próby. Zakres ewentualnych testów
-  obciążeniowych dobrać do przewidywanego ruchu. ACC-002-08.

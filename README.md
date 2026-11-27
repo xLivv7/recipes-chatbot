@@ -1,15 +1,15 @@
 # Branded Recipe Chatbot
 
 Prototyp asystenta kulinarnego dla marki spożywczej, rozwijany w ramach pracy
-inżynierskiej. Przyjęto lokalny demonstrator z katalogiem Winiary. Kolejny
-etap obejmuje lokalną demonstrację widgetu na własnej stronie projektu.
+inżynierskiej. Projekt ma lokalny widget z katalogiem Winiary. Kolejny
+etap obejmuje panel do zarządzania katalogiem i wyglądem widgetu.
 
 ## Od czego zacząć
 
 | Potrzeba | Dokument |
 | --- | --- |
-| Jaki jest zakres następnego etapu? | [Specyfikacja demonstracji widgetu](specs/002-widget-pilot/spec.md) |
-| Od czego zacząć pracę nad widgetem? | [Zadania etapu 002](specs/002-widget-pilot/tasks.md) |
+| Co obejmuje panel zarządzania i od czego zaczynamy? | [Specyfikacja panelu](specs/003-management-panel/spec.md) · [Zadania etapu 003](specs/003-management-panel/tasks.md) |
+| Jak działa lokalny widget? | [Specyfikacja demonstracji widgetu](specs/002-widget-pilot/spec.md) |
 | Co budujemy i jakie decyzje obowiązują? | [Specyfikacja MVP](specs/001-mvp-stabilization/spec.md) |
 | Po czym poznamy gotowość MVP? | [Kryteria akceptacji](specs/001-mvp-stabilization/acceptance.md) |
 | W jakiej kolejności pracujemy? | [Plan](specs/001-mvp-stabilization/plan.md) |

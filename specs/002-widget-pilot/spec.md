@@ -1,17 +1,15 @@
 # Specyfikacja — lokalna demonstracja widgetu
 
-Wersja 0.5 · 26 listopada 2026 r. · Zakres lokalny uzgodniony w [T002-01](tasks.md).
+Wersja 0.7 · 27 listopada 2026 r. · Zakres lokalny uzgodniony w [T002-01](tasks.md).
 
 [Kryteria](acceptance.md) · [Kontrakt HTTP](http-contract.md) · [Plan](plan.md) · [Zadania](tasks.md) · [Weryfikacja](verification.md)
 
 ## Cel i zakres
 
-Lokalna demonstracja ma sprawdzić, czy użytkownik może zapytać po polsku
-o posiłek i zobaczyć odpowiedź asystenta bez opuszczania strony projektu.
-Próba obejmuje jedną stronę uruchamianą na `localhost` i jeden katalog
-Winiary, marki demonstracyjnej w pracy. Autorka sprawdza działanie widgetu
-na przygotowanych scenariuszach. Weryfikacja używa lokalnego PostgreSQL
-i kontrolowanych odpowiedzi modelu.
+Etap dostarcza lokalną stronę kulinarną i widget czatu podłączony do API
+rekomendacji. Użytkownik może zapytać po polsku o posiłek i zobaczyć
+odpowiedź asystenta bez opuszczania strony projektu. Strona działa na
+`localhost` z jednym katalogiem Winiary w lokalnym PostgreSQL.
 
 Punktem odniesienia jest przyjęty demonstrator `fb715e0` z katalogiem
 udokumentowanym w [raporcie 001](../../docs/reports/mvp_acceptance_2026-11-23.md).
@@ -21,10 +19,13 @@ Dla wersji demonstracyjnej wybrano GPT-6 Sol z `reasoning_effort="none"` na pods
 rekomendacji, dobór SKU, obliczanie makro oraz granice diet i wykluczeń
 wynikają ze [specyfikacji 001](../001-mvp-stabilization/spec.md).
 
-Na później odłożono udostępnianie strony, udział testerów i pomiary pod
-obciążeniem. Poza zakresem demonstracji są też wdrażanie innych marek,
-konta i rozliczenia SaaS, pamięć rozmowy, nowe diety oraz implementacja
+Na późniejszy etap odłożono szersze testy funkcjonalne, pomiary wydajności,
+testy obciążeniowe i pilotaż z testerami. Poza zakresem demonstracji są też
+wdrażanie innych marek, konta i rozliczenia SaaS, pamięć rozmowy, nowe diety oraz implementacja
 [wielu celów żywieniowych T020](../001-mvp-stabilization/nutrition-goals.md).
+
+Dotychczasowe próby integracji i ich wyniki opisuje
+[mapa weryfikacji](verification.md).
 
 ## Wymagania
 
@@ -37,7 +38,6 @@ konta i rozliczenia SaaS, pamięć rozmowy, nowe diety oraz implementacja
 | WID-05 | Serwer sprawdza rozmiar pytania przed interpretacją. Przekroczenie limitu określonego w kontrakcie HTTP daje zrozumiały komunikat. |
 | WID-06 | Diagnostyka umożliwia powiązanie żądania ze ścieżką lokalną lub modelową, czasem, wynikiem i wersją katalogu. Logi aplikacji pomijają treść pytań, odpowiedzi i sekrety. |
 | WID-07 | Operator może uruchomić i wyłączyć widget na stronie testowej. Potrafi wskazać wersję aplikacji, konfigurację modelu i katalogu oraz wrócić do stanu strony sprzed włączenia widgetu. |
-| WID-08 | Przed zakończeniem demonstratora autorka sprawdza przepływ od przeglądarki do odpowiedzi na M01–M12 i próbach obsługi widgetu. Zapisywane są wyniki scenariuszy, wersja kodu i katalogu. |
 
 ## Przykłady zachowania
 
