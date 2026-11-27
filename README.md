@@ -94,7 +94,8 @@ czcionkę, rozmiar tekstu i szerokość okna. Podgląd pokazuje wpisane
 wartości od razu. **Zapisz motyw** udostępnia go stronie demonstracyjnej.
 [Dopuszczalne ustawienia](specs/003-management-panel/spec.md#motyw-widgetu-winiary).
 
-Zdjęcia ilustracyjne pochodzą z Pexels.
+Zdjęcie główne demonstratora wygenerowano w ImageGen. Zdjęcia kart
+inspiracji pochodzą z Pexels.
 [Makaron](https://www.pexels.com/photo/close-up-shot-of-penne-pasta-on-a-plate-10489231/)
 · [Zupa](https://www.pexels.com/photo/close-up-of-a-bowl-of-a-creamy-tomato-soup-18097893/)
 · [Sałatka](https://www.pexels.com/photo/1640777/)

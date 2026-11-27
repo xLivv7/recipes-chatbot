@@ -5,7 +5,6 @@
   --red: #992833;
   --red-dark: #80202c;
   --honey: #f8d679;
-  --cream: #fffaf2;
   --paper: #fffefa;
   --line: #eadbd0;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -32,98 +31,13 @@ a { color: inherit; }
   white-space: nowrap;
 }
 
-.demo-page { min-block-size: 100vh; background: var(--cream); }
-
-.masthead {
-  border-top: 0.32rem solid var(--red);
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
-}
-
-.masthead-inner, .site-content { max-width: 80rem; margin: 0 auto; }
-.masthead-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem 1.7rem;
-  padding: 0.8rem clamp(1rem, 4.6vw, 3rem);
-}
-
-.site-name {
-  font-family: Georgia, "Times New Roman", serif;
-  color: var(--red);
-  font-size: 1.75rem;
-  font-weight: 750;
-  letter-spacing: -0.045em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.site-name span { font-style: italic; font-weight: 500; }
-.masthead nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.15rem; align-items: center; }
-.masthead nav a, .masthead nav button {
-  border: 0;
-  padding: 0.45rem 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 0.9rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-.masthead nav a:hover, .masthead nav button:hover { color: var(--red); text-decoration: underline; }
-.demonstrator-label { color: var(--muted); font-size: 0.78rem; }
-
-.site-content { padding: clamp(1.2rem, 3.2vw, 2.6rem) clamp(1rem, 4.6vw, 3rem) 6rem; }
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
-  min-height: 27rem;
-  overflow: hidden;
-  border-radius: 1.55rem;
-  border: 1px solid #f0d89f;
-  background: linear-gradient(135deg, #fff2cc, #fbe4a6);
-}
-
-.hero-copy { align-self: center; padding: clamp(1.6rem, 5vw, 4rem); }
-.hero h1, .inspirations h2 {
-  margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 500;
-  letter-spacing: -0.045em;
-}
-.hero h1 { font-size: clamp(2.9rem, 5.7vw, 5.55rem); line-height: 0.98; }
-.hero h1 em { display: block; color: var(--red); }
-.hero p { max-width: 27rem; margin: 1.3rem 0; color: #594636; font-size: 1rem; line-height: 1.63; }
-.hero-action, .submit-button {
+.submit-button {
   border: 0;
   border-radius: 0.65rem;
   background: var(--red);
   color: #fff;
   font-weight: 720;
 }
-.hero-action { display: inline-flex; align-items: center; gap: 1rem; min-height: 2.95rem; padding: 0.65rem 1rem; }
-.hero-action:hover, .submit-button:hover { background: var(--red-dark); }
-.hero-media { position: relative; min-height: 15.5rem; background: #ae5340; }
-.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 53%; }
-
-.inspirations { margin-top: clamp(1.8rem, 4vw, 3.45rem); }
-.inspirations h2 { font-size: clamp(1.9rem, 3vw, 2.8rem); }
-.idea-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
-.idea {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  padding: 0;
-  background: var(--paper);
-  color: var(--ink);
-  text-align: left;
-  font-weight: 720;
-}
-.idea img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
-.idea > span { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.8rem 0.9rem; }
-.idea > span span { color: var(--red); }
-.idea:hover { border-color: #bd6c70; }
 
 .chat-window {
   --edge: clamp(1rem, 3.4vw, 2.8rem);
@@ -271,17 +185,7 @@ textarea[aria-invalid="true"] { border-color: var(--red); }
 .steps { margin: 0.2rem 0; padding-inline-start: 1.25rem; font-size: 0.81em; }
 .steps li + li { margin-top: 0.3rem; }
 
-@media (max-width: 48rem) {
-  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .hero-media { min-height: clamp(13rem, 55vw, 21rem); }
-  .hero h1 em { display: inline; }
-  .idea-grid { gap: 0.7rem; }
-}
-
 @media (max-width: 32rem) {
-  .masthead-inner { gap: 0.3rem 0.85rem; }
-  .masthead nav { order: 2; gap: 0.3rem 0.75rem; }
-  .idea-grid { grid-template-columns: minmax(0, 1fr); }
   .chat-window { inset-inline: 0.6rem; inset-block-end: 4.7rem; inline-size: auto; block-size: min(36rem, calc(100dvh - 5.35rem)); }
   textarea { font-size: max(1rem, 0.87em); }
 }

@@ -224,3 +224,16 @@ testów offline.
 · [Lista przepisów](../../dokumentacja%20pracy/T003-07.1_20261127/przepisy.png)
 · [Lista produktów](../../dokumentacja%20pracy/T003-07.1_20261127/produkty.png)
 · [Log regresji](../../dokumentacja%20pracy/T003-07.1_20261127/regression.log).
+
+## Zmiana strony demonstracyjnej Winiary
+
+Strona ma żółty nagłówek, własne zdjęcie kulinarne i wyszukiwarkę lokalnych
+kart inspiracji. Asystenta otwiera dymek w rogu strony. W Chrome sprawdzono
+pełną stronę i podgląd w panelu, wyszukiwanie bez polskich znaków,
+filtrowanie kategorii, odpowiedź czatu i powrót fokusu do dymka po
+zamknięciu klawiszem Escape. Przy szerokościach 320 i 390 px otwarte
+okno czatu mieściło się na ekranie. Przeszły wszystkie 22 testy HTTP.
+
+[Widok na komputerze](../../dokumentacja%20pracy/strona-winiary_20261127/desktop.png)
+· [Widok mobilny](../../dokumentacja%20pracy/strona-winiary_20261127/telefon.png)
+· [Polecenie do ImageGen](../../dokumentacja%20pracy/strona-winiary_20261127/prompt-zdjecia.txt).
