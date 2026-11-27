@@ -36,6 +36,10 @@ class ProductNotFound(LookupError):
     pass
 
 
+class ProductInUse(ValueError):
+    pass
+
+
 def _product_fields(data, *, partial=False):
     if not isinstance(data, dict) or not data or data.keys() - PRODUCT_FIELDS:
         raise ProductValidationError({"form": "Sprawdź pola formularza produktu."})
@@ -167,14 +171,18 @@ def _check_concept(db, concept_id):
         raise ProductValidationError({"concept_id": "Wybrany koncept nie istnieje. Wybierz go ponownie."})
 
 
+def _get_product(db, client_id, sku_id):
+    sku = db.get(ClientSku, sku_id)
+    if sku is None or sku.client_id != client_id:
+        raise ProductNotFound
+    return sku
+
+
 def update_product(sku_id, data):
     fields = _product_fields(data, partial=True)
     with SessionLocal.begin() as db:
         client_id = lock_working_catalog(db)
-        sku = db.get(ClientSku, sku_id)
-        if sku is None or sku.client_id != client_id:
-            raise ProductNotFound
-
+        sku = _get_product(db, client_id, sku_id)
         changes = {field: value for field, value in fields.items() if getattr(sku, field) != value}
         if "concept_id" in changes:
             _check_concept(db, changes["concept_id"])
@@ -202,6 +210,18 @@ def update_product(sku_id, data):
                 metadata.basis = basis
                 metadata.form = form
         return sku_id
+
+
+def delete_product(sku_id):
+    with SessionLocal.begin() as db:
+        client_id = lock_working_catalog(db)
+        sku = _get_product(db, client_id, sku_id)
+        rule = select(SkuSelectionRule.id).where(SkuSelectionRule.preferred_sku_id == sku_id).limit(1)
+        if db.scalar(rule) is not None:
+            raise ProductInUse("Ten produkt jest używany przez regułę doboru. Najpierw zmień przypisanie w regule.")
+        record_catalog_version(db, client_id, "before_save")
+        db.delete(sku)
+    return sku_id
 
 
 def _check_product_rules(db, sku, changes):

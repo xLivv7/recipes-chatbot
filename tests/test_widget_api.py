@@ -15,6 +15,8 @@ from openai import APIConnectionError, APITimeoutError
 import main
 import widget_api
 from core.recommendation_errors import RecommendationDataError
+from core.admin_products import ProductInUse
+from core.admin_recipes import RecipeNotFound
 from core.widget_theme import DEFAULT_THEME
 
 
@@ -144,6 +146,30 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
             response = await self.browser.post("/api/admin/recipes", json=data)
         add.assert_called_once_with(data)
         self.assertEqual((response.status_code, response.json()), (201, {"id": "R181"}))
+
+    async def test_recipe_edit_preview_update_and_delete_use_the_existing_id(self):
+        path = "/api/admin/recipes/R181"
+        changes = {"title_pl": "Nowa nazwa"}
+        with patch.object(widget_api, "preview_recipe", return_value=changes) as preview, \
+                patch.object(widget_api, "update_recipe", return_value="R181") as update, \
+                patch.object(widget_api, "delete_recipe", side_effect=["R181", RecipeNotFound]) as delete:
+            response = await self.browser.post(path + "/preview", json=changes)
+            self.assertEqual((response.status_code, response.json()), (200, {"recipe": changes}))
+            preview.assert_called_once_with(changes, recipe_id="R181")
+            response = await self.browser.patch(path, json=changes)
+            self.assertEqual((response.status_code, response.json()), (200, {"id": "R181"}))
+            update.assert_called_once_with("R181", changes)
+            response = await self.browser.delete(path)
+            self.assertEqual((response.status_code, response.json()), (200, {"id": "R181"}))
+            delete.assert_called_once_with("R181")
+            self.assertEqual((await self.browser.delete(path)).status_code, 404)
+
+    async def test_delete_product_reports_selection_rule_conflict(self):
+        path = "/api/admin/products/SKU-000021"
+        with patch.object(widget_api, "delete_product", side_effect=ProductInUse("Zmień regułę.")) as delete:
+            response = await self.browser.delete(path)
+        delete.assert_called_once_with("SKU-000021")
+        self.assertEqual((response.status_code, response.json()), (409, {"message": "Zmień regułę."}))
 
     async def test_product_form_errors_identify_basis_and_invalid_numeric_fields(self):
         payload = {

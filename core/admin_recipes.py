@@ -31,6 +31,10 @@ class RecipeValidationError(ValueError):
         self.fields = fields
 
 
+class RecipeNotFound(LookupError):
+    pass
+
+
 def _valid_text(value):
     try:
         validate_catalog_text(value)
@@ -47,7 +51,7 @@ def _positive(value):
         return False
 
 
-def _check_ingredient(item, field, errors):
+def _check_ingredient(item, field, errors, *, legacy_volume=False):
     if not isinstance(item, dict) or item.keys() - INGREDIENT_INPUT_FIELDS:
         errors[field] = "Sprawdź pola składnika."
         return
@@ -59,13 +63,13 @@ def _check_ingredient(item, field, errors):
     for amount, unit in (("grams", "g"), ("sku_ml", "ml")):
         if amount in item and not _positive(item[amount]):
             errors[f"{field}.{amount}"] = f"Podaj dodatnią ilość w {unit}."
-    if "sku_ml" in item and item.get("sku_form") not in SKU_FORMS:
+    if "sku_ml" in item and item.get("sku_form") not in SKU_FORMS and not legacy_volume:
         errors[f"{field}.sku_form"] = "Wybierz postać produktu dla ilości w ml."
     if "sku_ml" not in item and "sku_form" in item:
         errors[f"{field}.sku_form"] = "Postać dotyczy wariantu w ml."
 
 
-def _parse_recipe(data):
+def _parse_recipe(data, *, legacy_ingredients=()):
     if not isinstance(data, dict) or data.keys() - RECIPE_INPUT_FIELDS:
         raise RecipeValidationError({"form": "Sprawdź pola formularza przepisu."})
 
@@ -89,8 +93,12 @@ def _parse_recipe(data):
     if not isinstance(ingredients, list) or not ingredients:
         errors["ingredients_data"] = "Dodaj co najmniej jeden składnik."
     else:
+        remaining_legacy = list(legacy_ingredients)
         for index, item in enumerate(ingredients):
-            _check_ingredient(item, f"ingredients_data[{index}]", errors)
+            legacy_volume = item in remaining_legacy
+            if legacy_volume:
+                remaining_legacy.remove(item)
+            _check_ingredient(item, f"ingredients_data[{index}]", errors, legacy_volume=legacy_volume)
 
     steps = data.get("steps_pl")
     if not isinstance(steps, list) or not steps:
@@ -200,14 +208,37 @@ def get_recipe_card(recipe_id):
     return None
 
 
-def preview_recipe(data):
-    recipe = _parse_recipe(data)
+def _get_recipe(db, recipe_id):
+    recipe = db.get(Recipe, recipe_id)
+    if recipe is None:
+        raise RecipeNotFound
+    return recipe
+
+
+def _parse_recipe_update(current, changes):
+    if not isinstance(changes, dict) or not changes or changes.keys() - RECIPE_INPUT_FIELDS:
+        raise RecipeValidationError({"form": "Sprawdź pola formularza przepisu."})
+    fields = {field: getattr(current, field) for field in RECIPE_INPUT_FIELDS}
+    # Imported recipes can carry a reviewed ml variant without an explicit form.
+    legacy = [
+        item for item in (current.ingredients_data or ())
+        if isinstance(item, dict) and "sku_ml" in item and "sku_form" not in item
+    ]
+    recipe = _parse_recipe(fields | changes, legacy_ingredients=legacy)
+    recipe.id = current.id
+    return recipe
+
+
+def preview_recipe(data, recipe_id=None):
+    recipe = _parse_recipe(data) if recipe_id is None else None
     with SessionLocal() as db:
         client_id = db.scalar(select(Client.id).where(Client.name == BRAND_NAME))
         if client_id is None or get_catalog_publication(db, client_id) is None:
             raise CatalogNotReady
+        if recipe_id is not None:
+            recipe = _parse_recipe_update(_get_recipe(db, recipe_id), data)
         catalog = read_working_catalog(db, client_id=client_id)
-        check_recipe_catalog(recipe, catalog)
+        check_recipe_catalog(recipe, catalog, allow_legacy_volume=recipe_id is not None)
         return _recipe_card(recipe, catalog.concept_name)
 
 
@@ -235,3 +266,28 @@ def add_recipe(data):
         record_catalog_version(db, client_id, "before_save", catalog=catalog)
         db.add(recipe)
         return recipe.id
+
+
+def update_recipe(recipe_id, data):
+    with SessionLocal.begin() as db:
+        client_id = lock_working_catalog(db)
+        current = _get_recipe(db, recipe_id)
+        recipe = _parse_recipe_update(current, data)
+        changed = {field: getattr(recipe, field) for field in data
+                   if getattr(current, field) != getattr(recipe, field)}
+        if changed:
+            catalog = read_working_catalog(db, client_id=client_id)
+            check_recipe_catalog(recipe, catalog, allow_legacy_volume=True)
+            record_catalog_version(db, client_id, "before_save", catalog=catalog)
+            for field, value in changed.items():
+                setattr(current, field, value)
+        return recipe_id
+
+
+def delete_recipe(recipe_id):
+    with SessionLocal.begin() as db:
+        client_id = lock_working_catalog(db)
+        recipe = _get_recipe(db, recipe_id)
+        record_catalog_version(db, client_id, "before_save")
+        db.delete(recipe)
+    return recipe_id

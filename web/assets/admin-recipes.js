@@ -13,10 +13,11 @@ const recipeCardTitle = document.querySelector("#recipe-card-title");
 const recipeUrl = "/api/admin/recipes";
 let itemId = 0;
 let cardOpener;
-let savedCardRequest;
+let editRecipeRequest;
+let recipeEditSession;
 let formRevision = 0;
 
-function recipeRow(recipe) {
+function recipeRow(recipe, writable) {
   const row = document.createElement("tr");
   const title = document.createElement("th");
   title.scope = "row";
@@ -30,13 +31,18 @@ function recipeRow(recipe) {
     Number.isFinite(recipe.time_min) ? `${number.format(recipe.time_min)} min` : "—",
     Number.isFinite(recipe.servings) ? number.format(recipe.servings) : "—",
   ]) row.insertCell().textContent = value;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "edit-product";
-  button.textContent = "Podgląd";
-  button.setAttribute("aria-label", `Podgląd ${recipe.title_pl} (${recipe.recipe_id})`);
-  button.addEventListener("click", () => previewSavedRecipe(recipe.recipe_id, button));
-  row.insertCell().append(button);
+  const remove = button => {
+    if (saveRecipe.disabled) return;
+    removeCatalogEntry(`${recipeUrl}/${encodeURIComponent(recipe.recipe_id)}`, recipe.title_pl,
+                       button, recipeSaveStatus, async () => {
+      editRecipeRequest?.abort();
+      if (recipeEditSession?.id === recipe.recipe_id) showRecipeForm(false);
+      await loadRecipes();
+      if (location.hash === "" || location.hash === "#przepisy") openRecipe.focus();
+    });
+  };
+  row.insertCell().append(catalogRowActions(`${recipe.title_pl} (${recipe.recipe_id})`, writable,
+    button => editSavedRecipe(recipe.recipe_id, button), remove));
   return row;
 }
 
@@ -46,7 +52,7 @@ async function loadRecipes() {
     if (!response.ok) throw new Error("Cannot load recipe catalog");
     const {recipes, writes_enabled: writable} = await response.json();
     recipesStatus.textContent = recipes.length ? `Liczba przepisów: ${number.format(recipes.length)}` : "Katalog jest pusty.";
-    recipeList.replaceChildren(...recipes.map(recipeRow));
+    recipeList.replaceChildren(...recipes.map(recipe => recipeRow(recipe, writable)));
     recipeList.closest(".table-scroll").hidden = !recipes.length;
     openRecipe.disabled = !writable;
     document.querySelector("#recipe-setup").hidden = writable;
@@ -60,7 +66,6 @@ function recipeInput(row, name) {
 }
 
 function hideRecipeCard() {
-  savedCardRequest?.abort();
   recipeCard.hidden = true;
 }
 
@@ -81,7 +86,7 @@ function linkError(control, error, id) {
   control.setAttribute("aria-describedby", described ? `${described} ${id}` : id);
 }
 
-function addRecipeItem(kind, focus = true) {
+function addRecipeItem(kind, focus = true, value) {
   const ingredient = kind === "ingredient";
   const container = ingredient ? ingredientList : stepList;
   const label = ingredient ? "Składnik" : "Krok";
@@ -98,9 +103,22 @@ function addRecipeItem(kind, focus = true) {
   }
   let clearOptions;
   if (ingredient) {
-    clearOptions = createConceptPicker(firstField, recipeInput(row, "concept_id"), row.querySelector(".concept-status"));
+    const options = recipeInput(row, "concept_id");
+    clearOptions = createConceptPicker(firstField, options, row.querySelector(".concept-status"));
+    if (value) {
+      firstField.value = value.name_pl;
+      options.add(new Option(`${value.name_pl} · ${value.concept_id}`, value.concept_id, true, true));
+      options.hidden = false;
+      for (const field of ["grams", "sku_ml", "sku_form"]) {
+        recipeInput(row, field).value = value[field] ?? "";
+      }
+      if ("sku_ml" in value && !value.sku_form) {
+        recipeInput(row, "sku_form").options[0].textContent = "Dotychczasowa postać";
+      }
+    }
   } else {
     row.querySelector("label").htmlFor = firstField.id;
+    firstField.value = value ?? "";
   }
   row.querySelector(".remove-recipe-item").addEventListener("click", () => {
     clearOptions?.();
@@ -115,12 +133,17 @@ function addRecipeItem(kind, focus = true) {
   if (focus) firstField.focus();
 }
 
-function resetRecipeForm() {
+function resetRecipeForm(recipe) {
   recipeForm.reset();
   ingredientList.replaceChildren();
   stepList.replaceChildren();
-  addRecipeItem("ingredient", false);
-  addRecipeItem("step", false);
+  if (recipe) {
+    for (const field of ["title_pl", "category", "dish_type", "time_min", "servings"]) {
+      recipeForm.elements[field].value = recipe[field] ?? "";
+    }
+  }
+  for (const ingredient of recipe?.ingredients_data ?? [undefined]) addRecipeItem("ingredient", false, ingredient);
+  for (const step of recipe?.steps_pl ?? [undefined]) addRecipeItem("step", false, step);
   clearRecipeErrors();
 }
 
@@ -143,7 +166,8 @@ function recipePayload() {
         const value = recipeInput(row, field).value.trim();
         if (value) item[field] = recipeNumber(value);
       }
-      if ("sku_ml" in item) item.sku_form = recipeInput(row, "sku_form").value;
+      const form = recipeInput(row, "sku_form").value;
+      if ("sku_ml" in item && form) item.sku_form = form;
       return item;
     }),
     steps_pl: [...stepList.children].map(row => recipeInput(row, "step").value),
@@ -210,7 +234,7 @@ function writeCardList(selector, labels) {
 
 function showRecipeCard(recipe, opener) {
   recipeCardTitle.textContent = recipe.title_pl;
-  document.querySelector("#recipe-card-label").textContent = recipe.recipe_id ? `Karta ${recipe.recipe_id}` : "Podgląd przed zapisem";
+  document.querySelector("#recipe-card-label").textContent = "Podgląd przed zapisem";
   const category = categoryNames.get(recipe.category) ?? recipe.category;
   document.querySelector("#recipe-card-meta").textContent =
     `${category} · ${recipe.dish_type} · ${number.format(recipe.time_min)} min · Porcje: ${number.format(recipe.servings)}`;
@@ -221,16 +245,39 @@ function showRecipeCard(recipe, opener) {
   recipeCardTitle.focus();
 }
 
-async function previewSavedRecipe(id, opener) {
+function showRecipeForm(visible, recipe, opener) {
   hideRecipeCard();
-  const controller = savedCardRequest = new AbortController();
+  recipeForm.hidden = !visible;
+  openRecipe.setAttribute("aria-expanded", String(visible));
+  openRecipe.textContent = visible ? "Zamknij formularz" : "Dodaj przepis";
+  recipeEditSession = undefined;
+  if (!visible) return;
+  resetRecipeForm(recipe);
+  document.querySelector("#new-recipe-title").textContent = recipe ? "Edytuj przepis" : "Nowy przepis";
+  document.querySelector("#recipe-form-note").textContent = recipe
+    ? `Kod ${recipe.recipe_id} zostanie zachowany. Zapis zmienia katalog roboczy.`
+    : "Przepis zapisze się w katalogu roboczym.";
+  saveRecipe.textContent = recipe ? "Zapisz zmiany" : "Zapisz przepis";
+  if (recipe) recipeEditSession = {id: recipe.recipe_id, initial: recipePayload(), opener};
+  recipeForm.elements.title_pl.focus();
+}
+
+async function editSavedRecipe(id, opener) {
+  if (saveRecipe.disabled) return;
+  editRecipeRequest?.abort();
+  const controller = editRecipeRequest = new AbortController();
+  recipeSaveStatus.hidden = true;
   try {
     const response = await fetch(`${recipeUrl}/${encodeURIComponent(id)}`, {signal: controller.signal});
     if (!response.ok) throw new Error("Cannot load recipe");
     const {recipe} = await response.json();
-    if (!controller.signal.aborted) showRecipeCard(recipe, opener);
+    if (!controller.signal.aborted && !saveRecipe.disabled) showRecipeForm(true, recipe, opener);
   } catch {
-    if (!controller.signal.aborted) recipesStatus.textContent = "Nie udało się otworzyć karty przepisu.";
+    if (!controller.signal.aborted) {
+      recipeSaveStatus.textContent = "Nie udało się otworzyć przepisu do edycji. Odśwież listę i spróbuj ponownie.";
+      recipeSaveStatus.classList.add("form-error");
+      recipeSaveStatus.hidden = false;
+    }
   }
 }
 
@@ -239,11 +286,23 @@ async function submitRecipe(previewing) {
   clearRecipeErrors();
   hideRecipeCard();
   recipeSaveStatus.hidden = true;
+  const editing = recipeEditSession;
+  const values = recipePayload();
+  const payload = editing && !previewing
+    ? Object.fromEntries(Object.entries(values).filter(([field, value]) =>
+      JSON.stringify(value) !== JSON.stringify(editing.initial[field])))
+    : values;
+  if (!Object.keys(payload).length) {
+    recipeFormStatus.textContent = "Wprowadź zmianę przed zapisaniem.";
+    return;
+  }
+  const url = editing ? `${recipeUrl}/${encodeURIComponent(editing.id)}` : recipeUrl;
   const revision = formRevision;
   saveRecipe.disabled = previewNewRecipe.disabled = openRecipe.disabled = true;
   try {
-    const response = await fetch(previewing ? `${recipeUrl}/preview` : recipeUrl, {
-      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(recipePayload()),
+    const response = await fetch(previewing ? `${url}/preview` : url, {
+      method: editing && !previewing ? "PATCH" : "POST",
+      headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),
     });
     if (!response.headers.get("content-type")?.includes("application/json")) {
       recipeFormStatus.textContent = "Serwer zwrócił nieczytelną odpowiedź. Sprawdź listę przepisów przed ponowieniem zapisu.";
@@ -260,9 +319,8 @@ async function submitRecipe(previewing) {
     if (previewing) {
       if (revision === formRevision) showRecipeCard(body.recipe, previewNewRecipe);
     } else {
-      recipeForm.hidden = true;
-      openRecipe.setAttribute("aria-expanded", "false");
-      openRecipe.textContent = "Dodaj przepis";
+      showRecipeForm(false);
+      recipeSaveStatus.classList.remove("form-error");
       recipeSaveStatus.textContent = `${body.id} zapisano w katalogu roboczym.`;
       recipeSaveStatus.hidden = false;
       await loadRecipes();
@@ -278,15 +336,10 @@ async function submitRecipe(previewing) {
 }
 
 openRecipe.addEventListener("click", () => {
-  const visible = recipeForm.hidden;
-  hideRecipeCard();
-  openRecipe.setAttribute("aria-expanded", String(visible));
-  openRecipe.textContent = visible ? "Zamknij formularz" : "Dodaj przepis";
-  recipeForm.hidden = !visible;
-  if (visible) {
-    resetRecipeForm();
-    recipeForm.elements.title_pl.focus();
-  }
+  editRecipeRequest?.abort();
+  const opener = recipeEditSession?.opener;
+  showRecipeForm(recipeForm.hidden);
+  if (recipeForm.hidden) opener?.focus();
 });
 document.querySelector("#add-recipe-ingredient").addEventListener("click", () => addRecipeItem("ingredient"));
 document.querySelector("#add-recipe-step").addEventListener("click", () => addRecipeItem("step"));
@@ -311,6 +364,7 @@ recipeForm.addEventListener("submit", event => {
 });
 function activateRecipes() {
   if (!location.hash || location.hash === "#przepisy") loadRecipes();
+  else editRecipeRequest?.abort();
 }
 window.addEventListener("hashchange", activateRecipes);
 activateRecipes();

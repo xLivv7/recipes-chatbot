@@ -28,6 +28,11 @@ np. nazwę. Przy pierwszym uzupełnieniu wartości dotyczących jednostki
 i postaci należy podać obie. Przed edycją zapisujemy kopię stanu roboczego
 tak samo jak przy dodaniu produktu.
 
+**Usuń** prosi o potwierdzenie i usuwa SKU z katalogu roboczego.
+Jeśli SKU jest wskazany przez regułę doboru, najpierw trzeba zmienić
+przypisanie w regule. W razie konfliktu serwer pozostawia katalog
+i historię bez zmian.
+
 ## Przepisy
 
 Formularz przyjmuje nazwę, kategorię posiłku z istniejącego słownika, typ
@@ -38,6 +43,12 @@ Podgląd pokazuje kartę, a zapis zachowuje kolejność składników i kroków.
 Czas, porcje oraz podane ilości muszą być dodatnie. Składniki i kroki są
 wymagane. Serwer sprawdza koncept, jego politykę dietetyczną i dane odżywcze
 potrzebne do dopuszczonych wariantów.
+
+**Edytuj** otwiera formularz z zapisanymi danymi i zachowuje identyfikator
+przepisu. Podgląd jest dostępny w formularzu. Starszy wariant w ml bez
+zapisanej postaci można zachować. Przy zmianie tej pozycji z ilością
+w ml należy wybrać postać. **Usuń** prosi o potwierdzenie i usuwa przepis
+z katalogu roboczego.
 
 Ilości dotyczą **całego przepisu**. Dla pozycji można zapisać gramy,
 mililitry albo obie ilości jako alternatywne warianty. Ilość w ml jest
@@ -66,6 +77,7 @@ połączeniu z tą samą bazą. Pracownik zarządza nimi z poziomu panelu.
 | Operacja | Rezultat |
 | --- | --- |
 | **Zapisz** | Serwer waliduje zmianę, zapisuje kopię katalogu roboczego sprzed zmiany i utrwala zmianę w jednej transakcji. Przy błędzie obie operacje są wycofywane. Wpis widać w panelu po zapisaniu. |
+| **Usuń** | Serwer utrwala kopię stanu sprzed usunięcia i usuwa wpis z katalogu roboczego w jednej transakcji. Czat uwzględnia usunięcie po publikacji. |
 | **Opublikuj katalog** | Serwer waliduje kompletny katalog roboczy i zapisuje go jako nową opublikowaną wersję. Przełączenie następuje dopiero po udanym przygotowaniu wersji. Każde rozpoczęte pytanie kończy się na wersji, z którą wystartowało. |
 | **Cofnij zapis** | Przywraca cały stan roboczy sprzed ostatniego zapisu. Gdy administrator z historii wskaże wcześniejszy zapis, przywraca stan sprzed niego. Bieżący stan roboczy trafia do historii przed przywróceniem. Aktywna publikacja pozostaje dostępna dla czatu. |
 | **Cofnij publikację** | Czat wraca do wskazanej wcześniejszej opublikowanej wersji. Panel zachowuje bieżące dane robocze. |
@@ -115,10 +127,12 @@ w ml przy użyciu `sku_form`.
 | --- | --- |
 | `GET /api/admin/concepts?q=…` | Sugestie nazw i identyfikatorów konceptów. |
 | `GET /api/admin/products`, `GET /api/admin/recipes` | Listy z bieżącego katalogu roboczego. |
-| `GET /api/admin/recipes/{recipe_id}` | `200` z kartą zapisanego przepisu lub `404`, jeśli brakuje przepisu. |
-| `POST /api/admin/recipes/preview` | Waliduje ten sam zestaw pól co zapis i zwraca `200` z kartą roboczą. Podgląd nie zapisuje danych. |
+| `GET /api/admin/recipes/{recipe_id}` | `200` z danymi zapisanego przepisu do edycji lub `404`, jeśli brakuje przepisu. |
+| `POST /api/admin/recipes/preview`, `POST /api/admin/recipes/{recipe_id}/preview` | Walidują dane nowego lub edytowanego przepisu i zwracają `200` z kartą roboczą. Podgląd nie zapisuje danych. |
 | `POST /api/admin/products`, `POST /api/admin/recipes` | `201` z identyfikatorem zapisanego wpisu. |
 | `PATCH /api/admin/products/{sku_id}` | `200` z dotychczasowym identyfikatorem. Żądanie zawiera zmienione pola lub pojedyncze wartości w `nutrition_per_100`, np. `{"nutrition_per_100": {"protein": 2.5}}`. Brak produktu w katalogu zwraca `404`. |
+| `PATCH /api/admin/recipes/{recipe_id}` | Przyjmuje zmienione pola i zwraca `200` z dotychczasowym identyfikatorem przepisu. |
+| `DELETE /api/admin/products/{sku_id}`, `DELETE /api/admin/recipes/{recipe_id}` | `200` z identyfikatorem usuniętego wpisu lub `404`, jeśli go brakuje. SKU powiązane z regułą zwraca `409`. |
 | `GET /api/admin/catalog/history` | Zapisane wersje i identyfikator aktywnej publikacji. |
 | `POST /api/admin/catalog/publish`, `POST /api/admin/catalog/undo-save`, `POST /api/admin/catalog/rollback-publication` | `200` z identyfikatorem wersji, której dotyczy operacja. Cofanie może przyjąć `version_id` wcześniejszego zapisu lub publikacji odpowiedniego rodzaju. Domyślnie używa poprzedniego zapisu albo poprzedniej publikacji. |
 

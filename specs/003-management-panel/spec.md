@@ -20,8 +20,9 @@ pełni rolę przykładowej witryny marki i jest dostępna z zakładki
 | ADM-03 | Autorka może dodać i podejrzeć przepis z kategorią, czasem, porcjami, składnikami w g lub ml i kolejnymi krokami. Backend weryfikuje, czy istnieje zgodny wariant odżywczy dla podanej ilości. | Pozycję z 15 ml sosu można zapisać, gdy właściwy produkt ma dane na 100 ml. |
 | ADM-04 | Zapis zachowuje stan sprzed zmiany i aktualizuje katalog roboczy. Czat korzysta z opublikowanej wersji. Zakładka **Historia katalogu** pokazuje aktywną wersję oraz pozwala publikować i osobno cofnąć zapis i publikację. | Nowy przepis widać od razu w panelu, a czat uwzględnia go po publikacji. |
 | ADM-05 | Autorka ustawia kolor główny i tło, czcionkę z listy, rozmiar tekstu i szerokość okna na komputerze. Podgląd pokazuje dymek i okno czatu, a po zapisie widget używa tych ustawień. | Zmiana koloru jest widoczna w podglądzie przed zapisem i po ponownym otwarciu strony po zapisie. |
+| ADM-06 | Listy przepisów i produktów udostępniają edycję i usuwanie. Edycja zachowuje kod wpisu. Serwer blokuje usunięcie SKU wskazanego przez regułę doboru. Edycję i usunięcie danych roboczych można cofnąć w historii. | Zmianę nazwy przepisu widać w czacie po publikacji. Usunięty roboczy produkt można odzyskać z kopii sprzed zapisu. |
 
-Koncepty składników, rozbudowana edycja reguł SKU i usuwanie wpisów mogą być
+Zarządzanie konceptami składników i rozbudowana edycja reguł SKU mogą być
 przedmiotem osobnego rozszerzenia. Reguły zapisu i publikacji uzupełniają
 [dotychczasowy kontrakt danych](../../docs/reference/data-contract/README.md).
 [Zatwierdzony kontrakt katalogu](catalog-contract.md)

@@ -36,16 +36,19 @@ function productRow(product, writable) {
   const format = value => Number.isFinite(value) ? productNumber.format(value) : "—";
   nutrition.textContent = `${format(kcal)} kcal`;
   nutrition.append(productDetail(`B ${format(protein)} g · T ${format(fat)} g · W ${format(carbs)} g`));
-  const edit = document.createElement("button");
-  edit.type = "button";
-  edit.className = "edit-product";
-  edit.textContent = "Edytuj";
-  edit.setAttribute("aria-label", `Edytuj ${product.name_pl} (${product.id})`);
-  edit.disabled = !writable;
-  edit.addEventListener("click", () => {
-    if (!saveProduct.disabled) openProductForm(product, edit);
-  });
-  row.insertCell().append(edit);
+  const edit = button => {
+    if (!saveProduct.disabled) openProductForm(product, button);
+  };
+  const remove = button => {
+    if (saveProduct.disabled) return;
+    removeCatalogEntry(`/api/admin/products/${encodeURIComponent(product.id)}`, product.name_pl,
+                       button, productSaveStatus, async () => {
+      if (editSession?.id === product.id) showProductForm(false);
+      await loadProducts();
+      if (location.hash === "#produkty") openProduct.focus();
+    });
+  };
+  row.insertCell().append(catalogRowActions(`${product.name_pl} (${product.id})`, writable, edit, remove));
   row.prepend(name);
   return row;
 }
@@ -200,6 +203,7 @@ async function submitProduct(event) {
       return;
     }
     showProductForm(false);
+    productSaveStatus.classList.remove("form-error");
     productSaveStatus.textContent = `${body.id} zapisano w katalogu roboczym.`;
     productSaveStatus.hidden = false;
     openProduct.disabled = false;

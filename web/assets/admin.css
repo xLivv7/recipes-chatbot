@@ -161,6 +161,8 @@ th:nth-child(n+3), td:nth-child(n+3) { white-space: nowrap; }
 }
 .edit-product:hover { background: var(--accent-light); }
 .edit-product:disabled { opacity: 0.6; cursor: default; }
+.catalog-row-actions { display: flex; gap: 0.45rem; }
+.remove-entry { border-color: #ddc0b8; }
 .catalog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .catalog-actions .edit-product { min-height: 2.7rem; }
 .catalog-errors { color: var(--accent); font-size: 0.85rem; overflow-wrap: anywhere; }

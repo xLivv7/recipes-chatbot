@@ -53,6 +53,11 @@
   błędnych danych. Zaliczone ACC-003-01–05.
   [Wyniki demonstracji](verification.md#t003-07--demonstracja-panelu).
 
+- [x] **T003-07.1 — dodać edycję przepisów i usuwanie wpisów.** Listy
+  przepisów i produktów mają akcje **Edytuj** oraz **Usuń**. Sprawdzono
+  zachowanie identyfikatora, cofanie i ochronę produktu używanego przez
+  regułę doboru. [Weryfikacja ACC-003-06](verification.md#t003-071--edycja-i-usuwanie).
+
 ## SaaS z wieloma markami
 
 - [ ] **T003-08 — zaprojektować i wdrożyć rozdzielenie danych marek.**

@@ -7,6 +7,46 @@ const categoryNames = new Map([
 ]);
 const number = new Intl.NumberFormat("pl-PL");
 
+function catalogRowActions(label, writable, edit, remove) {
+  const actions = document.createElement("div");
+  actions.className = "catalog-row-actions";
+  for (const [text, handler] of [["Edytuj", edit], ["Usuń", remove]]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = text === "Usuń" ? "edit-product remove-entry" : "edit-product";
+    button.textContent = text;
+    button.setAttribute("aria-label", `${text} ${label}`);
+    button.disabled = !writable;
+    button.addEventListener("click", () => handler(button));
+    actions.append(button);
+  }
+  return actions;
+}
+
+async function removeCatalogEntry(url, label, button, feedback, onDeleted) {
+  if (!window.confirm(`Usunąć „${label}” z katalogu roboczego? Zmianę można cofnąć w historii katalogu.`)) return;
+  button.disabled = true;
+  feedback.hidden = true;
+  try {
+    const response = await fetch(url, {method: "DELETE"});
+    const body = await response.json();
+    if (!response.ok) {
+      feedback.textContent = body.message;
+      feedback.classList.add("form-error");
+      return;
+    }
+    feedback.classList.remove("form-error");
+    feedback.textContent = `Usunięto „${label}” z katalogu roboczego.`;
+    await onDeleted();
+  } catch {
+    feedback.classList.add("form-error");
+    feedback.textContent = "Nie udało się potwierdzić usunięcia. Sprawdź listę przed ponowieniem.";
+  } finally {
+    feedback.hidden = false;
+    button.disabled = false;
+  }
+}
+
 function showSection() {
   const active = sections.has(location.hash) ? location.hash : "#przepisy";
   for (const link of navigation) {

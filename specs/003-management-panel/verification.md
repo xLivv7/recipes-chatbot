@@ -198,3 +198,29 @@ wcześniej zapisany motyw.
 · [Karta w czacie](../../dokumentacja%20pracy/T003-07_20261127/rekomendacja.png)
 · [Historia katalogu](../../dokumentacja%20pracy/T003-07_20261127/historia.png)
 · [Podgląd motywu](../../dokumentacja%20pracy/T003-07_20261127/motyw.png).
+
+## T003-07.1 — edycja i usuwanie
+
+**ACC-003-06 zaliczone.** W Chrome na odrębnej kopii PostgreSQL otwarto
+wcześniej zapisany przepis `R069` z listy i zmieniono jego nazwę.
+Zachowano identyfikator, kroki i starszą pozycję w ml. Zmiana ilości
+tej pozycji wymagała wybrania postaci. Podgląd i błędny zapis nie
+utworzyły kopii w historii.
+
+Usunięcie przepisu potwierdzono w przeglądarce. Przed publikacją czat
+zwracał go nadal. Po publikacji przepis zniknął z odpowiedzi, a
+**Cofnij publikację** ponownie go udostępnił. Przepis przywrócono do
+katalogu roboczego przez **Cofnij zapis**. Powtórne żądanie usunięcia
+brakującego wpisu zwróciło `404` bez zmiany historii.
+
+Anulowanie usunięcia SKU pozostawiło dane bez zmian. Usunięcie
+potwierdzone w przeglądarce skasowało wpis i jego metadane odżywcze.
+**Cofnij zapis** przywrócił oba rekordy. Próba usunięcia bulionu
+wskazanego przez regułę zakończyła się czytelnym komunikatem `409`.
+Historia i odpowiedź czatu zachowały swój stan. Przeszło **415/415**
+testów offline.
+
+[Wyniki próby](../../dokumentacja%20pracy/T003-07.1_20261127/verification.json)
+· [Lista przepisów](../../dokumentacja%20pracy/T003-07.1_20261127/przepisy.png)
+· [Lista produktów](../../dokumentacja%20pracy/T003-07.1_20261127/produkty.png)
+· [Log regresji](../../dokumentacja%20pracy/T003-07.1_20261127/regression.log).

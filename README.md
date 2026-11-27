@@ -77,9 +77,10 @@ uruchom ponownie Uvicorn.
 
 Komenda tworzy początkową publikację dla czatu i przygotowuje historię
 zapisów. Ponowne uruchomienie komendy zachowuje aktywną wersję. W zakładce
-**Produkty** użyj **Edytuj** przy wybranym SKU. W zakładce **Przepisy**
-wybierz **Dodaj przepis**. Przed zapisem możesz sprawdzić składniki
-i kroki w podglądzie. Zmiany trafiają do katalogu roboczego.
+**Produkty** oraz **Przepisy** wybierz **Edytuj** lub **Usuń** przy
+wybranym wpisie. Usunięcie wymaga potwierdzenia. Przed zapisaniem
+przepisu możesz sprawdzić składniki i kroki w podglądzie formularza.
+Zmiany trafiają do katalogu roboczego.
 
 W zakładce **Historia katalogu** wybierz **Opublikuj katalog**, aby
 czat korzystał z zapisanych zmian od kolejnego pytania. **Cofnij zapis**

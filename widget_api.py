@@ -20,10 +20,13 @@ from core.admin_catalog import (
     undo_catalog_save,
 )
 from core.admin_products import (
-    ProductNotFound, ProductValidationError, add_product, list_products, suggest_concepts,
-    update_product,
+    ProductInUse, ProductNotFound, ProductValidationError, add_product, delete_product, list_products,
+    suggest_concepts, update_product,
 )
-from core.admin_recipes import RecipeValidationError, add_recipe, get_recipe_card, list_recipes, preview_recipe
+from core.admin_recipes import (
+    RecipeNotFound, RecipeValidationError, add_recipe, delete_recipe, get_recipe_card, list_recipes, preview_recipe,
+    update_recipe,
+)
 from core.catalog_storage import CatalogNotReady
 from core.recommendation_catalog import BRAND_NAME, CATALOG, load_active_publication
 from core.response_renderer import ResponsePayloadError, recommendation_list, validate_recipe_list
@@ -203,17 +206,27 @@ def admin_page(request: Request):
 
 async def admin_recipes(request: Request):
     try:
+        recipe_id = request.path_params.get("recipe_id")
+        if request.method == "PATCH":
+            changes = await _read_json(request, max_bytes=128 * 1024)
+            updated_id = await asyncio.to_thread(update_recipe, recipe_id, changes)
+            return JSONResponse({"id": updated_id}, headers={"Cache-Control": "no-store"})
+        if request.method == "DELETE":
+            deleted_id = await asyncio.to_thread(delete_recipe, recipe_id)
+            return JSONResponse({"id": deleted_id}, headers={"Cache-Control": "no-store"})
         if request.method == "POST":
             return await _submit_recipe(request)
-        if "recipe_id" in request.path_params:
-            recipe = await asyncio.to_thread(get_recipe_card, request.path_params["recipe_id"])
+        if recipe_id is not None:
+            recipe = await asyncio.to_thread(get_recipe_card, recipe_id)
             if recipe is None:
-                return JSONResponse({"message": "Przepis nie jest już dostępny."}, status_code=404)
+                raise RecipeNotFound
             return JSONResponse({"recipe": recipe}, headers={"Cache-Control": "no-store"})
         recipes = await asyncio.to_thread(list_recipes)
         return JSONResponse(recipes, headers={"Cache-Control": "no-store"})
     except RecipeValidationError as exc:
         return JSONResponse({"message": str(exc), "fields": exc.fields}, status_code=422)
+    except RecipeNotFound:
+        return JSONResponse({"message": "Przepis nie jest już dostępny w katalogu."}, status_code=404)
     except InvalidRequest as exc:
         return JSONResponse({"message": "Nie można odczytać danych przepisu."},
                             status_code=ERRORS[exc.args[0]][0])
@@ -229,7 +242,7 @@ async def admin_recipes(request: Request):
 async def _submit_recipe(request: Request):
     data = await _read_json(request, max_bytes=128 * 1024)
     if request.url.path.endswith("/preview"):
-        recipe = await asyncio.to_thread(preview_recipe, data)
+        recipe = await asyncio.to_thread(preview_recipe, data, **request.path_params)
         return JSONResponse({"recipe": recipe}, headers={"Cache-Control": "no-store"})
     recipe_id = await asyncio.to_thread(add_recipe, data)
     return JSONResponse({"id": recipe_id}, status_code=201, headers={"Cache-Control": "no-store"})
@@ -245,6 +258,9 @@ async def admin_concepts(request: Request):
 
 async def admin_products(request: Request):
     try:
+        if request.method == "DELETE":
+            sku_id = await asyncio.to_thread(delete_product, request.path_params["sku_id"])
+            return JSONResponse({"id": sku_id}, headers={"Cache-Control": "no-store"})
         if request.method == "PATCH":
             changes = await _read_json(request)
             sku_id = await asyncio.to_thread(update_product, request.path_params["sku_id"], changes)
@@ -264,6 +280,8 @@ async def admin_products(request: Request):
         return JSONResponse({"message": str(exc), "fields": exc.fields}, status_code=422)
     except ProductNotFound:
         return JSONResponse({"message": "Produkt nie jest już dostępny w katalogu."}, status_code=404)
+    except ProductInUse as exc:
+        return JSONResponse({"message": str(exc)}, status_code=409)
     except CatalogNotReady:
         return JSONResponse({"message": "Najpierw przygotuj katalog panelu."}, status_code=503)
     except SQLAlchemyError as exc:
@@ -344,10 +362,11 @@ app = Starlette(
         Route("/admin", admin_page),
         Route("/api/admin/concepts", admin_concepts),
         Route("/api/admin/products", admin_products, methods=["GET", "POST"]),
-        Route("/api/admin/products/{sku_id}", admin_products, methods=["PATCH"]),
+        Route("/api/admin/products/{sku_id}", admin_products, methods=["PATCH", "DELETE"]),
         Route("/api/admin/recipes", admin_recipes, methods=["GET", "POST"]),
         Route("/api/admin/recipes/preview", admin_recipes, methods=["POST"]),
-        Route("/api/admin/recipes/{recipe_id}", admin_recipes, methods=["GET"]),
+        Route("/api/admin/recipes/{recipe_id}/preview", admin_recipes, methods=["POST"]),
+        Route("/api/admin/recipes/{recipe_id}", admin_recipes, methods=["GET", "PATCH", "DELETE"]),
         Route("/api/admin/catalog/history", admin_catalog),
         Route("/api/admin/catalog/publish", admin_catalog, methods=["POST"]),
         Route("/api/admin/catalog/undo-save", admin_catalog, methods=["POST"]),
