@@ -47,10 +47,11 @@
   [Weryfikacja T003-06](verification.md#t003-06--edytor-wyglądu-widgetu).
   ACC-003-05.
 
-- [ ] **T003-07 — przejść demonstrację panelu i zapisać wyniki.** Sprawdzić
-  dodanie SKU, zapis, publikację i cofanie zmian, zmianę motywu
-  oraz przypadki odrzucenia błędnych danych. Ukończone po zapisaniu
-  rezultatów względem ACC-003-01–05. Zależy od T003-03–06.
+- [x] **T003-07 — przejść demonstrację panelu i zapisać wyniki.** W jednej
+  próbie Chrome i PostgreSQL sprawdzono zapis SKU i przepisu, publikację,
+  odpowiedź widgetu, oba rodzaje cofania, zapis motywu i odrzucenie
+  błędnych danych. Zaliczone ACC-003-01–05.
+  [Wyniki demonstracji](verification.md#t003-07--demonstracja-panelu).
 
 ## SaaS z wieloma markami
 

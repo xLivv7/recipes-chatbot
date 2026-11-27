@@ -164,3 +164,37 @@ stronie demonstracyjnej, gdzie czat zwrócił kartę przepisu.
 [Stan przed poprawką](../../dokumentacja%20pracy/T003-06-cache_20261127/przed.png)
 · [Stan po poprawce](../../dokumentacja%20pracy/T003-06-cache_20261127/po.png)
 · [Wynik ponownej próby](../../dokumentacja%20pracy/T003-06-cache_20261127/verification.json).
+
+## T003-07 — demonstracja panelu
+
+27 listopada 2026 r. wykonano jedną próbę od panelu do odpowiedzi w
+widgetcie. Chrome i lokalny serwer korzystały z odrębnej kopii
+PostgreSQL `recipes_t003_07_20261127_210221`. Próba działała offline
+z lokalnym rozpoznawaniem pytań. Dane demonstracyjne wprowadzono na kopii.
+
+| Kryterium | Wynik próby |
+| --- | --- |
+| ACC-003-01 | **Zaliczone.** Adres startowy otworzył panel. Z panelu otwarto podgląd, następnie pełną stronę demonstracyjną. Czat zwrócił rekomendację na pytanie o lunch. |
+| ACC-003-02 | **Zaliczone.** Wyszukiwanie „ogorek” i „czosnkowy” znalazło właściwe koncepty. PostgreSQL zapisał dla Winiary odrębne kody `SKU-000001` (100 g) i `SKU-000002` (100 ml). Brak konceptu i podstawy wskazano w formularzu. Edycja białka zachowała kod oraz pozostałe pola. |
+| ACC-003-03 | **Zaliczone.** Podgląd i zapis `R181` zachowały kolejność składników (30 ml sosu czosnkowego i 80 g ogórka) oraz dwa kroki przygotowania. Odrzucono nieistniejący koncept i objętość w nieobsługiwanej postaci. Podgląd nie zwiększył liczby wpisów historii. |
+| ACC-003-04 | **Zaliczone.** Sprawdzono kopię sprzed zapisu, zmianę odpowiedzi po publikacji, oba rodzaje cofania, odrzucenie błędnej publikacji oraz odtworzenie aktywnej wersji po restarcie. |
+| ACC-003-05 | **Zaliczone.** Niezapisany motyw zmieniał dymek i okno w podglądzie. Formularz odrzucił 561 px. Po zapisaniu motyw był widoczny po odświeżeniu strony i po restarcie. Przy ekranie 390 px okno miało ok. 371 px mimo zapisanych 560 px dla komputera. |
+
+Pytanie kontrolne „Podaj jeden lunch do przygotowania w minutę” zwracało
+brak wyników w wersji 1, także po zapisie roboczym. Zapis utrwalił stan
+sprzed dodania przepisu jako kopię nr 4. Publikacja nr 5 zwróciła kartę
+„Ogórek z sosem czosnkowym” z wartością **87,5 kcal na porcję**,
+zgodną z przeliczeniem tabel PostgreSQL. Sos wybrano zgodnie z istniejącą
+regułą doboru. Dodane SKU nie tworzą automatycznie nowych reguł.
+
+**Cofnij zapis** przywrócił wartość białka w roboczym produkcie.
+Próba publikacji receptury ze zmienioną na kopii postacią sosu zwróciła
+`422` i pozostawiła aktywną wersję nr 5. **Cofnij publikację** ponownie
+udostępnił czatowi wersję nr 1, a `R181` nadal był dostępny w panelu.
+Restart potwierdził wersję nr 1, brak wyniku na pytanie kontrolne i
+wcześniej zapisany motyw.
+
+[Wyniki według kryteriów](../../dokumentacja%20pracy/T003-07_20261127/verification.json)
+· [Karta w czacie](../../dokumentacja%20pracy/T003-07_20261127/rekomendacja.png)
+· [Historia katalogu](../../dokumentacja%20pracy/T003-07_20261127/historia.png)
+· [Podgląd motywu](../../dokumentacja%20pracy/T003-07_20261127/motyw.png).
