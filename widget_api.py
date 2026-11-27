@@ -1,4 +1,4 @@
-"""HTTP endpoint for the local recipe widget."""
+"""HTTP routes for the local recipe demonstrator."""
 
 import asyncio
 from hashlib import sha256
@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from starlette.applications import Starlette
 from starlette.requests import ClientDisconnect, Request
-from starlette.responses import FileResponse, JSONResponse
+from starlette.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
@@ -44,6 +44,7 @@ ERRORS = {
     "request_timeout": (504, "Upłynął czas oczekiwania. Spróbuj ponownie."),
 }
 RECIPE_FIELDS = ("recipe_id", "title_pl", "time_min", "servings", "steps_pl")
+ADMIN_RECIPE_FIELDS = ("recipe_id", "title_pl", "category", "time_min", "servings")
 NUTRIENT_FIELDS = ("kcal", "protein", "fat", "carbs")
 INGREDIENT_FIELDS = ("name_pl", "grams_total", "ml_total", "client_sku_id")
 
@@ -154,6 +155,22 @@ async def method_not_allowed(request: Request, exc):
     return response
 
 
+async def home(request: Request):
+    return RedirectResponse("/admin")
+
+
+async def admin_page(request: Request):
+    return FileResponse(WEB_ROOT / "admin.html")
+
+
+async def admin_recipes(request: Request):
+    recipes = sorted(CATALOG.recipes, key=lambda recipe: recipe["recipe_id"])
+    return JSONResponse(
+        {"recipes": [{field: recipe[field] for field in ADMIN_RECIPE_FIELDS} for recipe in recipes]},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 async def demo_page(request: Request):
     return FileResponse(WEB_ROOT / "index.html")
 
@@ -164,7 +181,10 @@ async def widget_page(request: Request):
 
 app = Starlette(
     routes=[
-        Route("/", demo_page),
+        Route("/", home),
+        Route("/admin", admin_page),
+        Route("/api/admin/recipes", admin_recipes),
+        Route("/demo/winiary", demo_page),
         Route("/widget", widget_page),
         Route(ENDPOINT, recommendations_endpoint, methods=["POST"]),
         Mount("/assets", app=StaticFiles(directory=WEB_ROOT / "assets")),

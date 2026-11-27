@@ -1,6 +1,6 @@
 # Plan — panel zarządzania
 
-[Specyfikacja](spec.md) · [Kryteria](acceptance.md) · [Zadania](tasks.md)
+[Specyfikacja](spec.md) · [Kryteria](acceptance.md) · [Zadania](tasks.md) · [Weryfikacja](verification.md)
 
 1. **Wejście do panelu i podgląd.** Proponowany układ adresów to `/` jako
    wejście do panelu, `/admin` jako jego adres i `/demo/winiary` jako strona

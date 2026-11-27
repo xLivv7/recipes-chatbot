@@ -29,11 +29,14 @@ HTTP, a Uvicorn uruchamia serwer na adresie lokalnym. Limit 18 s obejmuje
 całe żądanie API. Punkt wejścia CLI nadal używa własnego timeoutu modelu.
 [Kontrakt HTTP](../specs/002-widget-pilot/http-contract.md).
 
-Ten sam serwer obsługuje stronę demonstracyjną `/` i widok `/widget`.
-Pływający dymek otwiera okno z widokiem w `iframe`. Wewnątrz okna można
+Adres `/` przekierowuje do lokalnego panelu pod `/admin`. Lista przepisów
+w panelu pobiera podstawowe dane z katalogu w pamięci przez
+`GET /api/admin/recipes`. Zakładka podglądu osadza stronę `/demo/winiary`.
+Pływający dymek otwiera okno z widokiem `/widget` w `iframe`. Wewnątrz okna można
 przewijać wiadomości i karty przepisów, a pole wiadomości jest stale
 dostępne. Widget wyświetla dane jako tekst i wysyła do API pojedyncze
-pytania. [Strona](../web/index.html) · [Widok widgetu](../web/widget.html).
+pytania. [Panel](../web/admin.html) · [Strona demonstracyjna](../web/index.html)
+· [Widok widgetu](../web/widget.html).
 
 Po T026 istnieje wewnętrzny kandydat `facts_v1`, wybierany jawnie przez
 argument `interpretation_mode` funkcji `chat_with_bot`. Nie jest domyślnym

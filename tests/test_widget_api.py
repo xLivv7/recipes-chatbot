@@ -49,6 +49,30 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(body), expected)
         return body
 
+    async def test_panel_entry_points_and_read_only_recipe_list(self):
+        root = await self.browser.get("/")
+        self.assertEqual((root.status_code, root.headers["location"]), (307, "/admin"))
+        for path, marker in (("/admin", 'id="recipe-list"'), ("/demo/winiary", 'id="chat-launcher"'),
+                             ("/widget", 'id="question-form"')):
+            with self.subTest(path=path):
+                page = await self.browser.get(path)
+                self.assertEqual(page.status_code, 200)
+                self.assertIn(marker, page.text)
+
+        with patch.object(widget_api, "CATALOG", SimpleNamespace(recipes=[
+            dict(recipe_id="R002", title_pl="Dwa", category="lunch", time_min=15, servings=1, steps_pl=["Krok"]),
+            dict(recipe_id="R001", title_pl="Jeden", category="obiad", time_min=30, servings=2),
+        ])):
+            response = await self.browser.get("/api/admin/recipes")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertEqual(response.json(), {"recipes": [
+            dict(recipe_id="R001", title_pl="Jeden", category="obiad", time_min=30, servings=2),
+            dict(recipe_id="R002", title_pl="Dwa", category="lunch", time_min=15, servings=1),
+        ]})
+        self.assertEqual((await self.browser.post("/api/admin/recipes", json={})).status_code, 405)
+        self.sdk.assert_not_called()
+
     async def test_catalog_recommendations_preserve_ml_and_g_and_empty_search(self):
         response = await self.post("Podaj pięć przepisów na lunch.")
         cards = self.response_body(response, 200, "recommendations")["recommendations"]

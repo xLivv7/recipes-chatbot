@@ -43,7 +43,7 @@ może naliczyć koszt. [Weryfikacja](docs/reports/t002-00_sol_routing_2026-11-25
 Przykład jest zapisany w `main.py`; nie jest to interaktywna konsola.
 Stan bazowy opisuje [raport](docs/reports/baseline_2026-10-22.md).
 
-### Lokalna strona i API widgetu
+### Lokalny panel i API widgetu
 
 Po zainstalowaniu zależności z `requirements.txt` uruchom serwer w katalogu
 projektu.
@@ -52,11 +52,13 @@ projektu.
 venv\Scripts\python.exe -m uvicorn widget_api:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-Otwórz [stronę demonstracyjną](http://127.0.0.1:8000/) w przeglądarce.
-Dymek **Otwórz czat** w prawym dolnym rogu otwiera widget. Okno można
-zwinąć przyciskiem zamknięcia lub klawiszem Escape. Kolejne pytania i
-odpowiedzi są widoczne do odświeżenia strony. Odpowiedź samego endpointu
-można sprawdzić w drugim terminalu.
+Otwórz [panel zarządzania](http://127.0.0.1:8000/) i wybierz zakładkę
+**Podgląd widgetu**. Możesz też wejść na
+[stronę demonstracyjną](http://127.0.0.1:8000/demo/winiary) w pełnym widoku.
+Dymek **Otwórz czat** otwiera widget. Okno można zwinąć przyciskiem
+zamknięcia lub klawiszem Escape. Kolejne pytania i odpowiedzi są widoczne
+do odświeżenia strony. Odpowiedź samego endpointu można sprawdzić
+w drugim terminalu.
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/v1/recommendations' `

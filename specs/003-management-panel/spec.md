@@ -2,7 +2,7 @@
 
 Wersja 0.1 · 27 listopada 2026 r.
 
-[Kryteria](acceptance.md) · [Plan](plan.md) · [Zadania](tasks.md)
+[Kryteria](acceptance.md) · [Plan](plan.md) · [Zadania](tasks.md) · [Weryfikacja](verification.md)
 
 ## Cel
 

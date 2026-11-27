@@ -5,6 +5,8 @@ const launcherLabel = document.querySelector("#chat-launcher-label");
 let opener = launcher;
 let pendingQuestion;
 
+if (window.parent === window) document.querySelector("#back-to-admin").hidden = false;
+
 function focusComposer() {
   const input = frame.contentDocument?.querySelector("#question");
   if (!input || panel.hidden) return;

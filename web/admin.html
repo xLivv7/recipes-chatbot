@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel zarządzania – Asystent kulinarny</title>
+  <link rel="stylesheet" href="/assets/admin.css">
+  <script src="/assets/admin.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="workspace">
+      <span class="workspace-mark" aria-hidden="true">W</span>
+      <div>
+        <strong>Winiary</strong>
+        <span>Demonstrator lokalny</span>
+      </div>
+    </div>
+    <nav aria-label="Panel zarządzania">
+      <a href="#przepisy" aria-current="page">Przepisy</a>
+      <a href="#produkty">Produkty</a>
+      <a href="#wyglad">Wygląd widgetu</a>
+      <a href="#podglad">Podgląd widgetu</a>
+    </nav>
+  </aside>
+  <main>
+    <header class="page-header">Panel zarządzania</header>
+    <section id="przepisy" aria-labelledby="recipes-title">
+      <div class="section-header">
+        <div>
+          <h1 id="recipes-title">Przepisy</h1>
+          <p>Przepisy dostępne w katalogu asystenta kulinarnego.</p>
+        </div>
+        <button class="action" type="button" aria-describedby="recipe-form-note" disabled>Dodaj przepis</button>
+      </div>
+      <p class="note" id="recipe-form-note">Formularz dodawania przepisów jest w przygotowaniu.</p>
+      <div class="catalog">
+        <p class="catalog-status" id="recipes-status" role="status">Wczytywanie przepisów…</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Lista przepisów" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Przepis</th>
+                <th scope="col">Kategoria</th>
+                <th scope="col">Czas</th>
+                <th scope="col">Porcje</th>
+              </tr>
+            </thead>
+            <tbody id="recipe-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="produkty" aria-labelledby="products-title" hidden>
+      <div class="section-header"><h1 id="products-title">Produkty</h1></div>
+      <p class="notice">Lista produktów i formularz dodawania są w przygotowaniu.</p>
+    </section>
+    <section id="wyglad" aria-labelledby="appearance-title" hidden>
+      <div class="section-header"><h1 id="appearance-title">Wygląd widgetu</h1></div>
+      <p class="notice">Edytor kolorów, czcionek i rozmiaru okna jest w przygotowaniu.</p>
+    </section>
+    <section id="podglad" aria-labelledby="preview-title" hidden>
+      <div class="section-header">
+        <div>
+          <h1 id="preview-title">Podgląd widgetu</h1>
+          <p>Otwórz dymek na stronie demonstracyjnej i wypróbuj czat.</p>
+        </div>
+        <a class="action" href="/demo/winiary">Otwórz stronę demonstracyjną <span aria-hidden="true">↗</span></a>
+      </div>
+      <iframe class="preview" title="Strona demonstracyjna Winiary" data-src="/demo/winiary"></iframe>
+    </section>
+    <noscript><p class="notice">Włącz JavaScript, aby korzystać z panelu.</p></noscript>
+  </main>
+</body>
+</html>

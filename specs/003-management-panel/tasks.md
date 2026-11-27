@@ -1,13 +1,14 @@
 # Zadania — panel zarządzania
 
-[Specyfikacja](spec.md) · [Kryteria](acceptance.md) · [Plan](plan.md)
+[Specyfikacja](spec.md) · [Kryteria](acceptance.md) · [Plan](plan.md) · [Weryfikacja](verification.md)
 
 ## Wersja lokalna
 
-- [ ] **T003-01 — uruchomić panel i podłączyć podgląd widgetu.** Przygotować
-  cztery zakładki panelu, otwierać domyślnie listę przepisów i udostępnić
-  obecną stronę kulinarną jako podgląd. Ukończone, gdy z panelu można
-  przejść do działającego czatu i wrócić do zarządzania. ACC-003-01.
+- [x] **T003-01 — uruchomić panel i podłączyć podgląd widgetu.** Panel
+  otwiera listę przepisów, ma cztery zakładki i udostępnia stronę kulinarną
+  w podglądzie oraz pełnym widoku. Przejście do działającego czatu i powrót
+  do zarządzania sprawdzono w Chrome.
+  [Weryfikacja ACC-003-01](verification.md#t003-01--wejście-do-panelu-i-podgląd).
 
 - [ ] **T003-02 — ustalić kontrakt zapisu i odświeżania katalogu.** Opisać
   pola, walidację, przypisanie do marki oraz moment udostępnienia nowego

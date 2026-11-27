@@ -1,6 +1,6 @@
 # Kryteria akceptacji — panel zarządzania
 
-[Specyfikacja](spec.md) · [Plan](plan.md) · [Zadania](tasks.md)
+[Specyfikacja](spec.md) · [Plan](plan.md) · [Zadania](tasks.md) · [Weryfikacja](verification.md)
 
 | ID | Warunek zaliczenia | Wymaganie |
 | --- | --- | --- |
