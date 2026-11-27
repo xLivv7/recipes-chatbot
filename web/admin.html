@@ -4,12 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panel zarządzania – Asystent kulinarny</title>
-  <link rel="stylesheet" href="/assets/admin.css">
-  <script src="/assets/admin.js" defer></script>
-  <script src="/assets/admin-concepts.js" defer></script>
-  <script src="/assets/admin-products.js" defer></script>
-  <script src="/assets/admin-recipes.js" defer></script>
-  <script src="/assets/admin-catalog.js" defer></script>
+  <link rel="stylesheet" href="/assets/widget-launcher.css?v=__FRONTEND_VERSION__">
+  <link rel="stylesheet" href="/assets/admin.css?v=__FRONTEND_VERSION__">
+  <script src="/assets/admin.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/admin-concepts.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/admin-products.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/admin-recipes.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/admin-catalog.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/widget-theme.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/admin-theme.js?v=__FRONTEND_VERSION__" defer></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -320,8 +323,73 @@
       </div>
     </section>
     <section id="wyglad" aria-labelledby="appearance-title" hidden>
-      <div class="section-header"><h1 id="appearance-title">Wygląd widgetu</h1></div>
-      <p class="notice">Edytor kolorów, czcionek i rozmiaru okna jest w przygotowaniu.</p>
+      <div class="section-header">
+        <div>
+          <h1 id="appearance-title">Wygląd widgetu</h1>
+          <p>Zapisany motyw jest widoczny na stronie demonstracyjnej Winiary.</p>
+        </div>
+      </div>
+      <div class="theme-layout">
+        <form id="widget-theme-form" class="product-form theme-settings" novalidate>
+          <h2>Ustawienia motywu</h2>
+          <fieldset id="theme-fields" disabled>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="theme-accent">Kolor główny</label>
+                <div class="color-field">
+                  <input id="theme-accent" name="accent_color" type="color" aria-describedby="theme-accent-error">
+                  <output for="theme-accent"></output>
+                </div>
+                <span id="theme-accent-error" class="form-error"></span>
+              </div>
+              <div class="form-field">
+                <label for="theme-background">Tło czatu</label>
+                <div class="color-field">
+                  <input id="theme-background" name="background_color" type="color" aria-describedby="theme-background-error">
+                  <output for="theme-background"></output>
+                </div>
+                <span id="theme-background-error" class="form-error"></span>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="theme-font">Czcionka</label>
+              <select id="theme-font" name="font_family" required aria-describedby="theme-font-error"></select>
+              <span id="theme-font-error" class="form-error"></span>
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="theme-size">Rozmiar tekstu (px)</label>
+                <input id="theme-size" name="font_size" type="number" required aria-describedby="theme-size-hint theme-size-error">
+                <span id="theme-size-hint" class="field-hint"></span>
+                <span id="theme-size-error" class="form-error"></span>
+              </div>
+              <div class="form-field">
+                <label for="theme-width">Szerokość okna (px)</label>
+                <input id="theme-width" name="desktop_width" type="number" required aria-describedby="theme-width-hint theme-width-error">
+                <span id="theme-width-hint" class="field-hint"></span>
+                <span id="theme-width-error" class="form-error"></span>
+              </div>
+            </div>
+            <div class="theme-buttons">
+              <button class="action" type="submit">Zapisz motyw</button>
+              <button class="edit-product" id="theme-defaults" type="button">Ustaw domyślne</button>
+            </div>
+          </fieldset>
+          <p class="field-hint" id="theme-status" role="status"></p>
+          <p class="form-error" id="theme-error" role="alert"></p>
+        </form>
+        <div class="theme-preview" aria-labelledby="theme-preview-title">
+          <h2 id="theme-preview-title">Podgląd na żywo</h2>
+          <div class="theme-preview-surface" id="theme-preview-surface">
+            <iframe id="theme-preview-frame" title="Podgląd okna czatu" tabindex="-1"
+                    data-src="/widget?preview=1&amp;v=__FRONTEND_VERSION__"></iframe>
+            <span class="chat-launcher" aria-label="Wygląd dymka czatu">
+              <span class="bubble-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+              Otwórz czat
+            </span>
+          </div>
+        </div>
+      </div>
     </section>
     <section id="podglad" aria-labelledby="preview-title" hidden>
       <div class="section-header">
@@ -329,9 +397,10 @@
           <h1 id="preview-title">Podgląd widgetu</h1>
           <p>Otwórz dymek na stronie demonstracyjnej i wypróbuj czat.</p>
         </div>
-        <a class="action" href="/demo/winiary">Otwórz stronę demonstracyjną <span aria-hidden="true">↗</span></a>
+        <a class="action" href="/demo/winiary?v=__FRONTEND_VERSION__">Otwórz stronę demonstracyjną <span aria-hidden="true">↗</span></a>
       </div>
-      <iframe class="preview" title="Strona demonstracyjna Winiary" data-src="/demo/winiary"></iframe>
+      <iframe class="preview" title="Strona demonstracyjna Winiary"
+              data-src="/demo/winiary?v=__FRONTEND_VERSION__"></iframe>
     </section>
     <noscript><p class="notice">Włącz JavaScript, aby korzystać z panelu.</p></noscript>
   </main>

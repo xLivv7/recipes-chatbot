@@ -192,28 +192,41 @@ async function sendQuestion(event) {
   }
 }
 
-form.addEventListener("submit", sendQuestion);
-question.addEventListener("input", updateCount);
-question.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
-    event.preventDefault();
-    form.requestSubmit();
+function enableConversation() {
+  form.addEventListener("submit", sendQuestion);
+  question.addEventListener("input", updateCount);
+  question.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  if (window.parent === window) {
+    close.hidden = true;
+  } else {
+    const closeChat = () => window.parent.postMessage("recipe-chat:close", location.origin);
+    close.addEventListener("click", closeChat);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeChat();
+    });
   }
-});
-if (window.parent === window) {
-  close.hidden = true;
+  for (const example of scroll.querySelectorAll("[data-message]")) {
+    example.addEventListener("click", () => {
+      question.value = example.dataset.message;
+      updateCount();
+      question.focus();
+    });
+  }
+  updateCount();
+}
+
+const themeMode = new URLSearchParams(location.search);
+if (themeMode.has("preview")) {
+  document.querySelector(".chat-panel").inert = true;
+  form.addEventListener("submit", event => event.preventDefault());
 } else {
-  const closeChat = () => window.parent.postMessage("recipe-chat:close", location.origin);
-  close.addEventListener("click", closeChat);
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeChat();
-  });
+  enableConversation();
+  if (window.parent === window || themeMode.get("host") !== "demo") {
+    widgetTheme.load().then(theme => widgetTheme.apply(theme)).catch(() => {});
+  }
 }
-for (const example of scroll.querySelectorAll("[data-message]")) {
-  example.addEventListener("click", () => {
-    question.value = example.dataset.message;
-    updateCount();
-    question.focus();
-  });
-}
-updateCount();

@@ -4,6 +4,25 @@ const launcher = document.querySelector("#chat-launcher");
 const launcherLabel = document.querySelector("#chat-launcher-label");
 let opener = launcher;
 let pendingQuestion;
+let theme;
+let themeRequest = 0;
+
+function applyChatTheme() {
+  if (frame.contentDocument) widgetTheme.apply(theme, frame.contentDocument.documentElement);
+}
+
+async function refreshTheme() {
+  const request = ++themeRequest;
+  try {
+    const loaded = await widgetTheme.load();
+    if (request !== themeRequest || !loaded) return;
+    theme = loaded;
+    widgetTheme.apply(theme);
+    applyChatTheme();
+  } catch {
+    // The built-in palette remains available while the theme endpoint is offline.
+  }
+}
 
 if (window.parent === window) document.querySelector("#back-to-admin").hidden = false;
 
@@ -38,6 +57,9 @@ function closeChat() {
 }
 
 frame.addEventListener("load", focusComposer);
+frame.addEventListener("load", applyChatTheme);
+window.addEventListener("widget-theme-saved", refreshTheme);
+refreshTheme();
 launcher.addEventListener("click", () => panel.hidden ? openChat(launcher) : closeChat());
 for (const button of document.querySelectorAll("[data-open-chat]")) {
   button.addEventListener("click", () => openChat(button));

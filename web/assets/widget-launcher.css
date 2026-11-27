@@ -1,0 +1,55 @@
+.chat-launcher {
+  position: fixed;
+  z-index: 3;
+  inset-inline-end: clamp(1rem, 3.4vw, 2.8rem);
+  inset-block-end: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.45rem;
+  padding: 0.65rem 1.05rem;
+  border: 1px solid #741a23;
+  border-radius: 2rem;
+  background: var(--widget-accent, #992833);
+  box-shadow: 0 0.55rem 1.45rem #5a171341;
+  color: var(--widget-on-accent, #fff);
+  font-family: var(--widget-font, inherit);
+  font-size: var(--widget-text-size, 1rem);
+  font-weight: 720;
+}
+.chat-launcher:hover {
+  background: var(--widget-accent, #80202c);
+  box-shadow: 0 0.6rem 1.5rem #3d222457;
+}
+.bubble-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16rem;
+  flex: none;
+  width: 1.36rem;
+  height: 1.02rem;
+  border-radius: 0.38rem;
+  background: currentColor;
+}
+.bubble-icon::after {
+  position: absolute;
+  inset: auto auto -0.21rem 0.24rem;
+  width: 0.35rem;
+  height: 0.35rem;
+  transform: skewY(-35deg);
+  background: currentColor;
+  content: "";
+}
+.bubble-icon i {
+  z-index: 1;
+  width: 0.15rem;
+  height: 0.15rem;
+  border-radius: 50%;
+  background: var(--widget-accent, #992833);
+}
+
+@media (max-width: 32rem) {
+  .chat-launcher { inset-inline-end: 0.8rem; inset-block-end: 0.7rem; }
+}

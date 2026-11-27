@@ -26,6 +26,28 @@ przedmiotem osobnego rozszerzenia. Reguły zapisu i publikacji uzupełniają
 [dotychczasowy kontrakt danych](../../docs/reference/data-contract/README.md).
 [Zatwierdzony kontrakt katalogu](catalog-contract.md)
 
+### Motyw widgetu Winiary
+
+| Ustawienie | Dopuszczalne wartości | Domyślna wartość |
+| --- | --- | --- |
+| Kolor główny dymka, nagłówka i przycisku wysłania | Kolor w formacie `#RRGGBB` | `#992833` |
+| Tło czatu | Kolor w formacie `#RRGGBB` | `#FFFEFA` |
+| Czcionka | Systemowa, Arial, Georgia | Systemowa |
+| Bazowy rozmiar tekstu | Pełne piksele od 14 do 20 | 16 px |
+| Szerokość okna na komputerze | Pełne piksele od 320 do 560 | 432 px |
+
+Podgląd używa tego samego okna czatu i wyglądu dymka co strona
+demonstracyjna. Dobiera jasny lub ciemny tekst do wybranych kolorów.
+Na telefonie okno dopasowuje się do szerokości ekranu. **Ustaw domyślne**
+zmienia wartości w edytorze. **Zapisz motyw** utrwala je dla Winiary
+w PostgreSQL i udostępnia stronie demonstracyjnej. Motyw ma własny
+zapis, niezależny od publikacji produktów i przepisów.
+
+`GET /api/widget/theme` zwraca wyłącznie motyw. Panel korzysta
+z `GET /api/admin/widget-theme` oraz zapisuje komplet ustawień przez
+`PUT /api/admin/widget-theme`. Serwer przypisuje markę, sprawdza wszystkie
+pola i zwraca `422` z komunikatami przy błędnych wartościach.
+
 ## Docelowy SaaS
 
 Jedna hostowana aplikacja udostępnia wspólny panel. Administrator marki

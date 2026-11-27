@@ -40,10 +40,12 @@
   [Weryfikacja T003-05](verification.md#t003-05--historia-publikacja-i-cofanie).
   ACC-003-04.
 
-- [ ] **T003-06 — dodać edytor wyglądu widgetu.** Ustalić dopuszczalne
-  ustawienia, pokazać podgląd dymka i czatu oraz zapisać motyw dla Winiary.
-  Ukończone, gdy zmiany można obejrzeć przed zapisem, a zapisany motyw
-  pozostaje widoczny po przeładowaniu strony. Zależy od T003-01. ACC-003-05.
+- [x] **T003-06 — dodać edytor wyglądu widgetu.** Panel pokazuje na żywo
+  zmiany koloru głównego, tła, czcionki, rozmiaru tekstu i szerokości okna.
+  Motyw Winiary zapisuje się w PostgreSQL. W Chrome sprawdzono
+  przeładowanie strony, błędne dane i widok na telefonie.
+  [Weryfikacja T003-06](verification.md#t003-06--edytor-wyglądu-widgetu).
+  ACC-003-05.
 
 - [ ] **T003-07 — przejść demonstrację panelu i zapisać wyniki.** Sprawdzić
   dodanie SKU, zapis, publikację i cofanie zmian, zmianę motywu

@@ -122,3 +122,45 @@ zewnętrznego API wyniosła zero.
 [Wyniki prób](../../dokumentacja%20pracy/T003-05_20261127/verification.json)
 · [Widok historii](../../dokumentacja%20pracy/T003-05_20261127/historia.png)
 · [Log regresji](../../dokumentacja%20pracy/T003-05_20261127/regression.log).
+
+## T003-06 — edytor wyglądu widgetu
+
+Próbę wykonano w Chrome na kopii PostgreSQL
+`recipes_t003_06_20261127_203905` przygotowanej ze starszej instalacji.
+Zmiana pięciu ustawień od razu zaktualizowała podgląd dymka i okna
+czatu. Strona demonstracyjna nadal używała zapisanego motywu.
+Sprawdzono automatyczny dobór koloru tekstu na jasnym nagłówku i
+ciemnym tle. Zmiana podglądu nie wysłała pytania do czatu.
+
+Formularz oznaczył rozmiar 21 px jako błędny, a API zwróciło `422`.
+Poprawny zapis przypisał motyw Winiary i zastosował go na stronie
+demonstracyjnej oraz w podglądzie panelu. Motyw utrzymał się po
+odświeżeniu strony i po restarcie procesu. Czat w nowym motywie zwrócił
+kartę przepisu na pytanie rozpoznawane lokalnie. Porównanie stanu
+PostgreSQL potwierdziło, że zapis wyglądu nie utworzył wersji katalogu
+ani nie zmienił stanu przepisów i produktów.
+
+Przy szerokości ekranu 320 i 390 px sprawdzono edytor i otwarty czat
+z maksymalnym rozmiarem tekstu (20 px) i maksymalną szerokością
+ustawioną dla komputera (560 px). **Ustaw domyślne** można było
+sprawdzić w podglądzie przed zapisem. Pełna regresja przeszła
+**412/412** offline, bez wywołań zewnętrznego API.
+
+[Wyniki prób](../../dokumentacja%20pracy/T003-06_20261127/verification.json)
+· [Widok edytora](../../dokumentacja%20pracy/T003-06_20261127/edytor.png)
+· [Log regresji](../../dokumentacja%20pracy/T003-06_20261127/regression.log).
+
+### Ponowna weryfikacja po zgłoszeniu z edytora
+
+W Chrome odtworzono zgłoszony efekt, łącząc aktualny panel i starsze
+pliki CSS oraz JavaScript okna czatu. Dymek przyjmował nowy kolor, a
+nagłówek i tło czatu zachowywały poprzedni styl. Panel, strona demonstracyjna
+i ramka czatu używają teraz wersjonowanych adresów. Po przejściu do
+poprawionej wersji w tej samej sesji przeglądarki zmieniły się kolory
+nagłówka, tła i przycisku wysłania oraz czcionka i rozmiar tekstu.
+Po zapisie potwierdzono ten sam motyw w podglądzie panelu i na pełnej
+stronie demonstracyjnej, gdzie czat zwrócił kartę przepisu.
+
+[Stan przed poprawką](../../dokumentacja%20pracy/T003-06-cache_20261127/przed.png)
+· [Stan po poprawce](../../dokumentacja%20pracy/T003-06-cache_20261127/po.png)
+· [Wynik ponownej próby](../../dokumentacja%20pracy/T003-06-cache_20261127/verification.json).

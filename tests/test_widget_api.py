@@ -2,6 +2,7 @@ import asyncio
 from copy import deepcopy
 from dataclasses import replace
 import json
+import re
 from threading import Event
 from types import SimpleNamespace
 import unittest
@@ -14,6 +15,7 @@ from openai import APIConnectionError, APITimeoutError
 import main
 import widget_api
 from core.recommendation_errors import RecommendationDataError
+from core.widget_theme import DEFAULT_THEME
 
 
 def model_response(arguments=None, *, content=None):
@@ -71,6 +73,48 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.json(), records)
         self.assertEqual((await self.browser.put("/api/admin/recipes", json={})).status_code, 405)
         self.sdk.assert_not_called()
+
+    async def test_widget_theme_public_read_and_admin_write_have_distinct_contracts(self):
+        with patch.object(widget_api, "read_widget_theme", return_value=DEFAULT_THEME):
+            public = await self.browser.get("/api/widget/theme")
+            admin = await self.browser.get("/api/admin/widget-theme")
+        self.assertEqual(public.status_code, 200)
+        self.assertEqual(public.json(), {"theme": DEFAULT_THEME})
+        self.assertEqual(public.headers["cache-control"], "no-store")
+        self.assertEqual(admin.status_code, 200)
+        self.assertIn("georgia", admin.json()["options"]["fonts"])
+        self.assertEqual((await self.browser.put("/api/widget/theme", json=DEFAULT_THEME)).status_code, 405)
+        with patch.object(widget_api, "save_widget_theme", return_value=DEFAULT_THEME) as save:
+            result = await self.browser.put("/api/admin/widget-theme", json=DEFAULT_THEME)
+        self.assertEqual((result.status_code, result.json()), (200, {"theme": DEFAULT_THEME}))
+        save.assert_called_once_with(DEFAULT_THEME)
+
+    async def test_theme_documents_use_one_revision_for_styles_and_iframes(self):
+        revisions = set()
+        for path in ("/admin", "/demo/winiary", "/widget?preview=1"):
+            response = await self.browser.get(path)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["cache-control"], "no-cache")
+            assets = re.findall(r'"/assets/[^"?]+\.(?:css|js)([^"]*)"', response.text)
+            self.assertTrue(assets)
+            for suffix in assets:
+                self.assertRegex(suffix, r"^\?v=[0-9a-f]{16}$")
+                revisions.add(suffix.removeprefix("?v="))
+            if path == "/admin":
+                self.assertRegex(response.text, r'/widget\?preview=1&amp;v=[0-9a-f]{16}"')
+            elif path == "/demo/winiary":
+                self.assertRegex(response.text, r'/widget\?host=demo&amp;v=[0-9a-f]{16}"')
+        self.assertEqual(len(revisions), 1)
+
+    async def test_invalid_widget_theme_is_rejected_before_opening_transaction(self):
+        invalid = DEFAULT_THEME | {"font_size": True, "desktop_width": 561, "font_family": [], "accent_color": "#12345"}
+        with patch("core.widget_theme.SessionLocal") as sessions:
+            response = await self.browser.put("/api/admin/widget-theme", json=invalid)
+            override = await self.browser.put("/api/admin/widget-theme", json=DEFAULT_THEME | {"client_id": 2})
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(set(response.json()["fields"]), {"font_size", "desktop_width", "font_family", "accent_color"})
+        self.assertEqual(override.status_code, 422)
+        sessions.begin.assert_not_called()
 
     async def test_invalid_recipe_identifies_fields_before_snapshot_or_write(self):
         data = {

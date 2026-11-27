@@ -6,6 +6,7 @@ from sqlalchemy import inspect, select
 
 from core.database import (
     ADMIN_SKU_SEQUENCE, Base, CatalogPublication, CatalogVersion, Client, ClientSku, SessionLocal, SkuNutrition,
+    WidgetTheme,
 )
 from core.recommendation_catalog import BRAND_NAME, read_working_catalog
 from core.validation.runner import run_database_validation
@@ -76,7 +77,9 @@ def prepare_catalog_storage():
 
         connection = db.connection()
         Base.metadata.create_all(
-            connection, tables=[SkuNutrition.__table__, CatalogVersion.__table__, CatalogPublication.__table__]
+            connection, tables=[
+                SkuNutrition.__table__, CatalogVersion.__table__, CatalogPublication.__table__, WidgetTheme.__table__,
+            ],
         )
         ADMIN_SKU_SEQUENCE.create(connection, checkfirst=True)
         published = db.get(CatalogPublication, client_id)

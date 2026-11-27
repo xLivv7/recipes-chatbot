@@ -228,11 +228,47 @@ th:nth-child(n+3), td:nth-child(n+3) { white-space: nowrap; }
 .recipe-card ul, .recipe-card ol { margin: 0; padding-inline-start: 1.3rem; }
 .recipe-card li { margin: 0.35rem 0; overflow-wrap: anywhere; }
 
+.theme-layout {
+  display: grid;
+  grid-template-columns: minmax(18rem, 0.9fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+.theme-settings { margin: 0; }
+.theme-settings fieldset { display: grid; gap: 1rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.theme-settings input[type="color"] { width: 3.2rem; padding: 0.24rem; cursor: pointer; }
+.color-field { display: flex; align-items: center; gap: 0.5rem; }
+.color-field output { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.theme-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+.theme-settings .theme-buttons .action { margin: 0; }
+.theme-preview {
+  border: 1px solid var(--rule);
+  border-radius: 0.85rem;
+  padding: clamp(0.8rem, 2vw, 1.4rem);
+  background: #efe7d9;
+}
+.theme-preview h2 { margin: 0 0 1rem; font: 500 1.35rem Georgia, serif; }
+.theme-preview-surface { display: grid; justify-items: end; gap: 0.7rem; }
+.theme-preview-surface iframe {
+  display: block;
+  inline-size: min(var(--widget-width, 27rem), 100%);
+  block-size: clamp(22rem, 46vh, 31rem);
+  border: 1px solid var(--rule);
+  border-radius: 1.1rem;
+  background: var(--paper);
+  box-shadow: 0 0.65rem 1.75rem #4d231f16;
+}
+.theme-preview .chat-launcher { position: static; }
+
 .preview {
   display: block;
   width: 100%;
   height: min(47rem, 74vh);
   min-height: 26rem;
+}
+
+@media (max-width: 67rem) {
+  .theme-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 48rem) {

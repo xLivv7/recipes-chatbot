@@ -11,7 +11,7 @@ from uuid import uuid4
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.applications import Starlette
 from starlette.requests import ClientDisconnect, Request
-from starlette.responses import FileResponse, JSONResponse, RedirectResponse
+from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
@@ -28,6 +28,9 @@ from core.catalog_storage import CatalogNotReady
 from core.recommendation_catalog import BRAND_NAME, CATALOG, load_active_publication
 from core.response_renderer import ResponsePayloadError, recommendation_list, validate_recipe_list
 from core.tool_call_validation import _unique_object
+from core.widget_theme import (
+    DEFAULT_THEME, THEME_OPTIONS, ThemeBrandUnavailable, ThemeValidationError, read_widget_theme, save_widget_theme,
+)
 from main import (API_ERROR_RESPONSE, CATALOG_ERROR_RESPONSE, INVALID_TOOL_RESPONSE,
                   PAYLOAD_ERROR_RESPONSE, resolve_recommendations)
 
@@ -182,8 +185,20 @@ async def home(request: Request):
     return RedirectResponse("/admin")
 
 
-async def admin_page(request: Request):
-    return FileResponse(WEB_ROOT / "admin.html")
+def _frontend_page(filename):
+    # The panel, demo and chat iframe must agree on the CSS and JS version.
+    checksum = sha256()
+    files = [*WEB_ROOT.glob("*.html"), *(WEB_ROOT / "assets").glob("*.css"), *(WEB_ROOT / "assets").glob("*.js")]
+    for path in sorted(files):
+        checksum.update(path.relative_to(WEB_ROOT).as_posix().encode("utf-8"))
+        checksum.update(path.read_bytes())
+    version = checksum.hexdigest()[:16]
+    source = (WEB_ROOT / filename).read_text(encoding="utf-8").replace("__FRONTEND_VERSION__", version)
+    return HTMLResponse(source, headers={"Cache-Control": "no-cache"})
+
+
+def admin_page(request: Request):
+    return _frontend_page("admin.html")
 
 
 async def admin_recipes(request: Request):
@@ -290,12 +305,37 @@ async def admin_catalog(request: Request):
         return JSONResponse({"message": "Operacja na katalogu nie powiodła się."}, status_code=503)
 
 
-async def demo_page(request: Request):
-    return FileResponse(WEB_ROOT / "index.html")
+async def widget_theme(request: Request):
+    try:
+        if request.method == "PUT":
+            data = await _read_json(request)
+            theme = await asyncio.to_thread(save_widget_theme, data)
+        else:
+            theme = await asyncio.to_thread(read_widget_theme)
+        result = {"theme": theme}
+        if request.url.path == "/api/admin/widget-theme" and request.method == "GET":
+            result.update(defaults=DEFAULT_THEME, options=THEME_OPTIONS)
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
+    except InvalidRequest as exc:
+        return JSONResponse({"message": "Nie można odczytać ustawień motywu."},
+                            status_code=ERRORS[exc.args[0]][0])
+    except ClientDisconnect:
+        return JSONResponse({"message": "Przerwano połączenie."}, status_code=400)
+    except ThemeValidationError as exc:
+        return JSONResponse({"message": str(exc), "fields": exc.fields}, status_code=422)
+    except ThemeBrandUnavailable:
+        return JSONResponse({"message": "W bazie brakuje marki demonstracyjnej Winiary."}, status_code=503)
+    except SQLAlchemyError as exc:
+        LOGGER.error("Widget theme operation failed: %s", type(exc).__name__)
+        return JSONResponse({"message": "Motyw widgetu jest chwilowo niedostępny."}, status_code=503)
 
 
-async def widget_page(request: Request):
-    return FileResponse(WEB_ROOT / "widget.html")
+def demo_page(request: Request):
+    return _frontend_page("index.html")
+
+
+def widget_page(request: Request):
+    return _frontend_page("widget.html")
 
 
 app = Starlette(
@@ -312,8 +352,10 @@ app = Starlette(
         Route("/api/admin/catalog/publish", admin_catalog, methods=["POST"]),
         Route("/api/admin/catalog/undo-save", admin_catalog, methods=["POST"]),
         Route("/api/admin/catalog/rollback-publication", admin_catalog, methods=["POST"]),
+        Route("/api/admin/widget-theme", widget_theme, methods=["GET", "PUT"]),
         Route("/demo/winiary", demo_page),
         Route("/widget", widget_page),
+        Route("/api/widget/theme", widget_theme),
         Route(ENDPOINT, recommendations_endpoint, methods=["POST"]),
         Mount("/assets", app=StaticFiles(directory=WEB_ROOT / "assets")),
     ],

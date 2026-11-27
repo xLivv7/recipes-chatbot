@@ -88,6 +88,11 @@ przełącza czat na poprzednią publikację. W historii możesz też wskazać
 konkretną kopię roboczą lub wcześniejszą publikację.
 [Kontrakt i zakres publikacji](specs/003-management-panel/catalog-contract.md).
 
+Zakładka **Wygląd widgetu** pozwala zmienić kolor główny, tło czatu,
+czcionkę, rozmiar tekstu i szerokość okna. Podgląd pokazuje wpisane
+wartości od razu. **Zapisz motyw** udostępnia go stronie demonstracyjnej.
+[Dopuszczalne ustawienia](specs/003-management-panel/spec.md#motyw-widgetu-winiary).
+
 Zdjęcia ilustracyjne pochodzą z Pexels.
 [Makaron](https://www.pexels.com/photo/close-up-shot-of-penne-pasta-on-a-plate-10489231/)
 · [Zupa](https://www.pexels.com/photo/close-up-of-a-bowl-of-a-creamy-tomato-soup-18097893/)

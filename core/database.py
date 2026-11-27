@@ -112,3 +112,10 @@ class CatalogPublication(Base):
 
     client_id = Column(Integer, ForeignKey("clients.id"), primary_key=True)
     version_id = Column(Integer, nullable=False)
+
+
+class WidgetTheme(Base):
+    __tablename__ = "widget_themes"
+
+    client_id = Column(Integer, ForeignKey("clients.id"), primary_key=True)
+    settings = Column(JSONB, nullable=False)
