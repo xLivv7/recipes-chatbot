@@ -15,13 +15,17 @@ from starlette.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
+from core.admin_catalog import (
+    CatalogConflict, CatalogValidationError, catalog_history, publish_catalog, rollback_catalog_publication,
+    undo_catalog_save,
+)
 from core.admin_products import (
     ProductNotFound, ProductValidationError, add_product, list_products, suggest_concepts,
     update_product,
 )
 from core.admin_recipes import RecipeValidationError, add_recipe, get_recipe_card, list_recipes, preview_recipe
 from core.catalog_storage import CatalogNotReady
-from core.recommendation_catalog import BRAND_NAME, CATALOG
+from core.recommendation_catalog import BRAND_NAME, CATALOG, load_active_publication
 from core.response_renderer import ResponsePayloadError, recommendation_list, validate_recipe_list
 from core.tool_call_validation import _unique_object
 from main import (API_ERROR_RESPONSE, CATALOG_ERROR_RESPONSE, INVALID_TOOL_RESPONSE,
@@ -117,7 +121,14 @@ def _public_recipe(recipe):
 
 
 def _resolve(message, diagnostics, deadline):
-    answer = resolve_recommendations(message, BRAND_NAME, diagnostics=diagnostics, deadline=deadline)
+    version_id, catalog = load_active_publication()
+    if version_id is not None:
+        diagnostics["catalog_version"] = version_id
+    routing = {}
+    try:
+        answer = resolve_recommendations(message, BRAND_NAME, diagnostics=routing, deadline=deadline, catalog=catalog)
+    finally:
+        diagnostics.update(routing)
     if answer.status == "error":
         return _error(answer.code)
     if answer.status != "recommendations":
@@ -131,7 +142,7 @@ def _resolve(message, diagnostics, deadline):
 def _respond(request_id, started, diagnostics, status, payload, headers=None):
     LOGGER.info("request_id=%s route=%s elapsed_ms=%.1f status=%s code=%s catalog_version=%s",
                 request_id, diagnostics.get("routing_source", "-"), (monotonic() - started) * 1000,
-                payload["status"], payload.get("code", "-"), CATALOG_VERSION)
+                payload["status"], payload.get("code", "-"), diagnostics.get("catalog_version", CATALOG_VERSION))
     return JSONResponse({**payload, "request_id": request_id}, status_code=status,
                         headers={"Cache-Control": "no-store", **(headers or {})})
 
@@ -245,6 +256,40 @@ async def admin_products(request: Request):
         return JSONResponse({"message": "Operacja na katalogu nie powiodła się."}, status_code=503)
 
 
+async def admin_catalog(request: Request):
+    try:
+        operation = request.url.path.rsplit("/", 1)[-1]
+        if operation == "history":
+            result = await asyncio.to_thread(catalog_history)
+        else:
+            data = await _read_json(request)
+            allowed = set() if operation == "publish" else {"version_id"}
+            if not isinstance(data, dict) or data.keys() - allowed:
+                raise CatalogValidationError({"form": "Sprawdź pola żądania."}, "Nieprawidłowe dane operacji.")
+            version_id = data.get("version_id")
+            if "version_id" in data and (type(version_id) is not int or not 0 < version_id <= 2_147_483_647):
+                raise CatalogValidationError({"version_id": "Wybierz poprawny numer wersji."},
+                                             "Nieprawidłowe dane operacji.")
+            if operation == "publish":
+                result = {"version_id": await asyncio.to_thread(publish_catalog)}
+            else:
+                restore = undo_catalog_save if operation == "undo-save" else rollback_catalog_publication
+                result = {"version_id": await asyncio.to_thread(restore, version_id)}
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
+    except (InvalidRequest, ClientDisconnect) as exc:
+        status = ERRORS[exc.args[0]][0] if isinstance(exc, InvalidRequest) else 400
+        return JSONResponse({"message": "Nie można odczytać danych operacji."}, status_code=status)
+    except CatalogValidationError as exc:
+        return JSONResponse({"message": str(exc), "fields": exc.fields}, status_code=422)
+    except CatalogConflict as exc:
+        return JSONResponse({"message": str(exc)}, status_code=409)
+    except CatalogNotReady:
+        return JSONResponse({"message": "Najpierw przygotuj katalog panelu."}, status_code=503)
+    except SQLAlchemyError as exc:
+        LOGGER.error("Admin catalog operation failed: %s", type(exc).__name__)
+        return JSONResponse({"message": "Operacja na katalogu nie powiodła się."}, status_code=503)
+
+
 async def demo_page(request: Request):
     return FileResponse(WEB_ROOT / "index.html")
 
@@ -263,6 +308,10 @@ app = Starlette(
         Route("/api/admin/recipes", admin_recipes, methods=["GET", "POST"]),
         Route("/api/admin/recipes/preview", admin_recipes, methods=["POST"]),
         Route("/api/admin/recipes/{recipe_id}", admin_recipes, methods=["GET"]),
+        Route("/api/admin/catalog/history", admin_catalog),
+        Route("/api/admin/catalog/publish", admin_catalog, methods=["POST"]),
+        Route("/api/admin/catalog/undo-save", admin_catalog, methods=["POST"]),
+        Route("/api/admin/catalog/rollback-publication", admin_catalog, methods=["POST"]),
         Route("/demo/winiary", demo_page),
         Route("/widget", widget_page),
         Route(ENDPOINT, recommendations_endpoint, methods=["POST"]),

@@ -1,13 +1,17 @@
 """Validate, preview and save recipes in the working catalog."""
 
+from itertools import product
 import re
 
-from sqlalchemy import select
+from sqlalchemy import Integer, column, func, select, true
+from sqlalchemy.dialects.postgresql import JSONB
 
 from core.catalog_storage import CatalogNotReady, get_catalog_publication, lock_working_catalog, record_catalog_version
-from core.database import Client, Ingredient, Recipe, SessionLocal
+from core.database import CatalogVersion, Client, Ingredient, Recipe, SessionLocal
 from core.recommendation_catalog import BRAND_NAME, read_working_catalog
-from core.recommendations import SKU_EXCLUDED_DIETS, concept_allows_diet, concept_allows_restrictions
+from core.recommendation_preferences import validate_preference_contract
+from core.recommendations import choose_sku, ingredient_measures, recipe_matches_preferences, sku_nutrition_measure
+from core.recommendation_errors import RecommendationDataError
 from core.response_renderer import ResponsePayloadError, validate_catalog_text
 from core.validation.constants import (
     DIETS, MEAL_CATEGORIES, NUTRIENT_FIELDS, NUTRITION_GOALS, PROTEIN_PREFERENCES, RECIPE_ID_PATTERN,
@@ -19,14 +23,6 @@ from core.validation.helpers import is_number
 RECIPE_INPUT_FIELDS = {"title_pl", "category", "dish_type", "time_min", "servings", "ingredients_data", "steps_pl"}
 INGREDIENT_INPUT_FIELDS = {"concept_id", "grams", "sku_ml", "sku_form"}
 SKU_FORMS = ("as_sold", "prepared")
-RULE_VALUES = {
-    "default": {"any"},
-    "diet": DIETS,
-    "protein_preference": PROTEIN_PREFERENCES,
-    "user_pref": DIETS | PROTEIN_PREFERENCES,
-    "nutrition_goal": NUTRITION_GOALS,
-    "restriction": SUPPORTED_RESTRICTIONS,
-}
 
 
 class RecipeValidationError(ValueError):
@@ -118,46 +114,33 @@ def _has_nutrients(values, columns):
     return values is not None and all(is_number(values.get(key)) and values[key] >= 0 for key in columns)
 
 
-def _rule_can_apply(condition, value, sku_id, concepts, catalog):
-    if value not in RULE_VALUES.get(condition, ()):
-        return False
-    if condition in ("diet", "user_pref") and value in DIETS:
-        if value in SKU_EXCLUDED_DIETS.get(sku_id, ()):
-            return False
-        if value in ("vegan", "vegetarian"):
-            return all(concept_allows_diet(concept, value, catalog) for concept in concepts)
-        if value == "pescetarian":
-            return all(catalog.diet_policy_by_concept[concept].get("is_meat") != 1 for concept in concepts)
-    if condition in ("protein_preference", "user_pref") and value in ("meat", "fish"):
-        return any(catalog.diet_policy_by_concept[concept].get(f"is_{value}") == 1 for concept in concepts)
-    if condition == "restriction":
-        return all(concept_allows_restrictions(concept, [value], catalog) for concept in concepts)
-    return True
-
-
-def _has_volume_source(catalog, item, concepts):
-    concept = item["concept_id"]
-    for rule in catalog.rules_by_concept.get(concept, ()):
-        sku_id = rule["preferred_sku_id"]
-        sku = catalog.skus_by_id.get(sku_id)
-        condition = rule["condition_type"]
-        value = rule["condition_value"]
-        if (sku is None or sku["concept_id"] != concept or sku["client_id"] != rule["client_id"]
-                or sku.get("nutrition_basis") != "per_100_ml" or sku.get("nutrition_form") != item["sku_form"]):
+def _find_unusable_volumes(recipe, catalog, required):
+    restrictions = [(), *((item,) for item in sorted(SUPPORTED_RESTRICTIONS)), tuple(sorted(SUPPORTED_RESTRICTIONS))]
+    for diet, protein in product(sorted(DIETS), sorted(PROTEIN_PREFERENCES)):
+        try:
+            validate_preference_contract(diet, protein, ())
+        except ValueError:
             continue
-        if not _rule_can_apply(condition, value, sku_id, concepts, catalog):
-            continue
-        if condition == "restriction" and sku.get(f"is_{value}") != 1:
-            continue
-        if _has_nutrients(sku, SKU_NUTRIENT_FIELDS):
-            return True
-    return False
+        for restriction, goal in product(restrictions, sorted(NUTRITION_GOALS)):
+            if not recipe_matches_preferences(recipe, diet, protein, restriction, catalog, nutrition_goal=goal):
+                continue
+            for index in list(required):
+                item = recipe["ingredients"][index]
+                sku_id = choose_sku(item["concept_id"], diet, protein, restriction, goal, catalog,
+                                    **ingredient_measures(item))
+                if sku_id is not None:
+                    sku = catalog.skus_by_id[sku_id]
+                    basis, form = sku_nutrition_measure(sku_id, sku)
+                    if (basis, form) == ("per_100_ml", item["sku_form"]) and _has_nutrients(sku, SKU_NUTRIENT_FIELDS):
+                        required.remove(index)
+            if not required:
+                return required
+    return required
 
 
-def _check_catalog(recipe, catalog):
+def check_recipe_catalog(recipe, catalog, *, allow_legacy_volume=False):
     errors = {}
-    concepts_with_policies = [item["concept_id"] for item in recipe.ingredients_data
-                              if item["concept_id"] in catalog.diet_policy_by_concept]
+    required_volumes = set()
     for index, item in enumerate(recipe.ingredients_data):
         field = f"ingredients_data[{index}]"
         concept = item["concept_id"]
@@ -168,8 +151,19 @@ def _check_catalog(recipe, catalog):
             errors[f"{field}.concept_id"] = "Składnik nie ma polityki dietetycznej."
         if "grams" in item and not _has_nutrients(catalog.nutrients_by_concept.get(concept), NUTRIENT_FIELDS):
             errors[f"{field}.grams"] = "Brakuje wartości odżywczych dla wariantu w gramach."
-        if "sku_ml" in item and not _has_volume_source(catalog, item, concepts_with_policies):
-            errors[f"{field}.sku_ml"] = "Reguły doboru nie wskazują produktu na 100 ml w tej postaci."
+        has_volume_to_check = "sku_ml" in item and ("sku_form" in item or not allow_legacy_volume)
+        if has_volume_to_check:
+            required_volumes.add(index)
+    if not errors and required_volumes:
+        try:
+            missing = _find_unusable_volumes(
+                {"recipe_id": recipe.id, "ingredients": recipe.ingredients_data}, catalog, required_volumes,
+            )
+        except RecommendationDataError:
+            errors["ingredients_data"] = "Sprawdź reguły doboru produktów dla składników."
+        else:
+            for index in sorted(missing):
+                errors[f"ingredients_data[{index}].sku_ml"] = "Reguły doboru nie wskazują produktu na 100 ml w tej postaci."
     if errors:
         raise RecipeValidationError(errors)
 
@@ -213,7 +207,7 @@ def preview_recipe(data):
         if client_id is None or get_catalog_publication(db, client_id) is None:
             raise CatalogNotReady
         catalog = read_working_catalog(db, client_id=client_id)
-        _check_catalog(recipe, catalog)
+        check_recipe_catalog(recipe, catalog)
         return _recipe_card(recipe, catalog.concept_name)
 
 
@@ -222,9 +216,21 @@ def add_recipe(data):
     with SessionLocal.begin() as db:
         client_id = lock_working_catalog(db)
         catalog = read_working_catalog(db, client_id=client_id)
-        _check_catalog(recipe, catalog)
+        check_recipe_catalog(recipe, catalog)
         highest_id = max((int(row["recipe_id"][1:]) for row in catalog.recipes
                           if re.fullmatch(RECIPE_ID_PATTERN, row["recipe_id"])), default=0)
+        # A restore can remove a recipe from the working list while its ID
+        # still identifies that recipe in an existing snapshot.
+        history_rows = func.jsonb_array_elements(CatalogVersion.catalog["recipes"]).table_valued(
+            column("value", JSONB),
+        )
+        previous_id = history_rows.c.value["recipe_id"].astext
+        historical_max = db.scalar(
+            select(func.max(func.substr(previous_id, 2).cast(Integer)))
+            .select_from(CatalogVersion).join(history_rows, true())
+            .where(CatalogVersion.client_id == client_id, previous_id.op("~")(RECIPE_ID_PATTERN))
+        )
+        highest_id = max(highest_id, historical_max or 0)
         recipe.id = f"R{highest_id + 1:03d}"
         record_catalog_version(db, client_id, "before_save", catalog=catalog)
         db.add(recipe)

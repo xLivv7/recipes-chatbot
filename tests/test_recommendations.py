@@ -14,6 +14,7 @@ from core.recommendation_preferences import (
 )
 from core.recommendations import (
     choose_sku,
+    get_recommendations,
     orchestrate_recipe,
     recipe_matches_preferences,
 )
@@ -189,6 +190,25 @@ class RecommendationTests(unittest.TestCase):
         restricted = orchestrate_recipe("R_TEST", restrictions=["gluten_free"], catalog=self.catalog)
         self.assertEqual(restricted["brandified_ingredients"], [{"concept_id": "C007", "grams": 100}])
         self.assertEqual(restricted["steps_pl"], ["Podgrzej bulion."])
+
+    def test_volume_only_recipe_uses_sku_basis_and_form_from_catalog(self):
+        recipe = self.catalog.recipes[0]
+        recipe["ingredients"] = [{"concept_id": "C007", "sku_ml": 125, "sku_form": "prepared"}]
+        sku = self.catalog.skus_by_id["CHICKEN_BROTH"]
+        sku.update(nutrition_basis="per_100_ml", nutrition_form="prepared", energy_kcal_100=40)
+        result = orchestrate_recipe("R_TEST", catalog=self.catalog)
+        self.assertEqual(result["nutrition_total"]["kcal"], 50)
+        self.assertEqual(result["nutrition_per_serving"]["kcal"], 25)
+        self.assertEqual(result["brandified_ingredients"], [
+            {"concept_id": "C007", "sku_id": "CHICKEN_BROTH", "ml": 125},
+        ])
+        restricted = get_recommendations(restrictions=["gluten_free"], catalog=self.catalog)
+        self.assertNotIn("R_TEST", [row["recipe_id"] for row in restricted["recommendations"]])
+        recipe["ingredients"][0]["sku_form"] = "as_sold"
+        self.assertFalse(recipe_matches_preferences(recipe, catalog=self.catalog))
+        recipe["ingredients"][0]["grams"] = 100
+        result = orchestrate_recipe("R_TEST", catalog=self.catalog)
+        self.assertEqual(result["brandified_ingredients"], [{"concept_id": "C007", "grams": 100}])
 
     def test_supported_preferences_match_tool_contract(self):
         properties = RECIPE_TOOLS[0]["function"]["parameters"]["properties"]

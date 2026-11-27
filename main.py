@@ -107,7 +107,7 @@ def build_system_prompt(brand_name: str) -> str:
     )
 
 
-def run_recommendation_tool(function_args: dict) -> dict:
+def run_recommendation_tool(function_args: dict, *, catalog=None) -> dict:
     raw_data = get_recommendations(
         diet=function_args.get("diet", "none"),
         protein_preference=function_args.get("protein_preference", "none"),
@@ -116,6 +116,7 @@ def run_recommendation_tool(function_args: dict) -> dict:
         category=function_args.get("category", "kolacja"),
         time_max=function_args.get("time_max"),
         top_n=function_args.get("top_n", 3),
+        **({"catalog": catalog} if catalog is not None else {}),
     )
     recommendation_list(raw_data)
     try:
@@ -159,7 +160,7 @@ def _invalid_payload(trace, facts_mode, *, log_error):
 
 def resolve_recommendations(user_message: str, brand_name: str, *, interpretation_mode="local_first",
                             interpretation_client=None, diagnostics=None, routing_model=None,
-                            deadline=None) -> RecommendationAnswer:
+                            deadline=None, catalog=None) -> RecommendationAnswer:
     facts_mode = interpretation_mode in {"facts_v1", "facts_checked_v1"}
     checked = interpretation_mode == "facts_checked_v1"
     if not facts_mode and interpretation_mode not in {"legacy", "local_first"}:
@@ -257,7 +258,9 @@ def resolve_recommendations(user_message: str, brand_name: str, *, interpretatio
             _remaining_time(deadline)
         if facts_mode:
             trace["backend_calls"] = 1
-        function_result = run_recommendation_tool(function_args)
+        function_result = run_recommendation_tool(
+            function_args, **({"catalog": catalog} if catalog is not None else {}),
+        )
         if recommendation_list(function_result):
             return RecommendationAnswer("recommendations", data=function_result)
         return RecommendationAnswer("no_results", NO_RESULTS_RESPONSE, data=function_result)

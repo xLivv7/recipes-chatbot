@@ -107,6 +107,9 @@ to `as_sold` i `prepared`. `POST /api/admin/recipes` przyjmuje
 `ingredients_data` i `steps_pl`. Przykładowa pozycja z samą objętością
 ma postać `{"concept_id": "C004", "sku_ml": 15, "sku_form": "as_sold"}`.
 Wariant masowy podaje się w `grams`.
+Pole `grams` pozwala użyć wartości konceptu lub tabeli SKU na 100 g
+produktu z opakowania. Postać po przygotowaniu wybiera się dla wariantu
+w ml przy użyciu `sku_form`.
 
 | Operacja HTTP | Wynik |
 | --- | --- |

@@ -79,8 +79,13 @@ Komenda tworzy początkową publikację dla czatu i przygotowuje historię
 zapisów. Ponowne uruchomienie komendy zachowuje aktywną wersję. W zakładce
 **Produkty** użyj **Edytuj** przy wybranym SKU. W zakładce **Przepisy**
 wybierz **Dodaj przepis**. Przed zapisem możesz sprawdzić składniki
-i kroki w podglądzie. Zmiany trafiają do katalogu roboczego. Obsługa
-publikacji z panelu jest opisana w T003-05.
+i kroki w podglądzie. Zmiany trafiają do katalogu roboczego.
+
+W zakładce **Historia katalogu** wybierz **Opublikuj katalog**, aby
+czat korzystał z zapisanych zmian od kolejnego pytania. **Cofnij zapis**
+przywraca wersję roboczą sprzed ostatniego zapisu. **Cofnij publikację**
+przełącza czat na poprzednią publikację. W historii możesz też wskazać
+konkretną kopię roboczą lub wcześniejszą publikację.
 [Kontrakt i zakres publikacji](specs/003-management-panel/catalog-contract.md).
 
 Zdjęcia ilustracyjne pochodzą z Pexels.

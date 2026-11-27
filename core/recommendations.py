@@ -132,9 +132,11 @@ def recipe_matches_preferences(
 
     for item in recipe["ingredients"]:
         concept_id = item["concept_id"]
-        if diet in catalog.diet_policy_by_concept[concept_id].get("generic_excluded_diets", ()):
+        needs_sku = (diet in catalog.diet_policy_by_concept[concept_id].get("generic_excluded_diets", ())
+                     or ("grams" not in item and "sku_ml" in item))
+        if needs_sku:
             if choose_sku(concept_id, diet, protein_preference, normalized_restrictions, nutrition_goal, catalog,
-                          has_volume="sku_ml" in item) is None:
+                          **ingredient_measures(item)) is None:
                 return False
 
     if protein_preference == "meat":
@@ -152,6 +154,24 @@ def recipe_matches_preferences(
     return True
 
 
+def sku_nutrition_measure(sku_id, sku):
+    if "nutrition_basis" in sku:
+        return sku["nutrition_basis"], sku["nutrition_form"]
+    # Older databases did not store these fields. Use the original reviewed
+    # assignments when evaluating their catalogs.
+    if sku_id in VOLUME_SKUS:
+        return "per_100_ml", "prepared" if sku_id in PREPARED_BROTH_SKUS else "as_sold"
+    return "per_100_g", "as_sold"
+
+
+def ingredient_measures(item):
+    return {
+        "has_volume": "sku_ml" in item,
+        "has_mass": "grams" in item,
+        "volume_form": item.get("sku_form", "prepared" if item["concept_id"] == "C007" else "as_sold"),
+    }
+
+
 def choose_sku(
     concept_id: str,
     diet: str,
@@ -161,6 +181,8 @@ def choose_sku(
     catalog: RecipeCatalog = CATALOG,
     *,
     has_volume: bool = True,
+    has_mass: bool = True,
+    volume_form: str | None = None,
 ) -> str | None:
     normalized_restrictions = validate_preference_contract(diet, protein_preference, restrictions)
 
@@ -189,8 +211,15 @@ def choose_sku(
             raise RecommendationDataError('sku_concept_mismatch', concept_id=concept_id, sku_id=sku_id)
         if 'client_id' in sku and sku['client_id'] != rule.get('client_id'):
             raise RecommendationDataError('sku_client_mismatch', concept_id=concept_id, sku_id=sku_id)
-        if sku_id in VOLUME_SKUS and not has_volume:
-            return None
+        basis, form = sku_nutrition_measure(sku_id, sku)
+        if basis == "per_100_ml":
+            if not has_volume:
+                # Mass-only recipes keep the original generic fallback.
+                return None
+            if volume_form is not None and form != volume_form:
+                continue
+        elif not has_mass or form != "as_sold":
+            continue
         if diet in SKU_EXCLUDED_DIETS.get(sku_id, ()):
             continue
         if sku_allows_restrictions(
@@ -199,7 +228,7 @@ def choose_sku(
             catalog=catalog,
         ):
             return sku_id
-        if sku_id in VOLUME_SKUS and condition_type == "diet":
+        if basis == "per_100_ml" and condition_type == "diet":
             # A rejected diet-specific product must not become a default animal-based product.
             return None
 
@@ -233,7 +262,9 @@ def orchestrate_recipe(
     for ingredient in recipe["ingredients"]:
         concept_id = ingredient["concept_id"]
         context = dict(recipe_id=recipe_id, concept_id=concept_id)
-        grams = catalog_number(ingredient.get('grams'), 'invalid_grams', positive=True, **context)
+        grams = None
+        if "grams" in ingredient or "sku_ml" not in ingredient:
+            grams = catalog_number(ingredient.get('grams'), 'invalid_grams', positive=True, **context)
         ml = None
         if "sku_ml" in ingredient:
             ml = catalog_number(ingredient["sku_ml"], "invalid_volume", positive=True, **context)
@@ -244,7 +275,7 @@ def orchestrate_recipe(
             sku_id = choose_sku(
                 concept_id, diet=diet, protein_preference=protein_preference,
                 restrictions=normalized_restrictions, nutrition_goal=nutrition_goal,
-                catalog=catalog, has_volume=ml is not None,
+                catalog=catalog, **ingredient_measures(ingredient),
             )
         except RecommendationDataError as exc:
             exc.recipe_id = recipe_id
@@ -257,12 +288,17 @@ def orchestrate_recipe(
             values = sku_row
             suffix = '100'
             context['sku_id'] = sku_id
-            if sku_id in VOLUME_SKUS:
+            basis, form = sku_nutrition_measure(sku_id, sku_row)
+            if basis == "per_100_ml":
                 amount = ml
                 final_item = {"concept_id": concept_id, "ml": ml}
-                if sku_id in PREPARED_BROTH_SKUS:
+                if form == "prepared" and concept_id == "C007":
                     preparation_steps.append(
                         f"Przygotuj bulion według instrukcji na opakowaniu i odmierz {ml:g} ml gotowego wywaru."
+                    )
+                elif form == "prepared":
+                    preparation_steps.append(
+                        f"Przygotuj produkt według instrukcji na opakowaniu i odmierz {ml:g} ml."
                     )
             final_item["sku_id"] = sku_id
             used_skus.append(sku_id)
@@ -424,7 +460,9 @@ def get_recommendations(
             if "sku_id" in ingredient:
                 item["client_sku_id"] = ingredient["sku_id"]
                 item["client_sku_name_pl"] = catalog.sku_name.get(ingredient["sku_id"], ingredient["sku_id"])
-                if ingredient["sku_id"] in PREPARED_BROTH_SKUS:
+                if measure == "ml" and concept_id == "C007" and sku_nutrition_measure(
+                    ingredient["sku_id"], catalog.skus_by_id[ingredient["sku_id"]]
+                )[1] == "prepared":
                     item["name_pl"] = "gotowy wywar po przygotowaniu"
             ingredients.append(item)
 

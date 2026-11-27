@@ -92,3 +92,33 @@ zgłosił zero błędów. Nie wykonano płatnych wywołań modelu.
 
 Pełna regresja offline przeszła **408/408**.
 [Log regresji](../../dokumentacja%20pracy/T003-04_20261127/regression.log).
+
+## T003-05 — historia, publikacja i cofanie
+
+Próby wykonano lokalnie w Chrome na kopii PostgreSQL
+`recipes_t003_05_20261127_194251`. Zapytanie „Podaj jeden deser do
+przygotowania w minutę” zwracało brak wyników w wersji 1, również po
+zapisie roboczego przepisu `R181`. Publikacja wersji 3 udostępniła ten
+przepis od kolejnego pytania. Widget podał 120 ml gotowego wywaru na
+cały przepis oraz 3,6 kcal na porcję dla dwóch porcji i tabeli
+6 kcal na 100 ml.
+
+**Cofnij zapis** przywrócił roboczą wartość odżywczą produktu z kopii.
+Sprawdzono także usunięcie nowego przepisu przez wybranie starszej kopii
+i odzyskanie go z kopii sprzed przywrócenia. Czat nadal odpowiadał
+z wersji 3. Próba opublikowania niezgodnej postaci produktu zwróciła
+`422`, zachowała liczbę wpisów historii, wersję aktywną i odpowiedź
+czatu. **Cofnij publikację** przełączył czat na wersję 1, a przepis
+`R181` pozostał w panelu. Restart zachował wersję 1. Ponowna
+publikacja i kolejny restart zachowały wersję 9 z tym samym wynikiem
+co w wersji 3.
+
+Sprawdzono historię na ekranie o szerokości 390 px, działanie wyboru
+wersji i brak dostępnej wcześniejszej publikacji. Test regresji
+potwierdził, że pytanie już przetwarzane używa wersji odczytanej przed
+wywołaniem modelu. Przeszło **410/410** testów offline. Liczba wywołań
+zewnętrznego API wyniosła zero.
+
+[Wyniki prób](../../dokumentacja%20pracy/T003-05_20261127/verification.json)
+· [Widok historii](../../dokumentacja%20pracy/T003-05_20261127/historia.png)
+· [Log regresji](../../dokumentacja%20pracy/T003-05_20261127/regression.log).

@@ -1,5 +1,6 @@
 import asyncio
 from copy import deepcopy
+from dataclasses import replace
 import json
 from threading import Event
 from types import SimpleNamespace
@@ -169,6 +170,39 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertLessEqual(self.sdk.call_args.kwargs["timeout"], 18)
         self.model.chat.completions.create.assert_called_once()
         self.assertEqual(self.model.chat.completions.create.call_args.kwargs["model"], "gpt-6-sol")
+
+    async def test_pending_question_uses_catalog_selected_before_model_call(self):
+        entered = Event()
+        release = Event()
+        original = widget_api.CATALOG
+        updated = replace(original, recipes=[
+            dict(row, title_pl="Zmieniony przepis") if row["recipe_id"] == "R069" else row for row in original.recipes
+        ])
+        active = [(1, original)]
+
+        def model_waits(**kwargs):
+            entered.set()
+            if not release.wait(5):
+                raise TimeoutError
+            return model_response(json.dumps(dict(
+                diet="none", protein_preference="none", restrictions=[],
+                nutrition_goal="standard", category="lunch", top_n=1,
+            )))
+
+        self.model.chat.completions.create.side_effect = model_waits
+        with patch.object(widget_api, "load_active_publication", side_effect=lambda: active[0]):
+            pending = asyncio.create_task(self.post("Podaj przepis"))
+            try:
+                self.assertTrue(await asyncio.to_thread(entered.wait, 4))
+                active[0] = (2, updated)
+                newer = self.response_body(await self.post("Podaj jeden przepis na lunch."), 200, "recommendations")
+                self.assertEqual(newer["recommendations"][0]["title_pl"], "Zmieniony przepis")
+            finally:
+                release.set()
+                earlier = await pending
+        card = self.response_body(earlier, 200, "recommendations")["recommendations"][0]
+        self.assertEqual(card["recipe_id"], "R069")
+        self.assertNotEqual(card["title_pl"], "Zmieniony przepis")
 
     async def test_malformed_input_extra_fields_and_unicode_limits(self):
         invalid = (b"{", b"[]", b"{}", b'{"message":null}', b'{"message":17}', b'{"message":" \\t"}',

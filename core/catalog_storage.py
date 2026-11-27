@@ -54,11 +54,14 @@ def lock_working_catalog(db):
     return client_id
 
 
+def catalog_payload(catalog):
+    return json.loads(json.dumps(vars(catalog), default=sorted, allow_nan=False))
+
+
 def record_catalog_version(db, client_id, operation, *, catalog=None):
     if catalog is None:
         catalog = read_working_catalog(db, client_id=client_id)
-    payload = json.loads(json.dumps(vars(catalog), default=sorted, allow_nan=False))
-    version = CatalogVersion(client_id=client_id, operation=operation, catalog=payload)
+    version = CatalogVersion(client_id=client_id, operation=operation, catalog=catalog_payload(catalog))
     db.add(version)
     db.flush()
     return version.id

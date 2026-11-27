@@ -9,6 +9,7 @@
   <script src="/assets/admin-concepts.js" defer></script>
   <script src="/assets/admin-products.js" defer></script>
   <script src="/assets/admin-recipes.js" defer></script>
+  <script src="/assets/admin-catalog.js" defer></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -22,6 +23,7 @@
     <nav aria-label="Panel zarządzania">
       <a href="#przepisy" aria-current="page">Przepisy</a>
       <a href="#produkty">Produkty</a>
+      <a href="#historia">Historia katalogu</a>
       <a href="#wyglad">Wygląd widgetu</a>
       <a href="#podglad">Podgląd widgetu</a>
     </nav>
@@ -281,6 +283,38 @@
               </tr>
             </thead>
             <tbody id="product-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="historia" aria-labelledby="catalog-title" hidden>
+      <div class="section-header">
+        <div>
+          <h1 id="catalog-title">Historia katalogu</h1>
+          <p>Publikacja udostępnia czatowi bieżące produkty i przepisy.</p>
+        </div>
+        <div class="catalog-actions">
+          <button class="action" id="publish-catalog" type="button" disabled>Opublikuj katalog</button>
+          <button class="edit-product" id="undo-catalog-save" type="button" disabled>Cofnij zapis</button>
+          <button class="edit-product" id="rollback-catalog" type="button" disabled>Cofnij publikację</button>
+        </div>
+      </div>
+      <p class="form-error" id="catalog-operation-error" role="alert"></p>
+      <ul class="catalog-errors" id="catalog-errors" hidden></ul>
+      <p class="note" id="catalog-operation-status" role="status"></p>
+      <div class="catalog">
+        <p class="catalog-status" id="catalog-history-status" role="status"></p>
+        <div class="table-scroll" tabindex="0" aria-label="Wersje katalogu">
+          <table aria-label="Historia katalogu">
+            <thead>
+              <tr>
+                <th scope="col">Wersja</th>
+                <th scope="col">Operacja</th>
+                <th scope="col">Data</th>
+                <th scope="col">Działanie</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-history-list"></tbody>
           </table>
         </div>
       </div>

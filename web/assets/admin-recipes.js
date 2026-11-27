@@ -309,4 +309,8 @@ recipeForm.addEventListener("submit", event => {
   event.preventDefault();
   submitRecipe(false);
 });
-loadRecipes();
+function activateRecipes() {
+  if (!location.hash || location.hash === "#przepisy") loadRecipes();
+}
+window.addEventListener("hashchange", activateRecipes);
+activateRecipes();

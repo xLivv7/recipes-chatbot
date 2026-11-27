@@ -141,21 +141,32 @@ def load_recipe_catalog() -> RecipeCatalog:
         db.close()
 
 
-def _load_published_catalog() -> RecipeCatalog:
+def _read_active_publication(db):
+    publication = (
+        select(CatalogVersion.id, CatalogVersion.catalog)
+        .join(CatalogPublication, CatalogPublication.version_id == CatalogVersion.id)
+        .join(Client, Client.id == CatalogPublication.client_id)
+        .where(Client.name == BRAND_NAME, CatalogVersion.client_id == Client.id)
+    )
+    row = db.execute(publication).one_or_none()
+    if row is None:
+        raise RuntimeError("Brak aktywnej publikacji katalogu. Uruchom prepare_admin_catalog.py.")
+    return row.id, RecipeCatalog(**row.catalog)
+
+
+def _load_initial_catalog() -> RecipeCatalog:
     with SessionLocal() as db:
         if not inspect(db.connection()).has_table(CatalogPublication.__tablename__):
             return read_working_catalog(db)
-
-        publication = (
-            select(CatalogVersion.catalog)
-            .join(CatalogPublication, CatalogPublication.version_id == CatalogVersion.id)
-            .join(Client, Client.id == CatalogPublication.client_id)
-            .where(Client.name == BRAND_NAME, CatalogVersion.client_id == Client.id)
-        )
-        data = db.scalar(publication)
-        if data is None:
-            raise RuntimeError("Brak aktywnej publikacji katalogu. Uruchom prepare_admin_catalog.py.")
-        return RecipeCatalog(**data)
+        return _read_active_publication(db)[1]
 
 
-CATALOG = _load_published_catalog()
+def load_active_publication():
+    """Read the pointer and its immutable catalog in the same SQL statement."""
+    with SessionLocal() as db:
+        if not inspect(db.connection()).has_table(CatalogPublication.__tablename__):
+            return None, CATALOG
+        return _read_active_publication(db)
+
+
+CATALOG = _load_initial_catalog()

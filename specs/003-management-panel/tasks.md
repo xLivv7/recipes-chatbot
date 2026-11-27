@@ -32,11 +32,13 @@
   [Weryfikacja T003-04](verification.md#t003-04--przepisy-i-podgląd).
   ACC-003-03 i zapis roboczy z ACC-003-04.
 
-- [ ] **T003-05 — dodać publikację, historię i cofanie zmian.** Użyć
-  podstawy odżywczej SKU i ilości przepisu przy obliczeniach, a następnie
-  umożliwić publikację oraz osobne cofanie zapisu i publikacji.
-  Ukończone po sprawdzeniu odpowiedzi czatu na kolejnych wersjach
-  katalogu, również po restarcie. Zależy od T003-04. ACC-003-04.
+- [x] **T003-05 — dodać publikację, historię i cofanie zmian.** Silnik
+  liczy wartości według jednostki i postaci zapisanej przy SKU. Panel
+  publikuje katalog po walidacji i pozwala osobno cofnąć zapis lub
+  publikację. Na kopii PostgreSQL sprawdzono kolejne odpowiedzi czatu,
+  odrzucenie błędnej publikacji i zachowanie wersji po restarcie.
+  [Weryfikacja T003-05](verification.md#t003-05--historia-publikacja-i-cofanie).
+  ACC-003-04.
 
 - [ ] **T003-06 — dodać edytor wyglądu widgetu.** Ustalić dopuszczalne
   ustawienia, pokazać podgląd dymka i czatu oraz zapisać motyw dla Winiary.

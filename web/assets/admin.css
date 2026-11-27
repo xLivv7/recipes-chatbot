@@ -160,6 +160,12 @@ th:nth-child(n+3), td:nth-child(n+3) { white-space: nowrap; }
   cursor: pointer;
 }
 .edit-product:hover { background: var(--accent-light); }
+.edit-product:disabled { opacity: 0.6; cursor: default; }
+.catalog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.catalog-actions .edit-product { min-height: 2.7rem; }
+.catalog-errors { color: var(--accent); font-size: 0.85rem; overflow-wrap: anywhere; }
+#catalog-operation-status { margin-top: 0.3rem; }
+#catalog-operation-status:empty { display: none; }
 .product-form {
   margin-bottom: 1.25rem;
   padding: clamp(1rem, 2vw, 1.5rem);
