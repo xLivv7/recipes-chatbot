@@ -1,0 +1,136 @@
+# Kontrakt zapisu i publikacji katalogu
+
+Zatwierdzony w T003-02. Dotyczy lokalnego panelu Winiary i katalogu
+używanego przez czat. [Specyfikacja](spec.md) · [Kryteria](acceptance.md)
+
+## Produkty
+
+| Pole w panelu | Zasada zapisu |
+| --- | --- |
+| Nazwa produktu | Wymagany niepusty tekst. |
+| Koncept składnika | Wyszukiwanie po nazwie, także bez polskich znaków, zwraca propozycje z istniejącego słownika. Pracownik potwierdza wybór. Panel może pokazać kod obok nazwy. Serwer sprawdza istnienie wybranego konceptu. |
+| Podstawa i postać | Wartości dotyczą **100 g** albo **100 ml**. Zapisujemy też, czy dotyczą produktu z opakowania, czy produktu po przygotowaniu. |
+| Wartości odżywcze | Kcal, białko, tłuszcz i węglowodany to cztery wymagane, skończone liczby nieujemne przepisane z etykiety. Wszystkie dotyczą tej samej podstawy i postaci. |
+| Gluten i laktoza | Zachowujemy obecne zasady filtrów. Gluten wymaga decyzji o dopuszczeniu. Status laktozy może być nieznany. Wymóg bez laktozy spełnia tylko potwierdzony produkt. |
+| Identyfikator i marka | Serwer przydziela unikalny kod z rosnącej sekwencji PostgreSQL i przypisuje markę z konfiguracji. Dotychczasowe kody zachowują znaczenie. Raz nadanych kodów nie używamy ponownie. |
+
+Wpisanie „czosnkowy” podpowiada koncept „sos czosnkowy” (`C004`).
+Można dodać SKU z kompletną tabelą na 100 ml i wybraną postacią. Brak
+konceptu, podstawy lub wartości odżywczej blokuje zapis; formularz
+wskazuje pole wymagające poprawy. Dodanie SKU samo w sobie nie tworzy reguły
+doboru. Produkt może być widoczny w katalogu przed przypisaniem go do reguły.
+
+**Edytuj** otwiera formularz z zapisanymi danymi produktu. Panel wysyła
+tylko zmienione pola, a serwer zachowuje kod SKU, markę i pozostałe dane.
+Zmiana konceptu lub statusu jest odrzucana, jeżeli narusza istniejącą
+regułę doboru. W starszym SKU z nieustaloną podstawą można zmienić
+np. nazwę. Przy pierwszym uzupełnieniu wartości dotyczących jednostki
+i postaci należy podać obie. Przed edycją zapisujemy kopię stanu roboczego
+tak samo jak przy dodaniu produktu.
+
+## Przepisy
+
+Formularz przyjmuje nazwę, kategorię posiłku z istniejącego słownika, typ
+dania, czas w pełnych minutach, liczbę porcji, listę składników i kroki.
+Serwer nadaje identyfikator zgodny z dotychczasowym formatem `R…`.
+Składniki wybiera się przez tę samą wyszukiwarkę konceptów co w produktach.
+Podgląd pokazuje kartę, a zapis zachowuje kolejność składników i kroków.
+Czas, porcje oraz podane ilości muszą być dodatnie. Składniki i kroki są
+wymagane. Serwer sprawdza koncept, jego politykę dietetyczną i dane odżywcze
+potrzebne do dopuszczonych wariantów.
+
+Ilości dotyczą **całego przepisu**. Dla pozycji można zapisać gramy,
+mililitry albo obie ilości jako alternatywne warianty. Ilość w ml jest
+dopuszczalna, jeśli istnieje zgodny wariant produktu na 100 ml, który może
+być wybrany według reguł. Ilość i tabela odżywcza dotyczą tej samej postaci,
+np. przygotowanego wywaru. Wersja z samymi gramami zachowuje dotychczasowy
+sposób działania. Przykładowo 15 ml sosu z tabelą na 100 ml wnosi 15%
+wartości z tabeli. Jeżeli filtr diety wykluczy dostępny wariant objętościowy,
+silnik może użyć zgodnego wariantu w gramach, jeśli został podany. Gdy
+żaden wariant nie spełnia warunków, przepis jest niedostępny dla tego
+zapytania. Ten przypadek jest zwykłym wynikiem filtrowania. Niespójne dane,
+np. brak tabeli odżywczej dla wybranego wariantu, podlegają obecnej obsłudze
+błędu katalogu.
+
+Przykład odrzuconego zapisu to 15 ml składnika z samą tabelą na 100 g,
+bez wariantu umożliwiającego rozliczenie w ml. Gramy i mililitry nigdy
+nie są przeliczane na podstawie samej liczby ani rozmiaru opakowania.
+
+## Zapis, publikacja i historia
+
+Panel i czat korzystają z tej samej bazy PostgreSQL. Panel pokazuje bieżące
+dane robocze, a czat korzysta z aktywnej, opublikowanej wersji katalogu.
+Po zapisie autorka może odczytać dane robocze i historię w pgAdminie po
+połączeniu z tą samą bazą. Pracownik zarządza nimi z poziomu panelu.
+
+| Operacja | Rezultat |
+| --- | --- |
+| **Zapisz** | Serwer waliduje zmianę, zapisuje kopię katalogu roboczego sprzed zmiany i utrwala zmianę w jednej transakcji. Przy błędzie obie operacje są wycofywane. Wpis widać w panelu po zapisaniu. |
+| **Opublikuj katalog** | Serwer waliduje kompletny katalog roboczy i zapisuje go jako nową opublikowaną wersję. Przełączenie następuje dopiero po udanym przygotowaniu wersji. Każde rozpoczęte pytanie kończy się na wersji, z którą wystartowało. |
+| **Cofnij zapis** | Przywraca cały stan roboczy sprzed ostatniego zapisu. Gdy administrator z historii wskaże wcześniejszy zapis, przywraca stan sprzed niego. Bieżący stan roboczy trafia do historii przed przywróceniem. Aktywna publikacja pozostaje dostępna dla czatu. |
+| **Cofnij publikację** | Czat wraca do wskazanej wcześniejszej opublikowanej wersji. Panel zachowuje bieżące dane robocze. |
+
+Historia pokazuje rozpoznawalny identyfikator, datę, rodzaj operacji
+i wersję aktywną. W SaaS pokazuje również wykonawcę i podlega uprawnieniom
+dla wybranej marki. Opublikowana wersja obejmuje dane potrzebne do tych
+samych rekomendacji po ponownym uruchomieniu, w tym wartości odżywcze,
+polityki, SKU, przepisy i reguły. Restart wczytuje aktywną wersję ze
+stanu zapisanego w PostgreSQL. Przy błędzie publikowania lub cofania
+dotychczasowa aktywna wersja pozostaje dostępna.
+
+Przykład. Aktywny przepis zawiera 400 g pomidorów. Po publikacji poprawki
+zawiera 450 g. Późniejszy zapis błędnych 4500 g jest widoczny tylko w panelu.
+Cofnięcie zapisu przywraca w panelu 450 g, a cofnięcie publikacji z tej samej
+sytuacji przywraca w czacie 400 g. Historia dotyczy danych katalogu;
+odtworzenie całej bazy po awarii korzysta z osobnego backupu PostgreSQL.
+
+## Interfejs panelu
+
+Przykładowe dane fikcyjnego produktu dla `POST /api/admin/products`.
+Serwer ustala `client_id` i identyfikator SKU.
+
+```json
+{
+  "name_pl": "Sos czosnkowy — przykład",
+  "concept_id": "C004",
+  "nutrition_basis": "per_100_ml",
+  "nutrition_form": "as_sold",
+  "nutrition_per_100": {"kcal": 250, "protein": 2, "fat": 22, "carbs": 11},
+  "is_gluten_free": 1,
+  "is_lactose_free": null
+}
+```
+
+Dopuszczalne podstawy to `per_100_g` i `per_100_ml`, a postacie
+to `as_sold` i `prepared`. `POST /api/admin/recipes` przyjmuje
+`title_pl`, `category`, `dish_type`, `time_min`, `servings`,
+`ingredients_data` i `steps_pl`. Przykładowa pozycja z samą objętością
+ma postać `{"concept_id": "C004", "sku_ml": 15, "sku_form": "as_sold"}`.
+Wariant masowy podaje się w `grams`.
+
+| Operacja HTTP | Wynik |
+| --- | --- |
+| `GET /api/admin/concepts?q=…` | Sugestie nazw i identyfikatorów konceptów. |
+| `GET /api/admin/products`, `GET /api/admin/recipes` | Listy z bieżącego katalogu roboczego. |
+| `GET /api/admin/recipes/{recipe_id}` | `200` z kartą zapisanego przepisu lub `404`, jeśli brakuje przepisu. |
+| `POST /api/admin/recipes/preview` | Waliduje ten sam zestaw pól co zapis i zwraca `200` z kartą roboczą. Podgląd nie zapisuje danych. |
+| `POST /api/admin/products`, `POST /api/admin/recipes` | `201` z identyfikatorem zapisanego wpisu. |
+| `PATCH /api/admin/products/{sku_id}` | `200` z dotychczasowym identyfikatorem. Żądanie zawiera zmienione pola lub pojedyncze wartości w `nutrition_per_100`, np. `{"nutrition_per_100": {"protein": 2.5}}`. Brak produktu w katalogu zwraca `404`. |
+| `GET /api/admin/catalog/history` | Zapisane wersje i identyfikator aktywnej publikacji. |
+| `POST /api/admin/catalog/publish`, `POST /api/admin/catalog/undo-save`, `POST /api/admin/catalog/rollback-publication` | `200` z identyfikatorem wersji, której dotyczy operacja. Cofanie może przyjąć `version_id` wcześniejszego zapisu lub publikacji odpowiedniego rodzaju. Domyślnie używa poprzedniego zapisu albo poprzedniej publikacji. |
+
+Walidacja zwraca `422` z polami i komunikatami po polsku. Konflikt
+bieżącej wersji lub brak wersji, do której można wrócić, zwraca czytelny
+komunikat `409`. Nieudana operacja pozostawia dotychczasowe dane i
+aktywną publikację spójne.
+
+## Zgodność z obecnym katalogiem
+
+Przed pierwszą publikacją ustalamy podstawę i postać istniejących SKU na
+podstawie potwierdzonych danych. Szczególną uwagę zachowują produkty, dla
+których dotąd jednostkę rozpoznawano po identyfikatorze SKU. Wartość
+nieustalona wymaga przeglądu przed dopuszczeniem produktu do obliczeń.
+Potwierdzone reguły diet, przygotowany wywar i dotychczasowe receptury
+w gramach zachowują znaczenie. Starszym pozycjom objętościowym przypisujemy
+postać zgodną z dotychczasowym sposobem użycia.
+[Obecny kontrakt jednostek](../../docs/reference/data-contract/06_nutrition_contract.md#warianty-receptur-w-gramach-i-mililitrach)

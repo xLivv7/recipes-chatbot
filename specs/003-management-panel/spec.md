@@ -1,8 +1,8 @@
 # Specyfikacja — panel zarządzania
 
-Wersja 0.1 · 27 listopada 2026 r.
+Wersja 0.2 · kontrakt katalogu zatwierdzony w T003-02
 
-[Kryteria](acceptance.md) · [Plan](plan.md) · [Zadania](tasks.md) · [Weryfikacja](verification.md)
+[Kryteria](acceptance.md) · [Plan](plan.md) · [Zadania](tasks.md) · [Weryfikacja](verification.md) · [Kontrakt katalogu](catalog-contract.md)
 
 ## Cel
 
@@ -16,21 +16,23 @@ pełni rolę przykładowej witryny marki i jest dostępna z zakładki
 | ID | Wymaganie | Przykład |
 | --- | --- | --- |
 | ADM-01 | Panel działa na `localhost` dla demonstracyjnego Winiary. Udostępnia zakładki **Przepisy**, **Produkty**, **Wygląd widgetu** i **Podgląd widgetu**. | Po wejściu widać listę przepisów i przycisk **Dodaj przepis**. |
-| ADM-02 | Autorka może przeglądać produkty marki i dodawać SKU powiązane z istniejącym konceptem. Formularz weryfikuje powiązanie, dane odżywcze i podstawę ilościową według kontraktu danych. | Panel przyjmuje poprawny produkt, a przy braku podstawy dla wartości odżywczych wskazuje błąd. |
-| ADM-03 | Autorka może dodać i podejrzeć przepis z kategorią, czasem, porcjami, składnikami z ilościami i jednostkami oraz kolejnymi krokami. Backend sprawdza zgodność danych przed zapisem. | Formularz wskazuje brakujący koncept i pozwala poprawić recepturę. |
-| ADM-04 | Zapisane dane można udostępnić działającemu widgetowi przez jawne odświeżenie katalogu opisane w panelu. | Dodany przepis można znaleźć za pomocą pytania testowego po odświeżeniu katalogu. |
+| ADM-02 | Autorka dodaje i edytuje produkty marki z wartościami na 100 g lub 100 ml. Panel podpowiada koncept na podstawie nazwy. Serwer nadaje kod przy dodaniu i zachowuje go przy edycji. | Po wpisaniu „czosnkowy” panel podpowiada sos czosnkowy. W zapisanym produkcie można poprawić jedną wartość bez zmiany pozostałych pól. |
+| ADM-03 | Autorka może dodać i podejrzeć przepis z kategorią, czasem, porcjami, składnikami w g lub ml i kolejnymi krokami. Backend weryfikuje, czy istnieje zgodny wariant odżywczy dla podanej ilości. | Pozycję z 15 ml sosu można zapisać, gdy właściwy produkt ma dane na 100 ml. |
+| ADM-04 | Zapis zachowuje stan sprzed zmiany i aktualizuje katalog roboczy. Czat korzysta z opublikowanej wersji. Panel pozwala osobno cofnąć zapis i publikację. | Nowy przepis widać od razu w panelu, a czat uwzględnia go po publikacji. |
 | ADM-05 | Autorka ustawia kolor główny i tło, czcionkę z listy, rozmiar tekstu i szerokość okna na komputerze. Podgląd pokazuje dymek i okno czatu, a po zapisie widget używa tych ustawień. | Zmiana koloru jest widoczna w podglądzie przed zapisem i po ponownym otwarciu strony po zapisie. |
 
 Koncepty składników, rozbudowana edycja reguł SKU i usuwanie wpisów mogą być
-przedmiotem osobnego rozszerzenia. Zapis w panelu i odświeżenie katalogu
-podlegają [dotychczasowemu kontraktowi danych](../../docs/reference/data-contract/README.md).
+przedmiotem osobnego rozszerzenia. Reguły zapisu i publikacji uzupełniają
+[dotychczasowy kontrakt danych](../../docs/reference/data-contract/README.md).
+[Zatwierdzony kontrakt katalogu](catalog-contract.md)
 
 ## Docelowy SaaS
 
 Jedna hostowana aplikacja udostępnia wspólny panel. Administrator marki
 zarządza katalogiem, motywem i dostępem swojego zespołu. Operator SaaS
 zakłada przestrzenie marek, zaprasza pierwszych administratorów i otwiera
-podgląd wybranej marki. Serwer sprawdza członkostwo i uprawnienia przy każdym
-odczycie i zapisie. Publiczny widget korzysta z opublikowanego katalogu
+podgląd wybranej marki. Obie role mogą zarządzać historią katalogu
+w granicach dostępu do danej marki. Serwer sprawdza członkostwo
+i uprawnienia przy każdym odczycie i zapisie. Publiczny widget korzysta z opublikowanego katalogu
 i motywu przypisanej marki. Drugi katalog testowy może należeć do fikcyjnej
 marki. Zakres wdrożenia produkcyjnego i jego termin pozostają do ustalenia.
