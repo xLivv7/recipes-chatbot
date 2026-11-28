@@ -71,3 +71,11 @@ godziny. Osoba zapraszająca przekazuje link samodzielnie. Istniejące
 konto może uzyskać dostęp do kilku marek po potwierdzeniu hasła przy
 przyjmowaniu kolejnego zaproszenia. Role operatora i administratora
 korzystają z osobnych kont.
+
+### Planowane rozszerzenia osadzania
+
+| ID | Wymaganie |
+| --- | --- |
+| ADM-11 | Operator aktywuje widget danej marki i zatwierdza witryny, które mogą go osadzić. Serwer egzekwuje aktywację i ewentualny termin ważności także w API rekomendacji. Przeglądarka ogranicza osadzenie ramek do zatwierdzonych adresów przez CSP. |
+| ADM-12 | Administrator marki zapisuje adres własnej witryny do podglądu. Panel otwiera zapisany adres w nowej karcie. Administrator i operator mogą otworzyć witrynę w granicach swoich uprawnień. |
+| ADM-13 | Zakładka **Osadzenie widgetu** pokazuje przykład instalacji po udostępnieniu SaaS. Instrukcja prowadzi od skopiowania przykładowego kodu z adresem HTTPS usługi do wklejenia go na stronie klienta i opublikowania zmiany. |

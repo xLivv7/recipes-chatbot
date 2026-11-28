@@ -17,3 +17,11 @@
 
 Próby zapisu wykonujemy na kopii katalogu. Wyniki etapu utrwalamy po
 przejściu ścieżki panel–PostgreSQL–widget.
+
+## Planowane rozszerzenia osadzania
+
+| ID | Warunek zaliczenia | Wymaganie |
+| --- | --- | --- |
+| ACC-003-11 | Aktywny widget działa na zatwierdzonej witrynie. Przeglądarka blokuje osadzenie na obcej witrynie także przy użyciu bezpośredniego adresu wewnętrznej ramki i skrótów widgetu. Gdy operator wyłączy dostęp lub upłynie termin ważności, kolejne zapytanie kończy się przed wywołaniem modelu, także z już otwartej ramki. Konfiguracja jednej marki jest odrębna od ustawień drugiej. | ADM-11 |
+| ACC-003-12 | Administrator bez ustawionego adresu widzi pole i instrukcję zapisu. Po zapisie poprawnego adresu przycisk otwiera go w nowej karcie, a panel marki wyświetla zakładkę bez ramki demonstratora. Panel odrzuca błędny adres z zachowaniem poprzedniej wartości i blokuje edycję adresu obcej marki. Zatwierdzanie witryn do osadzania wymaga osobnej operacji operatora. | ADM-12 |
+| ACC-003-13 | Zakładka pokazuje kroki instalacji w CMS-ie lub szablonie strony i oznaczony przykład kodu dla bieżącej marki. Adres skryptu jest przykładowym publicznym adresem HTTPS. W kodzie nie pojawia się `localhost` ani `127.0.0.1`. Widok jest pozbawiony komunikatu o próbach lokalnych. | ADM-13 |

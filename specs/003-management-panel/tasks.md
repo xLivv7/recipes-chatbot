@@ -87,3 +87,32 @@
   adresu lokalnego. Sprawdzić kod z paneli Winiary i Knorr na osobno
   uruchomionej witrynie. Zależy od T003-09 i T003-10.
   [Weryfikacja ACC-003-10](verification.md#t003-11--kod-osadzenia-w-panelu).
+
+## Przygotowanie osadzania do modelu SaaS
+
+- [ ] **T003-12 — dodać aktywację widgetu i kontrolę dozwolonych witryn.**
+  Operator zapisuje dla każdej marki status dostępu i zatwierdzone
+  adresy witryn produkcyjnych i testowych. Serwer sprawdza aktywację,
+  w tym ewentualny termin ważności, przy otwieraniu widgetu i przed
+  obsłużeniem rekomendacji. Polityka CSP `frame-ancestors` obejmuje
+  obie ramki widgetu oraz ich istniejące skróty. Sprawdzić aktywne
+  osadzenie na zatwierdzonej witrynie, blokadę obcej witryny i utratę
+  dostępu po wyłączeniu lub wygaśnięciu aktywacji. Zależy od T003-10
+  i T003-11. ACC-003-11.
+
+- [ ] **T003-13 — zastąpić podgląd odnośnikiem do witryny klienta.**
+  Usunąć ramkę demonstratora z zakładki **Podgląd widgetu**. Dodać pole
+  **Adres witryny klienta** zapisywane dla bieżącej marki i przycisk
+  **Otwórz witrynę** w nowej karcie. Administrator marki edytuje adres,
+  a operator i uprawniony administrator mogą otworzyć zapisany adres.
+  Pole akceptuje bezwzględny adres HTTP(S). Gdy adresu brakuje, widok
+  wskazuje, jak go ustawić. Zapis adresu podglądu jest niezależny od
+  zatwierdzania witryn do osadzania. Zależy od T003-09. ACC-003-12.
+
+- [ ] **T003-14 — pokazać w zakładce osadzania przykład integracji SaaS.**
+  Przerobić zakładkę **Osadzenie widgetu** na krótką instrukcję dla
+  klienta. Pokazać przykładowy fragment z publicznym adresem HTTPS
+  usługi i identyfikatorem bieżącej marki. Wyjaśnić, gdzie wkleić
+  fragment we własnym CMS-ie lub szablonie i jak sprawdzić dymek po
+  publikacji. Użyć przykładowego adresu usługi do demonstracji i usunąć
+  komunikat o próbach lokalnych. Zależy od T003-11. ACC-003-13.
