@@ -15,7 +15,7 @@ function createConceptPicker(search, options, status) {
 
     const current = controller = new AbortController();
     try {
-      const response = await fetch(`/api/admin/concepts?q=${encodeURIComponent(query)}`, {signal: current.signal});
+      const response = await adminFetch(`${adminApi}/concepts?q=${encodeURIComponent(query)}`, {signal: current.signal});
       if (!response.ok) throw new Error("Cannot load concepts");
       const {concepts} = await response.json();
       if (current.signal.aborted) return;

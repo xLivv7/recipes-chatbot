@@ -43,63 +43,13 @@ może naliczyć koszt. [Weryfikacja](docs/reports/t002-00_sol_routing_2026-11-25
 Przykład jest zapisany w `main.py`; nie jest to interaktywna konsola.
 Stan bazowy opisuje [raport](docs/reports/baseline_2026-10-22.md).
 
-### Lokalny panel i API widgetu
+### Demonstrator wielomarkowy
 
-Po zainstalowaniu zależności z `requirements.txt` uruchom serwer w katalogu
-projektu.
-
-```powershell
-venv\Scripts\python.exe -m uvicorn widget_api:app --host 127.0.0.1 --port 8000 --no-access-log
-```
-
-Otwórz [panel zarządzania](http://127.0.0.1:8000/) i wybierz zakładkę
-**Podgląd widgetu**. Możesz też wejść na
-[stronę demonstracyjną](http://127.0.0.1:8000/demo/winiary) w pełnym widoku.
-Dymek **Otwórz czat** otwiera widget. Okno można zwinąć przyciskiem
-zamknięcia lub klawiszem Escape. Kolejne pytania i odpowiedzi są widoczne
-do odświeżenia strony. Odpowiedź samego endpointu można sprawdzić
-w drugim terminalu.
-
-```powershell
-Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/v1/recommendations' `
-  -ContentType 'application/json; charset=utf-8' -Body '{"message":"Podaj jeden lunch."}'
-```
-
-[Pola i statusy odpowiedzi](specs/002-widget-pilot/http-contract.md).
-
-Aby włączyć zapis produktów i przepisów, przygotuj katalog w bazie wskazanej
-przez `DATABASE_URL`. W katalogu projektu uruchom poniższą komendę, a następnie
-uruchom ponownie Uvicorn.
-
-```powershell
-.\venv\Scripts\python.exe .\prepare_admin_catalog.py
-```
-
-Komenda tworzy początkową publikację dla czatu i przygotowuje historię
-zapisów. Ponowne uruchomienie komendy zachowuje aktywną wersję. W zakładce
-**Produkty** oraz **Przepisy** wybierz **Edytuj** lub **Usuń** przy
-wybranym wpisie. Usunięcie wymaga potwierdzenia. Przed zapisaniem
-przepisu możesz sprawdzić składniki i kroki w podglądzie formularza.
-Zmiany trafiają do katalogu roboczego.
-
-W zakładce **Historia katalogu** wybierz **Opublikuj katalog**, aby
-czat korzystał z zapisanych zmian od kolejnego pytania. **Cofnij zapis**
-przywraca wersję roboczą sprzed ostatniego zapisu. **Cofnij publikację**
-przełącza czat na poprzednią publikację. W historii możesz też wskazać
-konkretną kopię roboczą lub wcześniejszą publikację.
-[Kontrakt i zakres publikacji](specs/003-management-panel/catalog-contract.md).
-
-Zakładka **Wygląd widgetu** pozwala zmienić kolor główny, tło czatu,
-czcionkę, rozmiar tekstu i szerokość okna. Podgląd pokazuje wpisane
-wartości od razu. **Zapisz motyw** udostępnia go stronie demonstracyjnej.
-[Dopuszczalne ustawienia](specs/003-management-panel/spec.md#motyw-widgetu-winiary).
-
-Zdjęcie główne demonstratora wygenerowano w ImageGen. Zdjęcia kart
-inspiracji pochodzą z Pexels.
-[Makaron](https://www.pexels.com/photo/close-up-shot-of-penne-pasta-on-a-plate-10489231/)
-· [Zupa](https://www.pexels.com/photo/close-up-of-a-bowl-of-a-creamy-tomato-soup-18097893/)
-· [Sałatka](https://www.pexels.com/photo/1640777/)
-· [Placuszki](https://www.pexels.com/photo/pancakes-with-honey-and-berries-4725648/).
+Panel zarządzania pokazuje, jak jedna aplikacja obsługuje niezależne katalogi,
+publikacje i motywy widgetu. Winiary i Knorr służą jako przykładowe marki
+na potrzeby pracy inżynierskiej.
+[Instrukcja uruchomienia demonstratora](specs/003-management-panel/demo-setup.md)
+· [Kontrakt API widgetu](specs/002-widget-pilot/http-contract.md).
 
 ### Odtworzenie backendu z kopii katalogu (T011)
 

@@ -1,20 +1,19 @@
 """Validate, preview and save recipes in the working catalog."""
 
 from itertools import product
-import re
 
-from sqlalchemy import Integer, column, func, select, true
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import select
 
+from core.catalog_brand import DEFAULT_BRAND_SLUG, allocate_recipe_id, insert_working_recipe, recipes_for_client, resolve_brand
 from core.catalog_storage import CatalogNotReady, get_catalog_publication, lock_working_catalog, record_catalog_version
-from core.database import CatalogVersion, Client, Ingredient, Recipe, SessionLocal
-from core.recommendation_catalog import BRAND_NAME, read_working_catalog
+from core.database import Ingredient, Recipe, SessionLocal
+from core.recommendation_catalog import read_working_catalog
 from core.recommendation_preferences import validate_preference_contract
 from core.recommendations import choose_sku, ingredient_measures, recipe_matches_preferences, sku_nutrition_measure
 from core.recommendation_errors import RecommendationDataError
 from core.response_renderer import ResponsePayloadError, validate_catalog_text
 from core.validation.constants import (
-    DIETS, MEAL_CATEGORIES, NUTRIENT_FIELDS, NUTRITION_GOALS, PROTEIN_PREFERENCES, RECIPE_ID_PATTERN,
+    DIETS, MEAL_CATEGORIES, NUTRIENT_FIELDS, NUTRITION_GOALS, PROTEIN_PREFERENCES,
     SKU_NUTRIENT_FIELDS, SUPPORTED_RESTRICTIONS,
 )
 from core.validation.helpers import is_number
@@ -190,17 +189,18 @@ def _recipe_card(recipe, names):
             "ingredients_data": ingredients, "steps_pl": recipe.steps_pl}
 
 
-def list_recipes():
+def list_recipes(*, brand_slug=DEFAULT_BRAND_SLUG):
     with SessionLocal() as db:
-        client_id = db.scalar(select(Client.id).where(Client.name == BRAND_NAME))
-        recipes = db.scalars(select(Recipe).order_by(Recipe.id))
+        client_id = resolve_brand(db, brand_slug).client_id
+        recipes = db.scalars(recipes_for_client(db, client_id).order_by(Recipe.id))
         return {"recipes": [_recipe_summary(recipe) for recipe in recipes],
-                "writes_enabled": client_id is not None and get_catalog_publication(db, client_id) is not None}
+                "writes_enabled": get_catalog_publication(db, client_id) is not None}
 
 
-def get_recipe_card(recipe_id):
+def get_recipe_card(recipe_id, *, brand_slug=DEFAULT_BRAND_SLUG):
     with SessionLocal() as db:
-        recipe = db.get(Recipe, recipe_id)
+        client_id = resolve_brand(db, brand_slug).client_id
+        recipe = db.scalar(recipes_for_client(db, client_id).where(Recipe.id == recipe_id))
         if recipe is not None:
             ids = {item["concept_id"] for item in recipe.ingredients_data}
             names = dict(db.execute(select(Ingredient.id, Ingredient.name_pl).where(Ingredient.id.in_(ids))).all())
@@ -208,8 +208,8 @@ def get_recipe_card(recipe_id):
     return None
 
 
-def _get_recipe(db, recipe_id):
-    recipe = db.get(Recipe, recipe_id)
+def _get_recipe(db, client_id, recipe_id):
+    recipe = db.scalar(recipes_for_client(db, client_id).where(Recipe.id == recipe_id))
     if recipe is None:
         raise RecipeNotFound
     return recipe
@@ -229,49 +229,35 @@ def _parse_recipe_update(current, changes):
     return recipe
 
 
-def preview_recipe(data, recipe_id=None):
+def preview_recipe(data, recipe_id=None, *, brand_slug=DEFAULT_BRAND_SLUG):
     recipe = _parse_recipe(data) if recipe_id is None else None
     with SessionLocal() as db:
-        client_id = db.scalar(select(Client.id).where(Client.name == BRAND_NAME))
-        if client_id is None or get_catalog_publication(db, client_id) is None:
+        client_id = resolve_brand(db, brand_slug).client_id
+        if get_catalog_publication(db, client_id) is None:
             raise CatalogNotReady
         if recipe_id is not None:
-            recipe = _parse_recipe_update(_get_recipe(db, recipe_id), data)
+            recipe = _parse_recipe_update(_get_recipe(db, client_id, recipe_id), data)
         catalog = read_working_catalog(db, client_id=client_id)
         check_recipe_catalog(recipe, catalog, allow_legacy_volume=recipe_id is not None)
         return _recipe_card(recipe, catalog.concept_name)
 
 
-def add_recipe(data):
+def add_recipe(data, *, brand_slug=DEFAULT_BRAND_SLUG):
     recipe = _parse_recipe(data)
     with SessionLocal.begin() as db:
-        client_id = lock_working_catalog(db)
+        client_id = lock_working_catalog(db, brand_slug)
         catalog = read_working_catalog(db, client_id=client_id)
         check_recipe_catalog(recipe, catalog)
-        highest_id = max((int(row["recipe_id"][1:]) for row in catalog.recipes
-                          if re.fullmatch(RECIPE_ID_PATTERN, row["recipe_id"])), default=0)
-        # A restore can remove a recipe from the working list while its ID
-        # still identifies that recipe in an existing snapshot.
-        history_rows = func.jsonb_array_elements(CatalogVersion.catalog["recipes"]).table_valued(
-            column("value", JSONB),
-        )
-        previous_id = history_rows.c.value["recipe_id"].astext
-        historical_max = db.scalar(
-            select(func.max(func.substr(previous_id, 2).cast(Integer)))
-            .select_from(CatalogVersion).join(history_rows, true())
-            .where(CatalogVersion.client_id == client_id, previous_id.op("~")(RECIPE_ID_PATTERN))
-        )
-        highest_id = max(highest_id, historical_max or 0)
-        recipe.id = f"R{highest_id + 1:03d}"
+        recipe.id = allocate_recipe_id(db, client_id)
         record_catalog_version(db, client_id, "before_save", catalog=catalog)
-        db.add(recipe)
+        insert_working_recipe(db, client_id, recipe)
         return recipe.id
 
 
-def update_recipe(recipe_id, data):
+def update_recipe(recipe_id, data, *, brand_slug=DEFAULT_BRAND_SLUG):
     with SessionLocal.begin() as db:
-        client_id = lock_working_catalog(db)
-        current = _get_recipe(db, recipe_id)
+        client_id = lock_working_catalog(db, brand_slug)
+        current = _get_recipe(db, client_id, recipe_id)
         recipe = _parse_recipe_update(current, data)
         changed = {field: getattr(recipe, field) for field in data
                    if getattr(current, field) != getattr(recipe, field)}
@@ -284,10 +270,10 @@ def update_recipe(recipe_id, data):
         return recipe_id
 
 
-def delete_recipe(recipe_id):
+def delete_recipe(recipe_id, *, brand_slug=DEFAULT_BRAND_SLUG):
     with SessionLocal.begin() as db:
-        client_id = lock_working_catalog(db)
-        recipe = _get_recipe(db, recipe_id)
+        client_id = lock_working_catalog(db, brand_slug)
+        recipe = _get_recipe(db, client_id, recipe_id)
         record_catalog_version(db, client_id, "before_save")
         db.delete(recipe)
     return recipe_id

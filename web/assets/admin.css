@@ -75,6 +75,8 @@ main { min-width: 0; }
 .page-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   min-height: 5.6rem;
   padding: 1rem clamp(1.1rem, 4vw, 3.75rem);
   border-bottom: 1px solid var(--rule);
@@ -131,6 +133,58 @@ a.action:hover, button.action:not(:disabled):hover { background: #6f1e27; cursor
   background: var(--paper);
 }
 
+.panel-account-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.panel-account-actions a, .access-header a { color: var(--accent); }
+.access-page { display: block; }
+.access-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 4.5rem;
+  padding: 0.8rem clamp(1rem, 5vw, 4rem);
+  border-top: 0.24rem solid var(--accent);
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+.access-header a { font: 600 1.3rem Georgia, serif; text-decoration: none; }
+.access-main { padding: clamp(1rem, 6vw, 4.5rem) clamp(1rem, 4vw, 3rem); }
+.access-main > .access-card { max-width: 29rem; padding: clamp(1.2rem, 5vw, 2.25rem); }
+.access-card h1 {
+  margin: 0 0 1.25rem;
+  font: 500 clamp(2rem, 6vw, 2.75rem)/1.1 Georgia, serif;
+  letter-spacing: -0.035em;
+}
+.access-card p:not(.form-error) { color: var(--muted); }
+.access-card .form-field, .team-invite .form-field { margin-bottom: 1rem; }
+.access-page .form-error:empty, #team-error:empty { display: none; }
+.access-main > .workspaces-panel { max-width: 70rem; padding: 0; }
+.workspace-grid, .team-list { padding: 0; list-style: none; }
+.workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.workspace-card { margin: 0; }
+.workspace-card form { margin-top: 1rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+.workspace-card input, .invitation-link input { margin: 0.35rem 0; }
+.invitation-link { margin-top: 1rem; overflow-wrap: anywhere; }
+.team-invite { max-width: 32rem; }
+.team-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+
 .catalog-status, .notice { margin: 0; padding: 0.85rem 1rem; color: var(--muted); }
 .catalog-status { font-size: 0.85rem; font-weight: 650; }
 .table-scroll {
@@ -176,6 +230,12 @@ th:nth-child(n+3), td:nth-child(n+3) { white-space: nowrap; }
   background: var(--paper);
 }
 .product-form h2 { margin: 0 0 0.65rem; font: 500 1.7rem Georgia, serif; }
+.embed-card { max-width: 52rem; }
+.embed-card .notice { border-color: #e6d2a6; background: #fff5dc; }
+.embed-instructions { margin: 0.9rem 0 1.25rem; padding-inline-start: 1.4rem; line-height: 1.65; }
+.embed-card textarea { min-height: 5rem; font-family: ui-monospace, Consolas, monospace; font-size: 0.88rem; }
+.embed-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 0.9rem; margin-top: 0.85rem; }
+.embed-card .embed-actions .action, .embed-actions .field-hint { margin: 0; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .form-grid-nutrients { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .form-field label { display: block; margin-bottom: 0.35rem; font-size: 0.88rem; font-weight: 650; }

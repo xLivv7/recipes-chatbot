@@ -1,4 +1,5 @@
-const navigation = [...document.querySelectorAll(".sidebar nav a")];
+const adminApi = document.documentElement.dataset.adminApi;
+const navigation = [...document.querySelectorAll(".sidebar nav a:not([hidden])")];
 const sections = new Map(navigation.map(link => [link.hash, document.querySelector(link.hash)]));
 const preview = document.querySelector(".preview");
 const categoryNames = new Map([
@@ -6,6 +7,12 @@ const categoryNames = new Map([
   ["kolacja", "Kolacja"], ["deser", "Deser"], ["przekąska", "Przekąska"], ["przekaska", "Przekąska"],
 ]);
 const number = new Intl.NumberFormat("pl-PL");
+
+async function adminFetch(url, options) {
+  const response = await fetch(url, options);
+  if (response.status === 401 && document.body.dataset.panelRole !== "local") location.assign("/panel-admina");
+  return response;
+}
 
 function catalogRowActions(label, writable, edit, remove) {
   const actions = document.createElement("div");
@@ -28,7 +35,7 @@ async function removeCatalogEntry(url, label, button, feedback, onDeleted) {
   button.disabled = true;
   feedback.hidden = true;
   try {
-    const response = await fetch(url, {method: "DELETE"});
+    const response = await adminFetch(url, {method: "DELETE"});
     const body = await response.json();
     if (!response.ok) {
       feedback.textContent = body.message;
@@ -48,7 +55,7 @@ async function removeCatalogEntry(url, label, button, feedback, onDeleted) {
 }
 
 function showSection() {
-  const active = sections.has(location.hash) ? location.hash : "#przepisy";
+  const active = sections.has(location.hash) ? location.hash : navigation[0].hash;
   for (const link of navigation) {
     const selected = link.hash === active;
     sections.get(link.hash).hidden = !selected;

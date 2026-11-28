@@ -34,7 +34,7 @@ const widgetTheme = (() => {
   }
 
   async function load() {
-    const response = await fetch("/api/widget/theme");
+    const response = await fetch(document.documentElement.dataset.themeEndpoint);
     if (response.ok) return (await response.json()).theme;
   }
 

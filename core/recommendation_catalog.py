@@ -4,11 +4,13 @@ from dataclasses import dataclass
 
 from sqlalchemy import inspect, select
 
+from core.catalog_brand import BRAND_NAME, DEFAULT_BRAND_SLUG, has_column, recipes_for_client, resolve_brand
 from core.database import (CatalogPublication, CatalogVersion, Client, ClientSku, DietPolicy,
-                           Ingredient, Nutrient, Recipe, SessionLocal, SkuNutrition, SkuSelectionRule)
+                           Ingredient, Nutrient, SessionLocal, SkuNutrition, SkuSelectionRule)
 
 
-BRAND_NAME = "Winiary"
+class PublicationNotFound(RuntimeError):
+    pass
 
 
 # The reviewed generic garlic sauce contains dairy and the generic broth contains meat.
@@ -32,6 +34,9 @@ class RecipeCatalog:
 
 
 def read_working_catalog(db, *, client_id=None) -> RecipeCatalog:
+    if client_id is None:
+        client_id = resolve_brand(db, DEFAULT_BRAND_SLUG).client_id
+    recipe_query = recipes_for_client(db, client_id)
     recipes = [
         {
             "recipe_id": recipe.id,
@@ -43,7 +48,7 @@ def read_working_catalog(db, *, client_id=None) -> RecipeCatalog:
             "ingredients": recipe.ingredients_data,
             "steps_pl": recipe.steps_pl,
         }
-        for recipe in db.query(Recipe).all()
+        for recipe in db.scalars(recipe_query)
     ]
 
     diet_policy_by_concept = {
@@ -74,14 +79,11 @@ def read_working_catalog(db, *, client_id=None) -> RecipeCatalog:
     sku_name: dict[str, str] = {}
     concept_to_skus: dict[str, list[str]] = {}
 
-    skus = db.query(ClientSku)
-    rules = db.query(SkuSelectionRule)
-    if client_id is not None:
-        skus = skus.filter(ClientSku.client_id == client_id)
-        rules = rules.filter(SkuSelectionRule.client_id == client_id)
+    skus = db.query(ClientSku).filter(ClientSku.client_id == client_id)
+    rules = db.query(SkuSelectionRule).filter(SkuSelectionRule.client_id == client_id)
 
     basis_for_sku = {}
-    if client_id is not None:
+    if inspect(db.connection()).has_table(SkuNutrition.__tablename__):
         sku_nutrition = select(SkuNutrition).join(ClientSku).where(ClientSku.client_id == client_id)
         basis_for_sku = {row.sku_id: row for row in db.scalars(sku_nutrition)}
 
@@ -141,16 +143,15 @@ def load_recipe_catalog() -> RecipeCatalog:
         db.close()
 
 
-def _read_active_publication(db):
+def _read_active_publication(db, client_id):
     publication = (
         select(CatalogVersion.id, CatalogVersion.catalog)
         .join(CatalogPublication, CatalogPublication.version_id == CatalogVersion.id)
-        .join(Client, Client.id == CatalogPublication.client_id)
-        .where(Client.name == BRAND_NAME, CatalogVersion.client_id == Client.id)
+        .where(CatalogPublication.client_id == client_id, CatalogVersion.client_id == client_id)
     )
     row = db.execute(publication).one_or_none()
     if row is None:
-        raise RuntimeError("Brak aktywnej publikacji katalogu. Uruchom prepare_admin_catalog.py.")
+        raise PublicationNotFound("Brak aktywnej publikacji katalogu.")
     return row.id, RecipeCatalog(**row.catalog)
 
 
@@ -158,15 +159,22 @@ def _load_initial_catalog() -> RecipeCatalog:
     with SessionLocal() as db:
         if not inspect(db.connection()).has_table(CatalogPublication.__tablename__):
             return read_working_catalog(db)
-        return _read_active_publication(db)[1]
+        brand = resolve_brand(db, DEFAULT_BRAND_SLUG)
+        try:
+            return _read_active_publication(db, brand.client_id)[1]
+        except PublicationNotFound:
+            return read_working_catalog(db, client_id=brand.client_id)
 
 
-def load_active_publication():
+def load_active_publication(brand=None):
     """Read the pointer and its immutable catalog in the same SQL statement."""
     with SessionLocal() as db:
         if not inspect(db.connection()).has_table(CatalogPublication.__tablename__):
-            return None, CATALOG
-        return _read_active_publication(db)
+            if brand is None and not has_column(db, Client, "slug"):
+                return None, CATALOG
+            raise PublicationNotFound
+        brand = brand or resolve_brand(db, DEFAULT_BRAND_SLUG)
+        return _read_active_publication(db, brand.client_id)
 
 
 CATALOG = _load_initial_catalog()

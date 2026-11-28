@@ -5,14 +5,15 @@ from collections import defaultdict
 from sqlalchemy import select
 
 from core.admin_recipes import RecipeValidationError, check_recipe_catalog
+from core.catalog_brand import DEFAULT_BRAND_SLUG, insert_working_recipe, recipes_for_client, resolve_brand
 from core.catalog_storage import (
     CatalogNotReady, catalog_payload, get_catalog_publication, lock_working_catalog, record_catalog_version,
 )
 from core.database import (
-    CatalogPublication, CatalogVersion, Client, ClientSku, DietPolicy, Ingredient, Nutrient, Recipe, SessionLocal,
+    CatalogPublication, CatalogVersion, ClientSku, Recipe, SessionLocal,
     SkuNutrition, SkuSelectionRule,
 )
-from core.recommendation_catalog import BRAND_NAME, RecipeCatalog, read_working_catalog
+from core.recommendation_catalog import RecipeCatalog, read_working_catalog
 from core.response_renderer import ResponsePayloadError, validate_catalog_text
 from core.validation.models import Severity
 from core.validation.runner import run_database_validation
@@ -28,10 +29,10 @@ class CatalogValidationError(ValueError):
         self.fields = fields
 
 
-def catalog_history():
+def catalog_history(*, brand_slug=DEFAULT_BRAND_SLUG):
     with SessionLocal() as db:
-        client_id = db.scalar(select(Client.id).where(Client.name == BRAND_NAME))
-        publication = get_catalog_publication(db, client_id) if client_id is not None else None
+        client_id = resolve_brand(db, brand_slug).client_id
+        publication = get_catalog_publication(db, client_id)
         if publication is None:
             raise CatalogNotReady
         entries = db.execute(
@@ -51,9 +52,9 @@ def catalog_history():
         }
 
 
-def _validate_publication(db, catalog):
+def _validate_publication(db, client_id, catalog):
     # Reuse the database validator for references, vocabulary and numeric fields.
-    report = run_database_validation(db)
+    report = run_database_validation(db, client_id=client_id)
     fields = {}
     for issue in report.issues:
         if issue.severity == Severity.ERROR:
@@ -101,19 +102,19 @@ def _recipe_record(row):
     )
 
 
-def publish_catalog():
+def publish_catalog(*, brand_slug=DEFAULT_BRAND_SLUG):
     with SessionLocal.begin() as db:
-        client_id = lock_working_catalog(db)
+        client_id = lock_working_catalog(db, brand_slug)
         catalog = read_working_catalog(db, client_id=client_id)
-        _validate_publication(db, catalog)
+        _validate_publication(db, client_id, catalog)
         version_id = record_catalog_version(db, client_id, "publish", catalog=catalog)
         db.get(CatalogPublication, client_id).version_id = version_id
         return version_id
 
 
-def undo_catalog_save(version_id=None):
+def undo_catalog_save(version_id=None, *, brand_slug=DEFAULT_BRAND_SLUG):
     with SessionLocal.begin() as db:
-        client_id = lock_working_catalog(db)
+        client_id = lock_working_catalog(db, brand_slug)
         query = select(CatalogVersion).where(CatalogVersion.client_id == client_id)
         if version_id is None:
             query = query.where(CatalogVersion.operation == "before_save").order_by(CatalogVersion.id.desc()).limit(1)
@@ -125,7 +126,9 @@ def undo_catalog_save(version_id=None):
             raise CatalogConflict("Brakuje wskazanej kopii stanu roboczego.")
 
         current = read_working_catalog(db, client_id=client_id)
-        if catalog_payload(current) == target.catalog:
+        current_payload = catalog_payload(current)
+        working_keys = ("recipes", "skus_by_id", "rules_by_concept")
+        if all(current_payload[key] == target.catalog[key] for key in working_keys):
             return target.id
         restored = RecipeCatalog(**target.catalog)
         record_catalog_version(db, client_id, "before_restore", catalog=current)
@@ -133,9 +136,9 @@ def undo_catalog_save(version_id=None):
         return target.id
 
 
-def rollback_catalog_publication(version_id=None):
+def rollback_catalog_publication(version_id=None, *, brand_slug=DEFAULT_BRAND_SLUG):
     with SessionLocal.begin() as db:
-        client_id = lock_working_catalog(db)
+        client_id = lock_working_catalog(db, brand_slug)
         publication = db.get(CatalogPublication, client_id)
         query = select(CatalogVersion.id).where(CatalogVersion.client_id == client_id,
                                                 CatalogVersion.operation == "publish",
@@ -152,23 +155,14 @@ def rollback_catalog_publication(version_id=None):
 
 
 def _restore_working_catalog(db, client_id, catalog):
-    ingredients = list(db.scalars(select(Ingredient)))
-    _sync_rows(db, ingredients, (Ingredient(id=key, name_pl=name) for key, name in catalog.concept_name.items()),
-               key=lambda row: row.id, remove=False)
-    db.flush()
-
-    _sync_rows(db, db.scalars(select(Nutrient)),
-               (Nutrient(ingredient_id=key, **values) for key, values in catalog.nutrients_by_concept.items()),
-               key=lambda row: row.ingredient_id)
-    _sync_rows(db, db.scalars(select(DietPolicy)),
-               (DietPolicy(ingredient_id=key, **{field: value for field, value in values.items()
-                                                if field != "generic_excluded_diets"})
-                for key, values in catalog.diet_policy_by_concept.items()), key=lambda row: row.ingredient_id)
-    _sync_rows(db, db.scalars(select(Recipe)), map(_recipe_record, catalog.recipes), key=lambda row: row.id)
+    _sync_rows(db, db.scalars(recipes_for_client(db, client_id)), map(_recipe_record, catalog.recipes),
+               key=lambda row: row.id, insert_row=lambda row: insert_working_recipe(db, client_id, row))
 
     products = list(db.scalars(select(ClientSku).where(ClientSku.client_id == client_id)))
     _sync_rows(db, products, (ClientSku(
-        id=sku_id, **{column.name: sku[column.name] for column in ClientSku.__table__.columns if column.name != "id"},
+        id=sku_id, client_id=client_id,
+        **{column.name: sku[column.name] for column in ClientSku.__table__.columns
+           if column.name not in {"id", "client_id"}},
     ) for sku_id, sku in catalog.skus_by_id.items()), key=lambda row: row.id, remove=False)
     db.flush()
 
@@ -179,31 +173,28 @@ def _restore_working_catalog(db, client_id, catalog):
     ), key=lambda row: row.sku_id)
     current_rules = select(SkuSelectionRule).where(SkuSelectionRule.client_id == client_id)
     _sync_rows(db, db.scalars(current_rules),
-               (SkuSelectionRule(**rule) for rules in catalog.rules_by_concept.values() for rule in rules),
+               (SkuSelectionRule(**(rule | {"client_id": client_id}))
+                for rules in catalog.rules_by_concept.values() for rule in rules),
                key=lambda row: (row.concept_id, row.condition_type, row.condition_value))
     db.flush()
 
     for row in products:
         if row.id not in catalog.skus_by_id:
             db.delete(row)
-    db.flush()
-    for row in ingredients:
-        if row.id not in catalog.concept_name:
-            db.delete(row)
 
 
-def _sync_rows(db, current, restored, *, key, remove=True):
+def _sync_rows(db, current, restored, *, key, remove=True, insert_row=None):
     remaining = defaultdict(list)
     for row in current:
         remaining[key(row)].append(row)
     for row in restored:
         matches = remaining[key(row)]
         if not matches:
-            db.add(row)
+            (insert_row or db.add)(row)
         else:
             previous = matches.pop()
             for column in row.__table__.columns:
-                if not column.primary_key:
+                if not column.primary_key and column.name != "client_id":
                     setattr(previous, column.name, getattr(row, column.name))
     if remove:
         for matches in remaining.values():

@@ -2,10 +2,11 @@
 
 import re
 
-from sqlalchemy import inspect, select
+from sqlalchemy import inspect
 
-from core.database import Client, SessionLocal, WidgetTheme
-from core.recommendation_catalog import BRAND_NAME
+from core.catalog_brand import DEFAULT_BRAND_SLUG, resolve_brand
+from core.catalog_storage import lock_brand
+from core.database import SessionLocal, WidgetTheme
 
 
 DEFAULT_THEME = {
@@ -26,10 +27,6 @@ class ThemeValidationError(ValueError):
     def __init__(self, fields):
         super().__init__("Sprawdź ustawienia wyglądu widgetu.")
         self.fields = fields
-
-
-class ThemeBrandUnavailable(RuntimeError):
-    pass
 
 
 def validate_theme(data):
@@ -63,21 +60,20 @@ def validate_theme(data):
     return theme
 
 
-def read_widget_theme():
+def read_widget_theme(*, brand_slug=DEFAULT_BRAND_SLUG):
     with SessionLocal() as db:
+        client_id = resolve_brand(db, brand_slug).client_id
         if inspect(db.connection()).has_table(WidgetTheme.__tablename__):
-            settings = db.scalar(select(WidgetTheme.settings).join(Client).where(Client.name == BRAND_NAME))
-            if settings is not None:
-                return settings
+            theme = db.get(WidgetTheme, client_id)
+            if theme is not None:
+                return theme.settings
         return DEFAULT_THEME.copy()
 
 
-def save_widget_theme(data):
+def save_widget_theme(data, *, brand_slug=DEFAULT_BRAND_SLUG):
     settings = validate_theme(data)
     with SessionLocal.begin() as db:
-        client_id = db.scalar(select(Client.id).where(Client.name == BRAND_NAME).with_for_update())
-        if client_id is None:
-            raise ThemeBrandUnavailable
+        client_id = lock_brand(db, brand_slug)
         # An existing installation can save a theme without rerunning catalog setup.
         WidgetTheme.__table__.create(db.connection(), checkfirst=True)
         theme = db.get(WidgetTheme, client_id)

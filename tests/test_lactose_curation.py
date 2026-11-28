@@ -56,7 +56,7 @@ class LactoseCurationTests(unittest.TestCase):
             model.__table__.create(engine)
         db = Session(engine)
         self.addCleanup(db.close)
-        db.add_all([Ingredient(id="C001", name_pl="test"), Client(id=1, name="Winiary"),
+        db.add_all([Ingredient(id="C001", name_pl="test"), Client(id=1, name="Winiary", slug="winiary"),
                     DietPolicy(ingredient_id="C001", is_gluten_free=1, is_lactose_free=0),
                     ClientSku(id="SKU", client_id=1, concept_id="C001", is_gluten_free=0,
                               is_lactose_free=1)])

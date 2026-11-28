@@ -1,5 +1,5 @@
 (() => {
-  const base = "/api/admin/catalog";
+  const base = `${adminApi}/catalog`;
   const historyStatus = document.querySelector("#catalog-history-status");
   const historyList = document.querySelector("#catalog-history-list");
   const operationStatus = document.querySelector("#catalog-operation-status");
@@ -72,7 +72,7 @@
   async function loadHistory() {
     disableActions();
     try {
-      const response = await fetch(`${base}/history`);
+      const response = await adminFetch(`${base}/history`);
       const data = await response.json();
       if (response.ok) {
         showHistory(data);
@@ -100,7 +100,7 @@
     errors.hidden = true;
     operationStatus.textContent = "Zapisywanie…";
     try {
-      const response = await fetch(`${base}/${operation}`, {
+      const response = await adminFetch(`${base}/${operation}`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(versionId === undefined ? {} : {version_id: versionId}),
@@ -136,7 +136,7 @@
     button.addEventListener("click", () => apply(operation));
   }
   function activateHistory() {
-    if (location.hash === "#historia" && !busy) loadHistory();
+    if (!document.querySelector("#historia").hidden && !busy) loadHistory();
   }
   window.addEventListener("hashchange", activateHistory);
   activateHistory();

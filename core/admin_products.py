@@ -5,13 +5,13 @@ import unicodedata
 
 from sqlalchemy import select
 
+from core.catalog_brand import DEFAULT_BRAND_SLUG, resolve_brand
 from core.catalog_storage import (
-    LEGACY_NUTRITION, CatalogNotReady, get_catalog_publication, lock_working_catalog, record_catalog_version,
+    LEGACY_NUTRITION, get_catalog_publication, lock_working_catalog, record_catalog_version,
 )
 from core.database import (
-    ADMIN_SKU_SEQUENCE, Client, ClientSku, Ingredient, SessionLocal, SkuNutrition, SkuSelectionRule,
+    ADMIN_SKU_SEQUENCE, ClientSku, Ingredient, SessionLocal, SkuNutrition, SkuSelectionRule,
 )
-from core.recommendation_catalog import BRAND_NAME
 
 
 NUTRIENT_COLUMNS = {
@@ -120,11 +120,9 @@ def suggest_concepts(query):
     return [{"id": concept_id, "name_pl": name} for *_, concept_id, name in sorted(matches)[:12]]
 
 
-def list_products():
+def list_products(*, brand_slug=DEFAULT_BRAND_SLUG):
     with SessionLocal() as db:
-        client_id = db.scalar(select(Client.id).where(Client.name == BRAND_NAME))
-        if client_id is None:
-            raise CatalogNotReady
+        client_id = resolve_brand(db, brand_slug).client_id
         publication = get_catalog_publication(db, client_id)
         rows = (
             select(ClientSku, Ingredient.name_pl)
@@ -150,10 +148,10 @@ def list_products():
         return {"products": products, "writes_enabled": publication is not None}
 
 
-def add_product(data):
+def add_product(data, *, brand_slug=DEFAULT_BRAND_SLUG):
     fields = _product_fields(data)
     with SessionLocal.begin() as db:
-        client_id = lock_working_catalog(db)
+        client_id = lock_working_catalog(db, brand_slug)
         _check_concept(db, fields["concept_id"])
         record_catalog_version(db, client_id, "before_save")
         while True:
@@ -178,10 +176,10 @@ def _get_product(db, client_id, sku_id):
     return sku
 
 
-def update_product(sku_id, data):
+def update_product(sku_id, data, *, brand_slug=DEFAULT_BRAND_SLUG):
     fields = _product_fields(data, partial=True)
     with SessionLocal.begin() as db:
-        client_id = lock_working_catalog(db)
+        client_id = lock_working_catalog(db, brand_slug)
         sku = _get_product(db, client_id, sku_id)
         changes = {field: value for field, value in fields.items() if getattr(sku, field) != value}
         if "concept_id" in changes:
@@ -212,9 +210,9 @@ def update_product(sku_id, data):
         return sku_id
 
 
-def delete_product(sku_id):
+def delete_product(sku_id, *, brand_slug=DEFAULT_BRAND_SLUG):
     with SessionLocal.begin() as db:
-        client_id = lock_working_catalog(db)
+        client_id = lock_working_catalog(db, brand_slug)
         sku = _get_product(db, client_id, sku_id)
         rule = select(SkuSelectionRule.id).where(SkuSelectionRule.preferred_sku_id == sku_id).limit(1)
         if db.scalar(rule) is not None:

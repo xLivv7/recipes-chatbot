@@ -237,3 +237,108 @@ okno czatu mieściło się na ekranie. Przeszły wszystkie 22 testy HTTP.
 [Widok na komputerze](../../dokumentacja%20pracy/strona-winiary_20261127/desktop.png)
 · [Widok mobilny](../../dokumentacja%20pracy/strona-winiary_20261127/telefon.png)
 · [Polecenie do ImageGen](../../dokumentacja%20pracy/strona-winiary_20261127/prompt-zdjecia.txt).
+
+## T003-08 — rozdzielenie katalogów marek
+
+**ACC-003-07 zaliczone.** Na kopii PostgreSQL `recipes_t003_08_20261128_085133`
+wykonano migrację istniejącego katalogu Winiary i utworzono demonstracyjny
+katalog Knorr. Ponowne uruchomienie migracji zachowało właścicieli
+rekordów i początkową publikację Knorr. Trzy zapytania kontrolne do
+katalogu Winiary dały identyczne wyniki przed migracją i po niej.
+
+To samo pytanie o lunch w Chrome zwracało przepis `R069` i produkty
+Winiary oraz przepis `R184` i demonstracyjny bulion Knorr. Każdy widget
+używał własnego motywu. Dwa przepisy o identycznej nazwie otrzymały
+odrębne identyfikatory i właścicieli.
+
+W próbie z dwoma panelami odrzucono odczyt, edycję, usunięcie i podgląd
+przepisu innej marki (`404`). PostgreSQL zablokował regułę Winiary
+wskazującą SKU Knorr. Publikacja błędnej wersji Knorr została odrzucona,
+po czym Winiary opublikowało własną wersję. Cofnięcie zapisu Winiary,
+cofnięcie publikacji i użycie kopii stanu sprzed migracji zachowały
+aktualny katalog i historię Knorr oraz późniejszą zmianę wspólnego
+słownika. Wywołania modelu były wyłączone w obu testowych serwerach.
+
+[Porównanie przed migracją i po niej](../../dokumentacja%20pracy/T003-08/baseline.json)
+· [Wyniki izolacji](../../dokumentacja%20pracy/T003-08/isolation.json)
+· [Widget Winiary](../../dokumentacja%20pracy/T003-08/winiary.png)
+· [Widget Knorr](../../dokumentacja%20pracy/T003-08/knorr.png)
+· [Log regresji](../../dokumentacja%20pracy/T003-08/regression.log).
+
+## T003-09 — konta i uprawnienia
+
+**ACC-003-08 zaliczone.** Na kopii PostgreSQL migracja przygotowała
+tabele i zachowała dotychczasowe katalogi. W Chrome operator zalogował
+się, utworzył przestrzeń marki, wygenerował zaproszenie i otworzył
+podgląd widgetu Knorr. Administrator przyjął zaproszenie w osobnym
+oknie, otworzył zakładkę **Zespół** i wylogował się.
+
+W próbie HTTP administrator Winiary zapisał i cofnął zmianę własnego
+przepisu. Serwer odrzucił osiem prób odczytu lub zmiany danych Knorr
+pod obcym adresem. Sprawdzono też odrzucenie obcego ID przepisu pod
+własnym adresem oraz blokadę kolejnych żądań po odebraniu dostępu.
+Zaproszenia wykorzystane, zastąpione, anulowane i wygasłe zostały
+odrzucone. Sesja wygasła lub unieważniona przy wylogowaniu nie dawała
+dostępu. Publiczne demo i widget pozostały dostępne bez konta.
+
+Próbę Chrome przeprowadzono z danymi z kopii lokalnej bazy. Na drugiej
+kopii przeszły wszystkie 422 testy regresji. Z tej kopii usunięto
+roboczy `SKU-000001`, którego nie ma w źródłowym pliku polityk laktozy.
+Próby nie wykonywały połączeń z API modelu.
+
+[Wyniki próby](../../dokumentacja%20pracy/T003-09/access.json)
+· [Widok operatora](../../dokumentacja%20pracy/T003-09/operator.png)
+· [Widok administratora](../../dokumentacja%20pracy/T003-09/administrator.png)
+· [Log regresji](../../dokumentacja%20pracy/T003-09/regression.log).
+
+## T003-10 — osadzenie widgetu na dwóch witrynach
+
+**ACC-003-09 zaliczone.** W Chrome dwie niezależnie serwowane witryny
+(`127.0.0.1:8791` i `localhost:8792`) osadziły widgety aplikacji
+z `127.0.0.1:8790`. Aplikacja korzystała z kopii PostgreSQL
+`recipes_t003_10_20261128_213645`. Na obu witrynach sprawdzono kolor
+dymka, kolor nagłówka, tło i szerokość okna po zapisie motywu w panelu.
+
+Na pytanie „Podaj pięć przepisów na lunch” widget Winiary pokazał
+pięć przepisów z publikacji 1, w tym `R069`. Widget Knorr pokazał
+`R181` z demonstracyjnym bulionem Knorr z publikacji 4. Każda
+odpowiedź zawierała wyłącznie SKU swojej marki. Czat zamknął się
+klawiszem Escape na obu stronach. Na widoku o szerokości 390 px
+sprawdzono też zamknięcie przyciskiem w nagłówku.
+
+Administratorzy Winiary i Knorr otrzymali `403` przy próbie odczytu
+przepisów lub produktów drugiej marki oraz przy próbie zmiany jej
+przepisu lub motywu. Odczyt uprawnionym kontem potwierdził stan sprzed
+prób zapisu. Pytanie obsłużył lokalny router. Liczba wywołań modelu
+wyniosła 0. Na osobnej kopii danych referencyjnych przeszły
+wszystkie 424 testy regresji.
+
+[Wyniki i adresy próby](../../dokumentacja%20pracy/T003-10/embed-results.json)
+· [Skrypt próby](../../dokumentacja%20pracy/T003-10/verify_embed.py)
+· [Winiary](../../dokumentacja%20pracy/T003-10/winiary.png)
+· [Knorr](../../dokumentacja%20pracy/T003-10/knorr.png)
+· [Widok mobilny Knorr](../../dokumentacja%20pracy/T003-10/knorr-mobile.png)
+· [Log regresji](../../dokumentacja%20pracy/T003-10/regression.log).
+
+## T003-11 — kod osadzenia w panelu
+
+**ACC-003-10 zaliczone.** Na kopii PostgreSQL
+`recipes_t003_11_20261128_234157` administratorzy Winiary i Knorr
+otworzyli zakładkę **Osadzenie widgetu** w Chrome. Kod każdej marki
+zawierał slug jej katalogu oraz adres uruchomionego panelu. Wartość
+w schowku odpowiadała wyświetlonemu kodowi. Po zasymulowaniu odmowy
+dostępu do schowka przycisk zaznaczył cały fragment.
+
+Po wklejeniu obu fragmentów na witrynie serwowanej osobno oba dymki
+otworzyły właściwy katalog i pokazały rekomendacje na pytanie o lunch.
+Pod adresem lokalnym pojawiła się informacja o publicznym HTTPS.
+W próbie przeglądarkowej z symulowanym adresem HTTPS kod zawierał
+ten adres. Operator nie widział zakładki, a konto Winiary otrzymało
+`403` przy próbie otwarcia panelu Knorr. Liczba wywołań modelu
+wyniosła 0. Na osobnej kopii danych referencyjnych przeszło 425 testów
+regresji.
+
+[Wyniki próby](../../dokumentacja%20pracy/T003-11/embed-tab-results.json)
+· [Widok Winiary](../../dokumentacja%20pracy/T003-11/panel-winiary.png)
+· [Widok Knorr](../../dokumentacja%20pracy/T003-11/panel-knorr.png)
+· [Log regresji](../../dokumentacja%20pracy/T003-11/regression.log).

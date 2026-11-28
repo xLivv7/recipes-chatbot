@@ -25,8 +25,8 @@ VALIDATORS: tuple[Validator, ...] = (
 )
 
 
-def run_database_validation(db: Any) -> ValidationReport:
-    ctx = load_context(db)
+def run_database_validation(db: Any, *, client_id=None) -> ValidationReport:
+    ctx = load_context(db, client_id=client_id) if client_id is not None else load_context(db)
     report = ValidationReport(table_counts=ctx.table_counts)
 
     for validator in VALIDATORS:

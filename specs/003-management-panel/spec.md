@@ -21,6 +21,10 @@ pełni rolę przykładowej witryny marki i jest dostępna z zakładki
 | ADM-04 | Zapis zachowuje stan sprzed zmiany i aktualizuje katalog roboczy. Czat korzysta z opublikowanej wersji. Zakładka **Historia katalogu** pokazuje aktywną wersję oraz pozwala publikować i osobno cofnąć zapis i publikację. | Nowy przepis widać od razu w panelu, a czat uwzględnia go po publikacji. |
 | ADM-05 | Autorka ustawia kolor główny i tło, czcionkę z listy, rozmiar tekstu i szerokość okna na komputerze. Podgląd pokazuje dymek i okno czatu, a po zapisie widget używa tych ustawień. | Zmiana koloru jest widoczna w podglądzie przed zapisem i po ponownym otwarciu strony po zapisie. |
 | ADM-06 | Listy przepisów i produktów udostępniają edycję i usuwanie. Edycja zachowuje kod wpisu. Serwer blokuje usunięcie SKU wskazanego przez regułę doboru. Edycję i usunięcie danych roboczych można cofnąć w historii. | Zmianę nazwy przepisu widać w czacie po publikacji. Usunięty roboczy produkt można odzyskać z kopii sprzed zapisu. |
+| ADM-07 | Winiary i Knorr mają odrębne przepisy, produkty, reguły doboru, motywy, historię i publikacje. Koncepty i ich bazowe dane są współdzielone. Serwer uzyskuje kontekst panelu z uprawnień do marki, a kontekst widgetu z jego publicznego adresu. Demonstrator lokalny może wybrać markę z konfiguracji. | To samo pytanie zwraca właściwy przepis, produkt i wygląd dla każdej z marek. |
+| ADM-08 | Panel logowania jest wspólny. Administrator marki zarządza katalogiem, motywem i członkami zespołu przypisanych marek. Operator SaaS tworzy przestrzenie, zaprasza pierwszego administratora i otwiera podgląd. Obie role mają dostęp do historii wybranej marki zgodnie ze swoimi uprawnieniami. Serwer sprawdza sesję i uprawnienia przed każdym odczytem i zapisem panelu. | Administrator Winiary dostaje odmowę przy próbie odczytu lub zapisu zmian w katalogu Knorr. |
+| ADM-09 | Witryna może osadzić dymek i okno czatu z osobnego adresu aplikacji. Skrypt osadzania wskazuje markę, której motyw i opublikowany katalog są używane. Uprawnienia panelu nadal wynikają z członkostwa. | Dwie osobno serwowane witryny wysyłają to samo pytanie do swoich widgetów i otrzymują odpowiedzi ze swoich katalogów. |
+| ADM-10 | W zakładce **Osadzenie widgetu** administrator marki widzi gotowy kod HTML dla bieżącej marki, może go skopiować i otrzymuje instrukcję wklejenia na stronie. Panel informuje, kiedy kod korzysta z adresu do prób lokalnych. | Administrator Knorr kopiuje skrypt z `data-brand="knorr"` i wkleja go w edytorze swojej witryny. |
 
 Zarządzanie konceptami składników i rozbudowana edycja reguł SKU mogą być
 przedmiotem osobnego rozszerzenia. Reguły zapisu i publikacji uzupełniają
@@ -57,5 +61,13 @@ zakłada przestrzenie marek, zaprasza pierwszych administratorów i otwiera
 podgląd wybranej marki. Obie role mogą zarządzać historią katalogu
 w granicach dostępu do danej marki. Serwer sprawdza członkostwo
 i uprawnienia przy każdym odczycie i zapisie. Publiczny widget korzysta z opublikowanego katalogu
-i motywu przypisanej marki. Drugi katalog testowy może należeć do fikcyjnej
-marki. Zakres wdrożenia produkcyjnego i jego termin pozostają do ustalenia.
+i motywu przypisanej marki. Drugą marką demonstracyjną jest Knorr.
+Jej katalog zawiera przykładowe dane do weryfikacji izolacji.
+Zakres wdrożenia produkcyjnego i jego termin pozostają do ustalenia.
+
+Logowanie działa pod `/panel-admina`, a przestrzeń marki pod
+`/panel-admina/{slug}`. Zaproszenia są jednorazowe i ważne przez 24
+godziny. Osoba zapraszająca przekazuje link samodzielnie. Istniejące
+konto może uzyskać dostęp do kilku marek po potwierdzeniu hasła przy
+przyjmowaniu kolejnego zaproszenia. Role operatora i administratora
+korzystają z osobnych kont.

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pl" data-theme-endpoint="__THEME_PATH__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asystent kulinarny – __BRAND_NAME__</title>
+  <link rel="stylesheet" href="/assets/site.css?v=__FRONTEND_VERSION__">
+  <link rel="stylesheet" href="/assets/widget-launcher.css?v=__FRONTEND_VERSION__">
+  <script src="/assets/widget-theme.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/widget-launcher.js?v=__FRONTEND_VERSION__" defer></script>
+</head>
+<body class="embed-page">
+  <section id="chat-window" class="chat-window" aria-label="Okno asystenta kulinarnego" hidden>
+    <iframe id="recipe-widget" title="Asystent kulinarny – czat" src="__WIDGET_PATH__?host=demo&amp;v=__FRONTEND_VERSION__"></iframe>
+  </section>
+  <button type="button" id="chat-launcher" class="chat-launcher" aria-controls="chat-window" aria-expanded="false">
+    <span class="bubble-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span id="chat-launcher-label">Otwórz czat</span>
+  </button>
+</body>
+</html>

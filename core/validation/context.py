@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from core.catalog_brand import recipes_for_client
 from core.database import (
     Client,
     ClientSku,
@@ -76,14 +77,21 @@ class ValidationContext:
         }
 
 
-def load_context(db: Any) -> ValidationContext:
+def load_context(db: Any, *, client_id=None) -> ValidationContext:
+    clients = db.query(Client)
+    skus = db.query(ClientSku)
+    rules = db.query(SkuSelectionRule)
+    if client_id is not None:
+        clients = clients.filter(Client.id == client_id)
+        skus = skus.filter(ClientSku.client_id == client_id)
+        rules = rules.filter(SkuSelectionRule.client_id == client_id)
     return ValidationContext(
         ingredients=db.query(Ingredient).all(),
         nutrients=db.query(Nutrient).all(),
         diet_policies=db.query(DietPolicy).all(),
-        clients=db.query(Client).all(),
-        client_skus=db.query(ClientSku).all(),
-        sku_selection_rules=db.query(SkuSelectionRule).all(),
-        recipes=db.query(Recipe).all(),
+        clients=clients.all(),
+        client_skus=skus.all(),
+        sku_selection_rules=rules.all(),
+        recipes=db.query(Recipe).all() if client_id is None else list(db.scalars(recipes_for_client(db, client_id))),
     )
 

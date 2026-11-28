@@ -10,7 +10,7 @@ const ingredientList = document.querySelector("#recipe-ingredients");
 const stepList = document.querySelector("#recipe-steps");
 const recipeCard = document.querySelector("#recipe-card");
 const recipeCardTitle = document.querySelector("#recipe-card-title");
-const recipeUrl = "/api/admin/recipes";
+const recipeUrl = `${adminApi}/recipes`;
 let itemId = 0;
 let cardOpener;
 let editRecipeRequest;
@@ -48,7 +48,7 @@ function recipeRow(recipe, writable) {
 
 async function loadRecipes() {
   try {
-    const response = await fetch(recipeUrl);
+    const response = await adminFetch(recipeUrl);
     if (!response.ok) throw new Error("Cannot load recipe catalog");
     const {recipes, writes_enabled: writable} = await response.json();
     recipesStatus.textContent = recipes.length ? `Liczba przepisów: ${number.format(recipes.length)}` : "Katalog jest pusty.";
@@ -268,7 +268,7 @@ async function editSavedRecipe(id, opener) {
   const controller = editRecipeRequest = new AbortController();
   recipeSaveStatus.hidden = true;
   try {
-    const response = await fetch(`${recipeUrl}/${encodeURIComponent(id)}`, {signal: controller.signal});
+    const response = await adminFetch(`${recipeUrl}/${encodeURIComponent(id)}`, {signal: controller.signal});
     if (!response.ok) throw new Error("Cannot load recipe");
     const {recipe} = await response.json();
     if (!controller.signal.aborted && !saveRecipe.disabled) showRecipeForm(true, recipe, opener);
@@ -300,7 +300,7 @@ async function submitRecipe(previewing) {
   const revision = formRevision;
   saveRecipe.disabled = previewNewRecipe.disabled = openRecipe.disabled = true;
   try {
-    const response = await fetch(previewing ? `${url}/preview` : url, {
+    const response = await adminFetch(previewing ? `${url}/preview` : url, {
       method: editing && !previewing ? "PATCH" : "POST",
       headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),
     });
@@ -363,7 +363,7 @@ recipeForm.addEventListener("submit", event => {
   submitRecipe(false);
 });
 function activateRecipes() {
-  if (!location.hash || location.hash === "#przepisy") loadRecipes();
+  if (!document.querySelector("#przepisy").hidden) loadRecipes();
   else editRecipeRequest?.abort();
 }
 window.addEventListener("hashchange", activateRecipes);

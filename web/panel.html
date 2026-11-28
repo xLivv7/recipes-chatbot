@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel zarządzania – Asystent kulinarny</title>
+  <link rel="stylesheet" href="/assets/admin.css?v=__FRONTEND_VERSION__">
+  <script src="/assets/panel.js?v=__FRONTEND_VERSION__" defer></script>
+</head>
+<body class="access-page" data-mode="__PANEL_MODE__">
+  <header class="access-header">
+    <a href="/panel-admina">Asystent kulinarny</a>
+    <button class="edit-product" id="panel-logout" type="button" hidden>Wyloguj</button>
+  </header>
+  <main class="access-main">
+    <section class="access-card product-form" id="panel-login" aria-labelledby="login-title" hidden>
+      <h1 id="login-title">Zaloguj się</h1>
+      <form id="sign-in-form" method="post">
+        <div class="form-field">
+          <label for="sign-in-email">E-mail</label>
+          <input id="sign-in-email" type="email" name="email" maxlength="254" autocomplete="username" required>
+        </div>
+        <div class="form-field">
+          <label for="sign-in-password">Hasło</label>
+          <input id="sign-in-password" type="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button class="action" type="submit">Zaloguj</button>
+        <p class="form-error" role="alert"></p>
+      </form>
+    </section>
+    <section class="access-card product-form" id="panel-invitation" aria-labelledby="invitation-title" hidden>
+      <h1 id="invitation-title">Przyjmij zaproszenie</h1>
+      <p>Ustaw hasło o długości co najmniej 12 znaków. Jeśli masz już konto, podaj swoje aktualne hasło.</p>
+      <form id="accept-invitation-form" method="post">
+        <div class="form-field">
+          <label for="invite-password">Hasło do konta</label>
+          <input id="invite-password" type="password" name="password" autocomplete="off" required>
+        </div>
+        <button class="action" type="submit">Przyjmij zaproszenie</button>
+        <p class="form-error" role="alert"></p>
+      </form>
+    </section>
+    <section class="workspaces-panel" id="panel-workspaces" aria-labelledby="workspaces-title" hidden>
+      <div class="section-header">
+        <div>
+          <h1 id="workspaces-title">Marki</h1>
+          <p id="signed-in-as"></p>
+        </div>
+      </div>
+      <p id="workspaces-status" role="status"></p>
+      <ul class="workspace-grid" id="workspace-list" aria-label="Dostępne marki"></ul>
+      <form class="access-card product-form" id="workspace-create" aria-labelledby="workspace-create-title" hidden>
+        <h2 id="workspace-create-title">Dodaj markę</h2>
+        <div class="form-field">
+          <label for="workspace-name">Nazwa marki</label>
+          <input id="workspace-name" name="name" maxlength="80" required>
+        </div>
+        <div class="form-field">
+          <label for="workspace-slug">Nazwa w adresie</label>
+          <input id="workspace-slug" name="slug" maxlength="63" pattern="[a-z0-9]+(\x2D[a-z0-9]+)*"
+                 autocapitalize="none" spellcheck="false" required>
+          <small class="field-hint">Małe litery bez polskich znaków, cyfry i łączniki.</small>
+        </div>
+        <button class="action" type="submit">Utwórz markę</button>
+        <p class="form-error" role="alert"></p>
+      </form>
+    </section>
+    <section class="access-card product-form" id="panel-error" aria-labelledby="access-error-title" hidden>
+      <h1 id="access-error-title">Panel zarządzania</h1>
+      <p>__PANEL_ERROR__</p>
+      <a class="edit-product" href="/panel-admina">Wróć do panelu</a>
+    </section>
+    <noscript><p class="notice">Włącz JavaScript, aby korzystać z panelu.</p></noscript>
+  </main>
+  <template id="workspace-template">
+    <li class="product-form workspace-card">
+      <h2></h2>
+      <a class="action workspace-open">Otwórz panel marki</a>
+      <form class="first-invite-form" hidden>
+        <label class="form-field">
+          <span>E-mail pierwszego administratora</span>
+          <input name="email" type="email" maxlength="254" placeholder="osoba@marka.pl" required>
+        </label>
+        <button class="edit-product" type="submit">Utwórz zaproszenie</button>
+        <p class="form-error" role="alert"></p>
+        <div class="invitation-link" hidden></div>
+      </form>
+    </li>
+  </template>
+</body>
+</html>

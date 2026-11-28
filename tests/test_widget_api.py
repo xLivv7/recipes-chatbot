@@ -13,10 +13,12 @@ import httpx
 from openai import APIConnectionError, APITimeoutError
 
 import main
+import panel_api
 import widget_api
 from core.recommendation_errors import RecommendationDataError
 from core.admin_products import ProductInUse
 from core.admin_recipes import RecipeNotFound
+from core.catalog_brand import Brand, BrandNotFound
 from core.widget_theme import DEFAULT_THEME
 
 
@@ -30,7 +32,11 @@ def model_response(arguments=None, *, content=None):
 
 class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.browser = httpx.AsyncClient(transport=httpx.ASGITransport(app=widget_api.app), base_url="http://localhost")
+        demo = patch.object(panel_api, "LOCAL_DEMO", True)
+        demo.start()
+        self.addCleanup(demo.stop)
+        self.browser = httpx.AsyncClient(transport=httpx.ASGITransport(app=widget_api.app), base_url="http://localhost",
+                                         headers={"Origin": "http://localhost"})
         self.addAsyncCleanup(self.browser.aclose)
         self.model = Mock()
         sdk = patch.object(main.client, "with_options", return_value=self.model)
@@ -93,10 +99,10 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_theme_documents_use_one_revision_for_styles_and_iframes(self):
         revisions = set()
-        for path in ("/admin", "/demo/winiary", "/widget?preview=1"):
+        for path in ("/admin", "/demo/winiary", "/embed/winiary", "/widget?preview=1"):
             response = await self.browser.get(path)
             self.assertEqual(response.status_code, 200)
-            self.assertEqual(response.headers["cache-control"], "no-cache")
+            self.assertEqual(response.headers["cache-control"], "no-store" if path == "/admin" else "no-cache")
             assets = re.findall(r'"/assets/[^"?]+\.(?:css|js)([^"]*)"', response.text)
             self.assertTrue(assets)
             for suffix in assets:
@@ -104,9 +110,54 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
                 revisions.add(suffix.removeprefix("?v="))
             if path == "/admin":
                 self.assertRegex(response.text, r'/widget\?preview=1&amp;v=[0-9a-f]{16}"')
-            elif path == "/demo/winiary":
+            elif path in ("/demo/winiary", "/embed/winiary"):
                 self.assertRegex(response.text, r'/widget\?host=demo&amp;v=[0-9a-f]{16}"')
         self.assertEqual(len(revisions), 1)
+
+    async def test_public_brand_is_bound_to_its_widget_routes(self):
+        brand = Brand(2, "knorr", "Knorr")
+        with patch.object(widget_api, "_configured_brand", return_value=brand) as brand_lookup:
+            demo = await self.browser.get("/demo/knorr")
+            widget = await self.browser.get("/widget/knorr")
+            with patch.object(widget_api, "load_active_publication", return_value=(20, widget_api.CATALOG)) as active, \
+                    patch.object(widget_api, "resolve_recommendations", return_value=main.RecommendationAnswer(
+                        "no_search", main.NO_TOOL_RESPONSE,
+                    )) as resolve:
+                answer = await self.browser.post("/api/v1/widgets/knorr/recommendations", json={"message": "Lunch"})
+            active.assert_called_once_with(brand)
+            self.assertEqual(resolve.call_args.args, ("Lunch", "Knorr"))
+            self.assertTrue(all(call.args == ("knorr",) for call in brand_lookup.call_args_list))
+        self.assertIn("Katalog Knorr", widget.text)
+        self.assertIn('src="/widget/knorr?host=demo', demo.text)
+        self.assertIn('data-recommendations-endpoint="/api/v1/widgets/knorr/recommendations"', widget.text)
+        self.response_body(answer, 200, "no_search")
+        with patch.object(widget_api, "_configured_brand", side_effect=BrandNotFound):
+            self.assertEqual((await self.browser.get("/demo/unknown")).status_code, 404)
+            answer = await self.browser.post("/api/v1/widgets/unknown/recommendations", json={"message": "Lunch"})
+        self.response_body(answer, 404, "error", "brand_not_found")
+
+    async def test_embed_page_keeps_theme_and_frame_on_the_requested_brand(self):
+        brand = Brand(2, "knorr", "Knorr")
+        with patch.object(widget_api, "_configured_brand", return_value=brand) as lookup:
+            response = await self.browser.get("/embed/knorr?parent_origin=http://example.test&brand=winiary")
+        lookup.assert_called_once_with("knorr")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('data-theme-endpoint="/api/widget/knorr/theme"', response.text)
+        self.assertIn('src="/widget/knorr?host=demo', response.text)
+        self.assertNotIn("example.test", response.text)
+        self.assertNotIn("x-frame-options", response.headers)
+
+    async def test_embed_returns_not_found_for_an_unknown_brand(self):
+        with patch.object(widget_api, "_configured_brand", side_effect=BrandNotFound):
+            response = await self.browser.get("/embed/unknown")
+        self.assertEqual(response.status_code, 404)
+
+    async def test_admin_brand_comes_from_server_configuration(self):
+        with patch.object(widget_api, "ADMIN_BRAND_SLUG", "knorr"), \
+                patch.object(widget_api, "get_recipe_card", return_value=None) as recipe:
+            response = await self.browser.get("/api/admin/recipes/R069?brand_slug=winiary")
+        self.assertEqual(response.status_code, 404)
+        recipe.assert_called_once_with("R069", brand_slug="knorr")
 
     async def test_invalid_widget_theme_is_rejected_before_opening_transaction(self):
         invalid = DEFAULT_THEME | {"font_size": True, "desktop_width": 561, "font_family": [], "accent_color": "#12345"}
@@ -376,7 +427,8 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_diagnostics_log_metadata_without_prompt_or_result_text(self):
         question = "SPECIFIC_PRIVATE_QUESTION"
         self.model.chat.completions.create.return_value = model_response(content="SPECIFIC_PRIVATE_RESPONSE")
-        with self.assertLogs(widget_api.LOGGER, level="INFO") as logs:
+        with patch.object(widget_api, "load_active_publication", return_value=(None, widget_api.CATALOG)), \
+                self.assertLogs(widget_api.LOGGER, level="INFO") as logs:
             body = self.response_body(await self.post(question), 200, "no_search")
         line = logs.output[0]
         for required in (body["request_id"], "route=model", "elapsed_ms=", "status=no_search", widget_api.CATALOG_VERSION):

@@ -1,5 +1,5 @@
 (() => {
-  const endpoint = "/api/admin/widget-theme";
+  const endpoint = `${adminApi}/widget-theme`;
   const form = document.querySelector("#widget-theme-form");
   const fields = document.querySelector("#theme-fields");
   const status = document.querySelector("#theme-status");
@@ -60,7 +60,7 @@
     status.textContent = "Wczytywanie motywu…";
     error.textContent = "";
     try {
-      const response = await fetch(endpoint);
+      const response = await adminFetch(endpoint);
       const data = await response.json();
       if (!response.ok) {
         error.textContent = data.message;
@@ -101,7 +101,7 @@
     fields.disabled = true;
     status.textContent = "Zapisywanie motywu…";
     try {
-      const response = await fetch(endpoint, {
+      const response = await adminFetch(endpoint, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(theme),

@@ -41,7 +41,7 @@ function productRow(product, writable) {
   };
   const remove = button => {
     if (saveProduct.disabled) return;
-    removeCatalogEntry(`/api/admin/products/${encodeURIComponent(product.id)}`, product.name_pl,
+    removeCatalogEntry(`${adminApi}/products/${encodeURIComponent(product.id)}`, product.name_pl,
                        button, productSaveStatus, async () => {
       if (editSession?.id === product.id) showProductForm(false);
       await loadProducts();
@@ -63,7 +63,7 @@ async function loadProducts() {
   productRequest?.abort();
   const controller = productRequest = new AbortController();
   try {
-    const response = await fetch("/api/admin/products", {signal: controller.signal});
+    const response = await adminFetch(`${adminApi}/products`, {signal: controller.signal});
     if (!response.ok) throw new Error("Cannot load products");
     const {products, writes_enabled: writable} = await response.json();
     if (controller.signal.aborted) return;
@@ -185,8 +185,8 @@ async function submitProduct(event) {
   saveProduct.disabled = true;
   openProduct.disabled = true;
   try {
-    const endpoint = editing ? `/api/admin/products/${encodeURIComponent(editing.id)}` : "/api/admin/products";
-    const response = await fetch(endpoint, {
+    const endpoint = editing ? `${adminApi}/products/${encodeURIComponent(editing.id)}` : `${adminApi}/products`;
+    const response = await adminFetch(endpoint, {
       method: editing ? "PATCH" : "POST",
       headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),
     });

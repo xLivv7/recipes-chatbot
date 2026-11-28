@@ -4,23 +4,12 @@ import time
 from dotenv import load_dotenv
 from openai import OpenAI
 from sqlalchemy import func
+from core.catalog_brand import DEFAULT_BRAND_SLUG, allocate_recipe_id, insert_working_recipe, recipes_for_client, resolve_brand
+from core.catalog_storage import lock_brand
 from core.database import SessionLocal, Ingredient, Recipe
 
 load_dotenv()
 client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
-
-def get_next_recipe_id(db) -> str:
-    """Znajduje najwyższe ID w formacie 'R000' i generuje kolejne."""
-    max_id_str = db.query(func.max(Recipe.id)).filter(Recipe.id.like('R%')).scalar()
-    
-    if max_id_str:
-        try:
-            num = int(max_id_str[1:])
-            return f"R{num + 1:03d}" 
-        except ValueError:
-            pass
-            
-    return "R001"
 
 def fetch_ingredient_dictionary(db) -> str:
     """Pobiera wszystkie składniki z bazy i formatuje je do dla AI."""
@@ -29,15 +18,18 @@ def fetch_ingredient_dictionary(db) -> str:
     ing_list = [f"{ing.id}: {ing.name_pl}" for ing in ingredients]
     return " | ".join(ing_list)
 
-def generate_recipe_with_ai(dish_name: str, category: str, ingredient_dict: str):
+def generate_recipe_with_ai(dish_name: str, category: str, ingredient_dict: str, *, brand_slug=DEFAULT_BRAND_SLUG):
     """Generuje przepis przy pomocy ai i zapisuje do bazy."""
     db = SessionLocal()
     try:
         #Zabezpieczenie przed duplikatami
-        existing = db.query(Recipe).filter(func.lower(Recipe.title_pl) == dish_name.lower()).first()
+        client_id = resolve_brand(db, brand_slug).client_id
+        existing_recipe = recipes_for_client(db, client_id).where(func.lower(Recipe.title_pl) == dish_name.lower()).limit(1)
+        existing = db.scalar(existing_recipe)
         if existing:
             print(f"Przepis '{dish_name}' już istnieje (ID: {existing.id}). Pomijam.")
             return
+        db.rollback()
 
         print(f"\nAI generuje przepis: '{dish_name}'...")
         
@@ -76,7 +68,10 @@ def generate_recipe_with_ai(dish_name: str, category: str, ingredient_dict: str)
         res = json.loads(ai_response.choices[0].message.content)
 
         #Zapis do bazy
-        r_id = get_next_recipe_id(db)
+        client_id = lock_brand(db, brand_slug)
+        if db.scalar(existing_recipe) is not None:
+            return
+        r_id = allocate_recipe_id(db, client_id)
         
         new_recipe = Recipe(
             id=r_id,
@@ -89,7 +84,7 @@ def generate_recipe_with_ai(dish_name: str, category: str, ingredient_dict: str)
             steps_pl=res["steps_pl"]                  #jsonb
         )
         
-        db.add(new_recipe)
+        insert_working_recipe(db, client_id, new_recipe)
         db.commit()
         print(f"OK ; ZAPISANO PRZEPIS: {res['title_pl']} (ID: {r_id})")
 

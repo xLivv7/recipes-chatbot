@@ -4,11 +4,12 @@ import json
 
 from sqlalchemy import inspect, select
 
+from core.catalog_brand import BRAND_NAME, DEFAULT_BRAND_SLUG, BrandNotFound, resolve_brand
 from core.database import (
     ADMIN_SKU_SEQUENCE, Base, CatalogPublication, CatalogVersion, Client, ClientSku, SessionLocal, SkuNutrition,
     WidgetTheme,
 )
-from core.recommendation_catalog import BRAND_NAME, read_working_catalog
+from core.recommendation_catalog import read_working_catalog
 from core.validation.runner import run_database_validation
 
 
@@ -47,10 +48,18 @@ def get_catalog_publication(db, client_id):
     return None
 
 
-def lock_working_catalog(db):
+def lock_brand(db, brand_slug):
+    brand = resolve_brand(db, brand_slug)
+    client_id = db.scalar(select(Client.id).where(Client.id == brand.client_id).with_for_update())
+    if client_id is None:
+        raise BrandNotFound
+    return client_id
+
+
+def lock_working_catalog(db, brand_slug=DEFAULT_BRAND_SLUG):
     # Snapshots and all writes in the panel are serialized per catalog.
-    client_id = db.scalar(select(Client.id).where(Client.name == BRAND_NAME).with_for_update())
-    if client_id is None or get_catalog_publication(db, client_id) is None:
+    client_id = lock_brand(db, brand_slug)
+    if get_catalog_publication(db, client_id) is None:
         raise CatalogNotReady
     return client_id
 
@@ -71,9 +80,10 @@ def record_catalog_version(db, client_id, operation, *, catalog=None):
 def prepare_catalog_storage():
     """Install storage and freeze the current recommendations before enabling writes."""
     with SessionLocal.begin() as db:
-        client_id = db.scalar(select(Client.id).where(Client.name == BRAND_NAME).with_for_update())
-        if client_id is None:
-            raise ValueError(f"W bazie brakuje katalogu marki {BRAND_NAME}.")
+        try:
+            client_id = lock_brand(db, DEFAULT_BRAND_SLUG)
+        except BrandNotFound:
+            raise ValueError(f"W bazie brakuje katalogu marki {BRAND_NAME}.") from None
 
         connection = db.connection()
         Base.metadata.create_all(
@@ -86,7 +96,7 @@ def prepare_catalog_storage():
         if published is not None:
             return published.version_id, False
 
-        report = run_database_validation(db)
+        report = run_database_validation(db, client_id=client_id)
         if report.has_errors:
             raise ValueError(f"Walidacja katalogu wykazała {report.error_count} błędów. Sprawdź validate_db.py.")
 

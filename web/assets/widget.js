@@ -68,7 +68,7 @@ function ingredientRow(ingredient, products) {
   if ("client_sku_id" in ingredient) {
     const productName = products.get(ingredient.client_sku_id);
     if (typeof productName !== "string") throw new TypeError("Missing product");
-    label.append(textElement("small", `Winiary · ${productName}`, "product-name"));
+    label.append(textElement("small", `${document.documentElement.dataset.brandName} · ${productName}`, "product-name"));
   }
   const volume = "ml_total" in ingredient;
   if (volume === ("grams_total" in ingredient)) throw new TypeError("Unexpected ingredient unit");
@@ -174,7 +174,7 @@ async function sendQuestion(event) {
   let response;
   let body;
   try {
-    response = await fetch("/api/v1/recommendations", {
+    response = await fetch(document.documentElement.dataset.recommendationsEndpoint, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({message}),

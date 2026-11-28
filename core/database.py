@@ -1,7 +1,7 @@
 import os
-from sqlalchemy import (CheckConstraint, Column, DateTime, Float, ForeignKey, ForeignKeyConstraint, Integer, Sequence,
+from sqlalchemy import (Boolean, CheckConstraint, Column, DateTime, Float, ForeignKey, ForeignKeyConstraint, Integer, Sequence,
                         String, UniqueConstraint, create_engine, func)
-from sqlalchemy.orm import relationship, declarative_base, sessionmaker
+from sqlalchemy.orm import deferred, declarative_base, sessionmaker
 from sqlalchemy.dialects.postgresql import JSONB
 from dotenv import load_dotenv
 
@@ -40,11 +40,13 @@ class Client(Base):
     __tablename__ = 'clients'
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String, unique=True) 
+    slug = deferred(Column(String, unique=True, nullable=False))
 
 class ClientSku(Base):
     __tablename__ = 'client_skus'
+    __table_args__ = (UniqueConstraint("client_id", "id", name="uq_client_skus_owner_id"),)
     id = Column(String, primary_key=True)
-    client_id = Column(Integer, ForeignKey('clients.id'))
+    client_id = Column(Integer, ForeignKey('clients.id'), nullable=False)
     concept_id = Column(String, ForeignKey('ingredients.id')) 
     name_pl = Column(String)
     energy_kcal_100 = Column(Float)
@@ -56,17 +58,23 @@ class ClientSku(Base):
 
 class SkuSelectionRule(Base):
     __tablename__ = 'sku_selection_rules'
+    __table_args__ = (
+        ForeignKeyConstraint(("client_id", "preferred_sku_id"), ("client_skus.client_id", "client_skus.id"),
+                             name="fk_selection_rule_sku_owner"),
+    )
     id = Column(Integer, primary_key=True, autoincrement=True)
-    client_id = Column(Integer, ForeignKey('clients.id'))
+    client_id = Column(Integer, ForeignKey('clients.id'), nullable=False)
     concept_id = Column(String, ForeignKey('ingredients.id'))
     rule_order = Column(Integer)
     condition_type = Column(String) # np. 'diet', 'protein_preference', 'nutrition_goal'
     condition_value = Column(String) # np. 'vegan'
-    preferred_sku_id = Column(String, ForeignKey('client_skus.id'))
+    preferred_sku_id = Column(String, nullable=False)
 
 class Recipe(Base):
     __tablename__ = 'recipes'
     id = Column(String, primary_key=True)
+    # Deferred keeps the older single-brand backups readable before migration.
+    client_id = deferred(Column(Integer, ForeignKey("clients.id"), index=True, nullable=False))
     title_pl = Column(String, nullable=False)
     category = Column(String)
     dish_type = Column(String)
@@ -77,6 +85,7 @@ class Recipe(Base):
 
 
 ADMIN_SKU_SEQUENCE = Sequence("admin_sku_code_seq")
+ADMIN_RECIPE_SEQUENCE = Sequence("admin_recipe_id_seq")
 
 
 class SkuNutrition(Base):
@@ -119,3 +128,37 @@ class WidgetTheme(Base):
 
     client_id = Column(Integer, ForeignKey("clients.id"), primary_key=True)
     settings = Column(JSONB, nullable=False)
+
+
+class PanelAccount(Base):
+    __tablename__ = "panel_accounts"
+
+    id = Column(Integer, primary_key=True)
+    email = Column(String(254), nullable=False, unique=True)
+    password_hash = Column(String, nullable=False)
+    is_operator = Column(Boolean, nullable=False, server_default="false")
+
+
+class PanelMembership(Base):
+    __tablename__ = "panel_memberships"
+
+    client_id = Column(Integer, ForeignKey("clients.id"), primary_key=True)
+    account_id = Column(Integer, ForeignKey("panel_accounts.id"), primary_key=True, index=True)
+
+
+class PanelSession(Base):
+    __tablename__ = "panel_sessions"
+
+    token_hash = Column(String(64), primary_key=True)
+    account_id = Column(Integer, ForeignKey("panel_accounts.id"), nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
+
+
+class PanelInvitation(Base):
+    __tablename__ = "panel_invitations"
+    __table_args__ = (UniqueConstraint("client_id", "email"),)
+
+    token_hash = Column(String(64), primary_key=True)
+    client_id = Column(Integer, ForeignKey("clients.id"), nullable=False)
+    email = Column(String(254), nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)

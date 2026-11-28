@@ -79,7 +79,7 @@ połączeniu z tą samą bazą. Pracownik zarządza nimi z poziomu panelu.
 | **Zapisz** | Serwer waliduje zmianę, zapisuje kopię katalogu roboczego sprzed zmiany i utrwala zmianę w jednej transakcji. Przy błędzie obie operacje są wycofywane. Wpis widać w panelu po zapisaniu. |
 | **Usuń** | Serwer utrwala kopię stanu sprzed usunięcia i usuwa wpis z katalogu roboczego w jednej transakcji. Czat uwzględnia usunięcie po publikacji. |
 | **Opublikuj katalog** | Serwer waliduje kompletny katalog roboczy i zapisuje go jako nową opublikowaną wersję. Przełączenie następuje dopiero po udanym przygotowaniu wersji. Każde rozpoczęte pytanie kończy się na wersji, z którą wystartowało. |
-| **Cofnij zapis** | Przywraca cały stan roboczy sprzed ostatniego zapisu. Gdy administrator z historii wskaże wcześniejszy zapis, przywraca stan sprzed niego. Bieżący stan roboczy trafia do historii przed przywróceniem. Aktywna publikacja pozostaje dostępna dla czatu. |
+| **Cofnij zapis** | Przywraca robocze przepisy, produkty i reguły z katalogu sprzed ostatniego lub wskazanego zapisu. Bieżący stan roboczy trafia do historii przed przywróceniem. Aktywna publikacja pozostaje dostępna dla czatu. |
 | **Cofnij publikację** | Czat wraca do wskazanej wcześniejszej opublikowanej wersji. Panel zachowuje bieżące dane robocze. |
 
 Historia pokazuje rozpoznawalny identyfikator, datę, rodzaj operacji
@@ -151,3 +151,49 @@ Potwierdzone reguły diet, przygotowany wywar i dotychczasowe receptury
 w gramach zachowują znaczenie. Starszym pozycjom objętościowym przypisujemy
 postać zgodną z dotychczasowym sposobem użycia.
 [Obecny kontrakt jednostek](../../docs/reference/data-contract/06_nutrition_contract.md#warianty-receptur-w-gramach-i-mililitrach)
+
+## Katalogi marek
+
+Winiary i Knorr mają własne przepisy, SKU, reguły doboru, motywy
+i wersje katalogu. `client_id` jest wymagany w przepisach, SKU i regułach.
+Istniejące kody zachowują znaczenie, a nowe identyfikatory przepisów
+nadaje wspólna sekwencja PostgreSQL powyżej ID zapisanych również w historii.
+Dwie marki mogą zapisać tę samą treść jako dwa niezależne przepisy.
+Złożony klucz obcy reguły wskazuje parę `(client_id, id)` w tabeli SKU.
+
+Koncepty i ich bazowe wartości odżywcze oraz polityki dietetyczne
+pozostają wspólne. Wersja każdego katalogu utrwala stan tych danych
+używany przy rekomendacjach. **Cofnij zapis** przywraca przepisy,
+produkty i reguły wybranej marki. Wspólny słownik i zapisany motyw
+mają własny cykl zapisu. **Cofnij publikację** zmienia tylko aktywną
+wersję tej marki.
+
+Serwer rozpoznaje publiczną markę po slugu w adresie demonstratora
+i widgetu. Żądanie korzysta z jednej opublikowanej wersji tej marki.
+Adresy `/widget`, `/api/widget/theme` i `/api/v1/recommendations`
+pozostają skrótami dla Winiary. Panel z kontami pod
+`/panel-admina/{slug}` sprawdza sesję, rolę i dostęp do marki przed
+odczytem lub zapisem. Panel `/admin` i jego API biorą markę z konfiguracji
+`ADMIN_BRAND_SLUG` w trybie lokalnym `ADMIN_LOCAL_DEMO=1`.
+
+## Dostęp do panelu
+
+| Operacja | Administrator marki | Operator SaaS |
+| --- | --- | --- |
+| Wyświetlenie podglądu i obsługa historii katalogu | Przypisane marki | Wybrana marka |
+| Odczyt i edycja katalogu roboczego oraz motywu | Przypisane marki | — |
+| Zarządzanie zespołem | Przypisane marki | — |
+| Tworzenie przestrzeni i zapraszanie jej pierwszego administratora | — | Wybrana marka |
+
+Uprawnienie administratora wynika z członkostwa zapisanego w PostgreSQL.
+Odebranie członkostwa blokuje następne żądania do tej marki. Administrator
+może zapraszać kolejne osoby, anulować oczekujące zaproszenia i odbierać
+dostęp innym członkom. Obecny administrator nie może odebrać go sobie.
+
+Sesja ma stały limit 8 godzin. PostgreSQL przechowuje skróty tokenów sesji
+i zaproszeń. Hasła mają indywidualną sól i skrót scrypt. Żądania zmiany
+stanu wymagają zgodnego nagłówka `Origin`, a sesja pod HTTPS korzysta
+z ciasteczka `Secure`, `HttpOnly` i `SameSite=Strict`. Logowanie i
+przyjmowanie zaproszeń mają lokalny limit prób na adres IP.
+[Hasła](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+· [Sesje](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).

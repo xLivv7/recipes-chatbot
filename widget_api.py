@@ -2,9 +2,12 @@
 
 import asyncio
 from hashlib import sha256
+from html import escape
 import json
 import logging
+import os
 from pathlib import Path
+import re
 from time import monotonic
 from uuid import uuid4
 
@@ -27,20 +30,23 @@ from core.admin_recipes import (
     RecipeNotFound, RecipeValidationError, add_recipe, delete_recipe, get_recipe_card, list_recipes, preview_recipe,
     update_recipe,
 )
+from core.catalog_brand import BRAND_NAME, DEFAULT_BRAND_SLUG, BrandNotFound, resolve_brand
 from core.catalog_storage import CatalogNotReady
-from core.recommendation_catalog import BRAND_NAME, CATALOG, load_active_publication
+from core.database import SessionLocal
+from core.http_json import MAX_BODY_BYTES, InvalidRequest, read_json as _read_json
+from core.recommendation_catalog import CATALOG, PublicationNotFound, load_active_publication
 from core.response_renderer import ResponsePayloadError, recommendation_list, validate_recipe_list
-from core.tool_call_validation import _unique_object
 from core.widget_theme import (
-    DEFAULT_THEME, THEME_OPTIONS, ThemeBrandUnavailable, ThemeValidationError, read_widget_theme, save_widget_theme,
+    DEFAULT_THEME, THEME_OPTIONS, ThemeValidationError, read_widget_theme, save_widget_theme,
 )
 from main import (API_ERROR_RESPONSE, CATALOG_ERROR_RESPONSE, INVALID_TOOL_RESPONSE,
                   PAYLOAD_ERROR_RESPONSE, resolve_recommendations)
+import panel_api
 
 
 ENDPOINT = "/api/v1/recommendations"
+ADMIN_BRAND_SLUG = os.getenv("ADMIN_BRAND_SLUG", DEFAULT_BRAND_SLUG)
 WEB_ROOT = Path(__file__).resolve().with_name("web")
-MAX_BODY_BYTES = 8192
 MAX_MESSAGE_LENGTH = 500
 REQUEST_TIMEOUT_SECONDS = 18
 UNICODE_WHITESPACE = "\t\n\v\f\r \x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
@@ -52,6 +58,8 @@ ERRORS = {
     "body_too_large": (413, "Treść żądania jest za duża."),
     "unsupported_media_type": (415, "Wyślij pytanie w formacie JSON."),
     "message_too_long": (422, "Skróć pytanie do 500 znaków."),
+    "brand_not_found": (404, "Nie znaleziono katalogu tej marki."),
+    "catalog_unavailable": (503, "Katalog tej marki nie jest jeszcze opublikowany."),
     "catalog_error": (500, CATALOG_ERROR_RESPONSE),
     "invalid_recommendation_payload": (500, PAYLOAD_ERROR_RESPONSE),
     "internal_error": (500, "Nie udało się obsłużyć pytania. Spróbuj ponownie później."),
@@ -71,27 +79,6 @@ def _catalog_version():
 
 
 CATALOG_VERSION = _catalog_version()
-
-
-class InvalidRequest(ValueError):
-    """A rejected request with a public error code."""
-
-
-async def _read_json(request: Request, *, max_bytes=MAX_BODY_BYTES):
-    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-    if content_type != "application/json":
-        raise InvalidRequest("unsupported_media_type")
-
-    body = bytearray()
-    async for chunk in request.stream():
-        if len(body) + len(chunk) > max_bytes:
-            raise InvalidRequest("body_too_large")
-        body.extend(chunk)
-
-    try:
-        return json.loads(body.decode("utf-8"), object_pairs_hook=_unique_object)
-    except (ValueError, RecursionError) as exc:
-        raise InvalidRequest("invalid_request") from exc
 
 
 async def _read_message(request: Request) -> str:
@@ -126,13 +113,20 @@ def _public_recipe(recipe):
     }
 
 
-def _resolve(message, diagnostics, deadline):
-    version_id, catalog = load_active_publication()
+def _configured_brand(slug):
+    with SessionLocal() as db:
+        return resolve_brand(db, slug)
+
+
+def _resolve(message, diagnostics, deadline, *, brand_slug=None):
+    brand = _configured_brand(brand_slug) if brand_slug is not None else None
+    version_id, catalog = load_active_publication(brand) if brand is not None else load_active_publication()
     if version_id is not None:
         diagnostics["catalog_version"] = version_id
     routing = {}
     try:
-        answer = resolve_recommendations(message, BRAND_NAME, diagnostics=routing, deadline=deadline, catalog=catalog)
+        answer = resolve_recommendations(message, brand.name if brand is not None else BRAND_NAME,
+                                         diagnostics=routing, deadline=deadline, catalog=catalog)
     finally:
         diagnostics.update(routing)
     if answer.status == "error":
@@ -161,7 +155,7 @@ async def recommendations_endpoint(request: Request):
     try:
         async with asyncio.timeout(REQUEST_TIMEOUT_SECONDS):
             message = await _read_message(request)
-            status, payload = await asyncio.to_thread(_resolve, message, diagnostics, deadline)
+            status, payload = await asyncio.to_thread(_resolve, message, diagnostics, deadline, **request.path_params)
             if monotonic() >= deadline:
                 raise TimeoutError
     except InvalidRequest as exc:
@@ -172,6 +166,10 @@ async def recommendations_endpoint(request: Request):
         status, payload = _error("request_timeout")
     except ResponsePayloadError:
         status, payload = _error("invalid_recommendation_payload")
+    except BrandNotFound:
+        status, payload = _error("brand_not_found")
+    except PublicationNotFound:
+        status, payload = _error("catalog_unavailable")
     except Exception:
         status, payload = _error("internal_error")
     return _respond(request_id, started, diagnostics, status, payload)
@@ -185,23 +183,78 @@ async def method_not_allowed(request: Request, exc):
 
 
 async def home(request: Request):
-    return RedirectResponse("/admin")
+    return RedirectResponse("/admin" if panel_api.LOCAL_DEMO and panel_api.is_loopback(request) else panel_api.PANEL_PATH)
 
 
-def _frontend_page(filename):
+def _render_page(filename, *, status=200, **values):
     # The panel, demo and chat iframe must agree on the CSS and JS version.
     checksum = sha256()
     files = [*WEB_ROOT.glob("*.html"), *(WEB_ROOT / "assets").glob("*.css"), *(WEB_ROOT / "assets").glob("*.js")]
     for path in sorted(files):
         checksum.update(path.relative_to(WEB_ROOT).as_posix().encode("utf-8"))
         checksum.update(path.read_bytes())
-    version = checksum.hexdigest()[:16]
-    source = (WEB_ROOT / filename).read_text(encoding="utf-8").replace("__FRONTEND_VERSION__", version)
-    return HTMLResponse(source, headers={"Cache-Control": "no-cache"})
+    values["FRONTEND_VERSION"] = checksum.hexdigest()[:16]
+    source = (WEB_ROOT / filename).read_text(encoding="utf-8")
+    source = re.sub(r"__([A-Z_]+)__", lambda match: values.get(match[1], match[0]), source)
+    return HTMLResponse(source, status_code=status, headers={"Cache-Control": "no-cache"})
 
 
-def admin_page(request: Request):
-    return _frontend_page("admin.html")
+def _frontend_page(filename, brand_slug, **values):
+    try:
+        brand = _configured_brand(brand_slug)
+    except BrandNotFound:
+        return HTMLResponse("Nie znaleziono katalogu tej marki.", status_code=404)
+    except SQLAlchemyError:
+        return HTMLResponse("Katalog jest chwilowo niedostępny.", status_code=503)
+    default_brand = brand.slug == DEFAULT_BRAND_SLUG
+    return _render_page(
+        filename, BRAND_NAME=escape(brand.name), BRAND_INITIAL=escape(brand.name[:1]), BRAND_SLUG=brand.slug,
+        WIDGET_PATH="/widget" if default_brand else f"/widget/{brand.slug}",
+        THEME_PATH="/api/widget/theme" if default_brand else f"/api/widget/{brand.slug}/theme",
+        RECOMMENDATIONS_PATH=ENDPOINT if default_brand else f"/api/v1/widgets/{brand.slug}/recommendations", **values,
+    )
+
+
+def _panel_page(message, status):
+    response = _render_page("panel.html", status=status, PANEL_MODE="error", PANEL_ERROR=escape(message))
+    response.headers.update(panel_api.NO_STORE)
+    return response
+
+
+async def panel_home(request):
+    mode = "workspaces" if request.state.panel_user else "login"
+    return _render_page("panel.html", PANEL_MODE=mode, PANEL_ERROR="")
+
+
+async def invitation_page(request):
+    return _render_page("panel.html", PANEL_MODE="invitation", PANEL_ERROR="")
+
+
+async def admin_page(request: Request):
+    local = not hasattr(request.state, "panel_user")
+    slug = ADMIN_BRAND_SLUG if local else request.state.brand_slug
+    role = "local" if local else "operator" if request.state.panel_user.is_operator else "manager"
+    labels = {"local": "Demonstrator lokalny", "operator": "Operator SaaS", "manager": "Administrator marki"}
+    return await asyncio.to_thread(
+        _frontend_page, "admin.html", slug, PANEL_ROLE=role, PANEL_ROLE_LABEL=labels[role],
+        ADMIN_API="/api/admin" if local else f"{panel_api.API_PATH}/{slug}",
+        MEMBER_SCRIPT_TYPE="application/json" if role == "operator" else "text/javascript",
+        MEMBER_HIDDEN="hidden" if role == "operator" else "", MANAGER_HIDDEN="" if role == "manager" else "hidden",
+        SIGNED_IN_HIDDEN="hidden" if local else "",
+    )
+
+
+async def legacy_admin_page(request):
+    if panel_api.LOCAL_DEMO:
+        return await panel_api.guarded(admin_page, local=True)(request)
+    return RedirectResponse(panel_api.PANEL_PATH, headers=panel_api.NO_STORE)
+
+
+async def _admin_call(request, operation, *args, **kwargs):
+    slug = getattr(request.state, "brand_slug", ADMIN_BRAND_SLUG)
+    if slug != DEFAULT_BRAND_SLUG:
+        kwargs["brand_slug"] = slug
+    return await asyncio.to_thread(operation, *args, **kwargs)
 
 
 async def admin_recipes(request: Request):
@@ -209,19 +262,19 @@ async def admin_recipes(request: Request):
         recipe_id = request.path_params.get("recipe_id")
         if request.method == "PATCH":
             changes = await _read_json(request, max_bytes=128 * 1024)
-            updated_id = await asyncio.to_thread(update_recipe, recipe_id, changes)
+            updated_id = await _admin_call(request, update_recipe, recipe_id, changes)
             return JSONResponse({"id": updated_id}, headers={"Cache-Control": "no-store"})
         if request.method == "DELETE":
-            deleted_id = await asyncio.to_thread(delete_recipe, recipe_id)
+            deleted_id = await _admin_call(request, delete_recipe, recipe_id)
             return JSONResponse({"id": deleted_id}, headers={"Cache-Control": "no-store"})
         if request.method == "POST":
             return await _submit_recipe(request)
         if recipe_id is not None:
-            recipe = await asyncio.to_thread(get_recipe_card, recipe_id)
+            recipe = await _admin_call(request, get_recipe_card, recipe_id)
             if recipe is None:
                 raise RecipeNotFound
             return JSONResponse({"recipe": recipe}, headers={"Cache-Control": "no-store"})
-        recipes = await asyncio.to_thread(list_recipes)
+        recipes = await _admin_call(request, list_recipes)
         return JSONResponse(recipes, headers={"Cache-Control": "no-store"})
     except RecipeValidationError as exc:
         return JSONResponse({"message": str(exc), "fields": exc.fields}, status_code=422)
@@ -232,7 +285,7 @@ async def admin_recipes(request: Request):
                             status_code=ERRORS[exc.args[0]][0])
     except ClientDisconnect:
         return JSONResponse({"message": "Przerwano połączenie."}, status_code=400)
-    except CatalogNotReady:
+    except (CatalogNotReady, BrandNotFound):
         return JSONResponse({"message": "Najpierw przygotuj katalog panelu."}, status_code=503)
     except SQLAlchemyError as exc:
         LOGGER.error("Admin recipes operation failed: %s", type(exc).__name__)
@@ -242,9 +295,10 @@ async def admin_recipes(request: Request):
 async def _submit_recipe(request: Request):
     data = await _read_json(request, max_bytes=128 * 1024)
     if request.url.path.endswith("/preview"):
-        recipe = await asyncio.to_thread(preview_recipe, data, **request.path_params)
+        option = {"recipe_id": request.path_params["recipe_id"]} if "recipe_id" in request.path_params else {}
+        recipe = await _admin_call(request, preview_recipe, data, **option)
         return JSONResponse({"recipe": recipe}, headers={"Cache-Control": "no-store"})
-    recipe_id = await asyncio.to_thread(add_recipe, data)
+    recipe_id = await _admin_call(request, add_recipe, data)
     return JSONResponse({"id": recipe_id}, status_code=201, headers={"Cache-Control": "no-store"})
 
 
@@ -259,17 +313,17 @@ async def admin_concepts(request: Request):
 async def admin_products(request: Request):
     try:
         if request.method == "DELETE":
-            sku_id = await asyncio.to_thread(delete_product, request.path_params["sku_id"])
+            sku_id = await _admin_call(request, delete_product, request.path_params["sku_id"])
             return JSONResponse({"id": sku_id}, headers={"Cache-Control": "no-store"})
         if request.method == "PATCH":
             changes = await _read_json(request)
-            sku_id = await asyncio.to_thread(update_product, request.path_params["sku_id"], changes)
+            sku_id = await _admin_call(request, update_product, request.path_params["sku_id"], changes)
             return JSONResponse({"id": sku_id}, headers={"Cache-Control": "no-store"})
         if request.method == "POST":
             product = await _read_json(request)
-            sku_id = await asyncio.to_thread(add_product, product)
+            sku_id = await _admin_call(request, add_product, product)
             return JSONResponse({"id": sku_id}, status_code=201, headers={"Cache-Control": "no-store"})
-        products = await asyncio.to_thread(list_products)
+        products = await _admin_call(request, list_products)
         return JSONResponse(products, headers={"Cache-Control": "no-store"})
     except InvalidRequest as exc:
         status, _ = ERRORS[exc.args[0]]
@@ -282,7 +336,7 @@ async def admin_products(request: Request):
         return JSONResponse({"message": "Produkt nie jest już dostępny w katalogu."}, status_code=404)
     except ProductInUse as exc:
         return JSONResponse({"message": str(exc)}, status_code=409)
-    except CatalogNotReady:
+    except (CatalogNotReady, BrandNotFound):
         return JSONResponse({"message": "Najpierw przygotuj katalog panelu."}, status_code=503)
     except SQLAlchemyError as exc:
         LOGGER.error("Admin products operation failed: %s", type(exc).__name__)
@@ -293,7 +347,7 @@ async def admin_catalog(request: Request):
     try:
         operation = request.url.path.rsplit("/", 1)[-1]
         if operation == "history":
-            result = await asyncio.to_thread(catalog_history)
+            result = await _admin_call(request, catalog_history)
         else:
             data = await _read_json(request)
             allowed = set() if operation == "publish" else {"version_id"}
@@ -304,10 +358,10 @@ async def admin_catalog(request: Request):
                 raise CatalogValidationError({"version_id": "Wybierz poprawny numer wersji."},
                                              "Nieprawidłowe dane operacji.")
             if operation == "publish":
-                result = {"version_id": await asyncio.to_thread(publish_catalog)}
+                result = {"version_id": await _admin_call(request, publish_catalog)}
             else:
                 restore = undo_catalog_save if operation == "undo-save" else rollback_catalog_publication
-                result = {"version_id": await asyncio.to_thread(restore, version_id)}
+                result = {"version_id": await _admin_call(request, restore, version_id)}
         return JSONResponse(result, headers={"Cache-Control": "no-store"})
     except (InvalidRequest, ClientDisconnect) as exc:
         status = ERRORS[exc.args[0]][0] if isinstance(exc, InvalidRequest) else 400
@@ -316,7 +370,7 @@ async def admin_catalog(request: Request):
         return JSONResponse({"message": str(exc), "fields": exc.fields}, status_code=422)
     except CatalogConflict as exc:
         return JSONResponse({"message": str(exc)}, status_code=409)
-    except CatalogNotReady:
+    except (CatalogNotReady, BrandNotFound):
         return JSONResponse({"message": "Najpierw przygotuj katalog panelu."}, status_code=503)
     except SQLAlchemyError as exc:
         LOGGER.error("Admin catalog operation failed: %s", type(exc).__name__)
@@ -324,14 +378,17 @@ async def admin_catalog(request: Request):
 
 
 async def widget_theme(request: Request):
+    admin = request.url.path.endswith("/widget-theme")
     try:
         if request.method == "PUT":
             data = await _read_json(request)
-            theme = await asyncio.to_thread(save_widget_theme, data)
+            theme = await _admin_call(request, save_widget_theme, data)
+        elif admin:
+            theme = await _admin_call(request, read_widget_theme)
         else:
-            theme = await asyncio.to_thread(read_widget_theme)
+            theme = await asyncio.to_thread(read_widget_theme, **request.path_params)
         result = {"theme": theme}
-        if request.url.path == "/api/admin/widget-theme" and request.method == "GET":
+        if admin and request.method == "GET":
             result.update(defaults=DEFAULT_THEME, options=THEME_OPTIONS)
         return JSONResponse(result, headers={"Cache-Control": "no-store"})
     except InvalidRequest as exc:
@@ -341,41 +398,77 @@ async def widget_theme(request: Request):
         return JSONResponse({"message": "Przerwano połączenie."}, status_code=400)
     except ThemeValidationError as exc:
         return JSONResponse({"message": str(exc), "fields": exc.fields}, status_code=422)
-    except ThemeBrandUnavailable:
-        return JSONResponse({"message": "W bazie brakuje marki demonstracyjnej Winiary."}, status_code=503)
+    except BrandNotFound:
+        return JSONResponse({"message": "Nie znaleziono katalogu tej marki."}, status_code=503 if admin else 404)
     except SQLAlchemyError as exc:
         LOGGER.error("Widget theme operation failed: %s", type(exc).__name__)
         return JSONResponse({"message": "Motyw widgetu jest chwilowo niedostępny."}, status_code=503)
 
 
 def demo_page(request: Request):
-    return _frontend_page("index.html")
+    return _frontend_page("index.html", request.path_params["brand_slug"])
 
 
 def widget_page(request: Request):
-    return _frontend_page("widget.html")
+    return _frontend_page("widget.html", request.path_params.get("brand_slug", DEFAULT_BRAND_SLUG))
 
 
+def embed_page(request: Request):
+    return _frontend_page("embed.html", request.path_params["brand_slug"])
+
+
+def catalog_routes(prefix, *, local=False):
+    endpoints = [
+        ("/concepts", admin_concepts, ["GET"]),
+        ("/products", admin_products, ["GET", "POST"]),
+        ("/products/{sku_id}", admin_products, ["PATCH", "DELETE"]),
+        ("/recipes", admin_recipes, ["GET", "POST"]),
+        ("/recipes/preview", admin_recipes, ["POST"]),
+        ("/recipes/{recipe_id}/preview", admin_recipes, ["POST"]),
+        ("/recipes/{recipe_id}", admin_recipes, ["GET", "PATCH", "DELETE"]),
+        ("/catalog/history", admin_catalog, ["GET"]),
+        ("/catalog/publish", admin_catalog, ["POST"]),
+        ("/catalog/undo-save", admin_catalog, ["POST"]),
+        ("/catalog/rollback-publication", admin_catalog, ["POST"]),
+        ("/widget-theme", widget_theme, ["GET", "PUT"]),
+    ]
+    return [
+        Route(prefix + path, panel_api.guarded(endpoint, permission="history" if path.startswith("/catalog/")
+                                             else "catalog", local=local), methods=methods)
+        for path, endpoint, methods in endpoints
+    ]
+
+
+PANEL = panel_api.PANEL_PATH
+PANEL_API = panel_api.API_PATH
+BRAND_API = PANEL_API + "/{brand_slug}"
 app = Starlette(
     routes=[
         Route("/", home),
-        Route("/admin", admin_page),
-        Route("/api/admin/concepts", admin_concepts),
-        Route("/api/admin/products", admin_products, methods=["GET", "POST"]),
-        Route("/api/admin/products/{sku_id}", admin_products, methods=["PATCH", "DELETE"]),
-        Route("/api/admin/recipes", admin_recipes, methods=["GET", "POST"]),
-        Route("/api/admin/recipes/preview", admin_recipes, methods=["POST"]),
-        Route("/api/admin/recipes/{recipe_id}/preview", admin_recipes, methods=["POST"]),
-        Route("/api/admin/recipes/{recipe_id}", admin_recipes, methods=["GET", "PATCH", "DELETE"]),
-        Route("/api/admin/catalog/history", admin_catalog),
-        Route("/api/admin/catalog/publish", admin_catalog, methods=["POST"]),
-        Route("/api/admin/catalog/undo-save", admin_catalog, methods=["POST"]),
-        Route("/api/admin/catalog/rollback-publication", admin_catalog, methods=["POST"]),
-        Route("/api/admin/widget-theme", widget_theme, methods=["GET", "PUT"]),
-        Route("/demo/winiary", demo_page),
+        Route("/admin", legacy_admin_page),
+        *catalog_routes("/api/admin", local=True),
+        Route(PANEL, panel_api.guarded(panel_home, error_page=_panel_page, signed_out=True)),
+        Route(PANEL + "/zaproszenie", panel_api.guarded(invitation_page, error_page=_panel_page, anonymous=True)),
+        Route(PANEL + "/{brand_slug}", panel_api.guarded(admin_page, permission="preview", error_page=_panel_page)),
+        Route(PANEL_API + "/login", panel_api.guarded(panel_api.login, anonymous=True), methods=["POST"]),
+        Route(PANEL_API + "/logout", panel_api.guarded(panel_api.logout, anonymous=True), methods=["POST"]),
+        Route(PANEL_API + "/accept", panel_api.guarded(panel_api.accept_invite, anonymous=True), methods=["POST"]),
+        Route(PANEL_API + "/workspaces", panel_api.guarded(panel_api.workspaces), methods=["GET", "POST"]),
+        Route(BRAND_API + "/first-invitation", panel_api.guarded(panel_api.first_invite), methods=["POST"]),
+        Route(BRAND_API + "/team", panel_api.guarded(panel_api.team, permission="catalog"), methods=["GET", "POST"]),
+        Route(BRAND_API + "/team/invitations", panel_api.guarded(panel_api.cancel_invite, permission="catalog"),
+              methods=["DELETE"]),
+        Route(BRAND_API + "/team/{account_id:int}", panel_api.guarded(panel_api.remove_member, permission="catalog"),
+              methods=["DELETE"]),
+        *catalog_routes(BRAND_API),
+        Route("/demo/{brand_slug}", demo_page),
+        Route("/embed/{brand_slug}", embed_page),
         Route("/widget", widget_page),
+        Route("/widget/{brand_slug}", widget_page),
         Route("/api/widget/theme", widget_theme),
+        Route("/api/widget/{brand_slug}/theme", widget_theme),
         Route(ENDPOINT, recommendations_endpoint, methods=["POST"]),
+        Route("/api/v1/widgets/{brand_slug}/recommendations", recommendations_endpoint, methods=["POST"]),
         Mount("/assets", app=StaticFiles(directory=WEB_ROOT / "assets")),
     ],
     exception_handlers={405: method_not_allowed},

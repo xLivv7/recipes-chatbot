@@ -10,6 +10,13 @@
   color: var(--demo-ink);
 }
 
+.demo-page[data-brand="knorr"] {
+  --demo-yellow: #dceca6;
+  --demo-cream: #f3f7e5;
+  --demo-red: #245b37;
+  --demo-rule: #d5e1c4;
+}
+
 .skip-link {
   position: fixed;
   z-index: 5;

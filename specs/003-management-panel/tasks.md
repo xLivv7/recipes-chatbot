@@ -60,20 +60,30 @@
 
 ## SaaS z wieloma markami
 
-- [ ] **T003-08 — zaprojektować i wdrożyć rozdzielenie danych marek.**
-  Ustalić właściciela przepisów, produktów, reguł doboru i motywu oraz
-  zakres wspólnych konceptów. Ukończone, gdy dwa katalogi testowe mają
-  odrębną konfigurację i zapytanie daje wyniki z katalogu wskazanego przez
-  serwer. Wrócić po decyzji o rozszerzeniu demonstratora.
+- [x] **T003-08 — zaprojektować i wdrożyć rozdzielenie danych marek.**
+  Migracja przypisuje istniejące przepisy do Winiary. Winiary i Knorr mają
+  własne katalogi, motywy i publikacje. Serwer ustala markę widgetu
+  z adresu, a lokalnego panelu z konfiguracji. Zweryfikowano izolację
+  odczytu, zapisu, publikacji i cofania.
+  [Weryfikacja ACC-003-07](verification.md#t003-08--rozdzielenie-katalogów-marek).
 
-- [ ] **T003-09 — dodać konta i widoki dla dwóch ról.** Administrator marki
+- [x] **T003-09 — dodać konta i widoki dla dwóch ról.** Administrator marki
   zarządza własnym katalogiem, motywem i członkami zespołu. Operator SaaS
   zakłada przestrzeń, zaprasza pierwszego administratora i ma dostęp do
   podglądu marki. Ukończone po sprawdzeniu uprawnień po stronie serwera
   na odczycie i zapisie. Zależy od T003-08.
+  [Weryfikacja ACC-003-08](verification.md#t003-09--konta-i-uprawnienia).
 
-- [ ] **T003-10 — sprawdzić osadzanie i izolację na dwóch witrynach.**
+- [x] **T003-10 — sprawdzić osadzanie i izolację na dwóch witrynach.**
   Przypisać każdej witrynie jej konfigurację i opublikowany katalog.
   Ukończone, gdy oba widgety pokazują właściwy wygląd i wyniki, a konto
   jednej marki nie może odczytać ani zmienić danych panelu drugiej.
   Zależy od T003-08 i T003-09.
+  [Weryfikacja ACC-003-09](verification.md#t003-10--osadzenie-widgetu-na-dwóch-witrynach).
+
+- [x] **T003-11 — dodać instrukcję osadzenia widgetu w panelu marki.**
+  Zaprojektować zakładkę z gotowym kodem HTML dla bieżącej marki,
+  kopiowaniem i krótką instrukcją instalacji. Wyjaśnić ograniczenie
+  adresu lokalnego. Sprawdzić kod z paneli Winiary i Knorr na osobno
+  uruchomionej witrynie. Zależy od T003-09 i T003-10.
+  [Weryfikacja ACC-003-10](verification.md#t003-11--kod-osadzenia-w-panelu).

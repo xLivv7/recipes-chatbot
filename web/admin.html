@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-admin-api="__ADMIN_API__">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,37 +7,48 @@
   <link rel="stylesheet" href="/assets/widget-launcher.css?v=__FRONTEND_VERSION__">
   <link rel="stylesheet" href="/assets/admin.css?v=__FRONTEND_VERSION__">
   <script src="/assets/admin.js?v=__FRONTEND_VERSION__" defer></script>
-  <script src="/assets/admin-concepts.js?v=__FRONTEND_VERSION__" defer></script>
-  <script src="/assets/admin-products.js?v=__FRONTEND_VERSION__" defer></script>
-  <script src="/assets/admin-recipes.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/panel.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/admin-team.js?v=__FRONTEND_VERSION__" defer></script>
+  <script type="__MEMBER_SCRIPT_TYPE__" src="/assets/admin-concepts.js?v=__FRONTEND_VERSION__" defer></script>
+  <script type="__MEMBER_SCRIPT_TYPE__" src="/assets/admin-products.js?v=__FRONTEND_VERSION__" defer></script>
+  <script type="__MEMBER_SCRIPT_TYPE__" src="/assets/admin-recipes.js?v=__FRONTEND_VERSION__" defer></script>
   <script src="/assets/admin-catalog.js?v=__FRONTEND_VERSION__" defer></script>
   <script src="/assets/widget-theme.js?v=__FRONTEND_VERSION__" defer></script>
-  <script src="/assets/admin-theme.js?v=__FRONTEND_VERSION__" defer></script>
+  <script type="__MEMBER_SCRIPT_TYPE__" src="/assets/admin-theme.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/admin-embed.js?v=__FRONTEND_VERSION__" defer></script>
 </head>
-<body>
+<body data-panel-role="__PANEL_ROLE__">
   <aside class="sidebar">
     <div class="workspace">
-      <span class="workspace-mark" aria-hidden="true">W</span>
+      <span class="workspace-mark" aria-hidden="true">__BRAND_INITIAL__</span>
       <div>
-        <strong>Winiary</strong>
-        <span>Demonstrator lokalny</span>
+        <strong>__BRAND_NAME__</strong>
+        <span>__PANEL_ROLE_LABEL__</span>
       </div>
     </div>
     <nav aria-label="Panel zarządzania">
-      <a href="#przepisy" aria-current="page">Przepisy</a>
-      <a href="#produkty">Produkty</a>
+      <a href="#przepisy" __MEMBER_HIDDEN__>Przepisy</a>
+      <a href="#produkty" __MEMBER_HIDDEN__>Produkty</a>
       <a href="#historia">Historia katalogu</a>
-      <a href="#wyglad">Wygląd widgetu</a>
+      <a href="#wyglad" __MEMBER_HIDDEN__>Wygląd widgetu</a>
       <a href="#podglad">Podgląd widgetu</a>
+      <a href="#osadzenie" __MANAGER_HIDDEN__>Osadzenie widgetu</a>
+      <a href="#zespol" __MANAGER_HIDDEN__>Zespół</a>
     </nav>
   </aside>
   <main>
-    <header class="page-header">Panel zarządzania</header>
-    <section id="przepisy" aria-labelledby="recipes-title">
+    <header class="page-header">
+      Panel zarządzania
+      <div class="panel-account-actions" __SIGNED_IN_HIDDEN__>
+        <a href="/panel-admina" id="panel-workspaces-link" hidden>Zmień markę</a>
+        <button class="edit-product" id="panel-logout" type="button">Wyloguj</button>
+      </div>
+    </header>
+    <section id="przepisy" aria-labelledby="recipes-title" __MEMBER_HIDDEN__>
       <div class="section-header">
         <div>
           <h1 id="recipes-title">Przepisy</h1>
-          <p>Przepisy w katalogu roboczym Winiary.</p>
+          <p>Przepisy w katalogu roboczym marki __BRAND_NAME__.</p>
         </div>
         <button class="action" id="open-recipe-form" type="button" aria-expanded="false" aria-controls="recipe-form" disabled>Dodaj przepis</button>
       </div>
@@ -182,7 +193,7 @@
       <div class="section-header">
         <div>
           <h1 id="products-title">Produkty</h1>
-          <p>Produkty robocze w katalogu Winiary.</p>
+          <p>Produkty robocze marki __BRAND_NAME__.</p>
         </div>
         <button class="action" id="open-product-form" type="button" aria-expanded="false" aria-controls="product-form" disabled>Dodaj produkt</button>
       </div>
@@ -326,7 +337,7 @@
       <div class="section-header">
         <div>
           <h1 id="appearance-title">Wygląd widgetu</h1>
-          <p>Zapisany motyw jest widoczny na stronie demonstracyjnej Winiary.</p>
+          <p>Zapisany motyw jest widoczny na stronie demonstracyjnej marki __BRAND_NAME__.</p>
         </div>
       </div>
       <div class="theme-layout">
@@ -382,7 +393,7 @@
           <h2 id="theme-preview-title">Podgląd na żywo</h2>
           <div class="theme-preview-surface" id="theme-preview-surface">
             <iframe id="theme-preview-frame" title="Podgląd okna czatu" tabindex="-1"
-                    data-src="/widget?preview=1&amp;v=__FRONTEND_VERSION__"></iframe>
+                    data-src="__WIDGET_PATH__?preview=1&amp;v=__FRONTEND_VERSION__"></iframe>
             <span class="chat-launcher" aria-label="Wygląd dymka czatu">
               <span class="bubble-icon" aria-hidden="true"><i></i><i></i><i></i></span>
               Otwórz czat
@@ -397,10 +408,61 @@
           <h1 id="preview-title">Podgląd widgetu</h1>
           <p>Otwórz dymek na stronie demonstracyjnej i wypróbuj czat.</p>
         </div>
-        <a class="action" href="/demo/winiary?v=__FRONTEND_VERSION__">Otwórz stronę demonstracyjną <span aria-hidden="true">↗</span></a>
+        <a class="action" href="/demo/__BRAND_SLUG__?v=__FRONTEND_VERSION__">Otwórz stronę demonstracyjną <span aria-hidden="true">↗</span></a>
       </div>
-      <iframe class="preview" title="Strona demonstracyjna Winiary"
-              data-src="/demo/winiary?v=__FRONTEND_VERSION__"></iframe>
+      <iframe class="preview" title="Strona demonstracyjna marki __BRAND_NAME__"
+              data-src="/demo/__BRAND_SLUG__?v=__FRONTEND_VERSION__"></iframe>
+    </section>
+    <section id="osadzenie" aria-labelledby="embed-title" data-brand="__BRAND_SLUG__" hidden>
+      <div class="section-header">
+        <div>
+          <h1 id="embed-title">Osadzenie widgetu</h1>
+          <p>Dodaj asystenta kulinarnego marki __BRAND_NAME__ do swojej witryny.</p>
+        </div>
+      </div>
+      <div class="product-form embed-card">
+        <p id="embed-address-note" class="notice" hidden>
+          Ten kod służy do prób lokalnych. Aby dodać widget do publicznej witryny,
+          otwórz panel pod publicznym adresem HTTPS i skopiuj kod ponownie.
+        </p>
+        <ol class="embed-instructions">
+          <li>Skopiuj kod HTML poniżej.</li>
+          <li>Wklej go raz przed znacznikiem <code>&lt;/body&gt;</code> lub w polu na własny kod HTML.</li>
+          <li>Opublikuj stronę i sprawdź, czy pojawił się dymek czatu.</li>
+        </ol>
+        <div class="form-field">
+          <label for="embed-code">Kod HTML</label>
+          <textarea id="embed-code" rows="3" spellcheck="false" readonly></textarea>
+        </div>
+        <div class="embed-actions">
+          <button class="action" id="copy-embed-code" type="button" disabled>Kopiuj kod</button>
+          <p id="embed-status" class="field-hint" role="status"></p>
+        </div>
+      </div>
+    </section>
+    <section id="zespol" aria-labelledby="team-title" hidden>
+      <div class="section-header">
+        <h1 id="team-title">Zespół</h1>
+      </div>
+      <form class="product-form team-invite" id="team-invite-form" method="post">
+        <h2>Zaproś administratora</h2>
+        <div class="form-field">
+          <label for="team-email">E-mail</label>
+          <input id="team-email" name="email" type="email" maxlength="254" required>
+        </div>
+        <button class="action" type="submit">Utwórz zaproszenie</button>
+        <p class="form-error" role="alert"></p>
+        <div class="invitation-link" hidden></div>
+      </form>
+      <div class="product-form">
+        <h2>Administratorzy marki</h2>
+        <ul class="team-list" id="team-members"></ul>
+      </div>
+      <div class="product-form">
+        <h2>Oczekujące zaproszenia</h2>
+        <ul class="team-list" id="team-invitations"></ul>
+      </div>
+      <p class="form-error" id="team-error" role="alert"></p>
     </section>
     <noscript><p class="notice">Włącz JavaScript, aby korzystać z panelu.</p></noscript>
   </main>

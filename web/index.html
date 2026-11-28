@@ -1,20 +1,21 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-theme-endpoint="__THEME_PATH__">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Winiary – przepisy na co dzień</title>
+  <title>__BRAND_NAME__ – przepisy na co dzień</title>
   <link rel="stylesheet" href="/assets/site.css?v=__FRONTEND_VERSION__">
   <link rel="stylesheet" href="/assets/demo.css?v=__FRONTEND_VERSION__">
   <link rel="stylesheet" href="/assets/widget-launcher.css?v=__FRONTEND_VERSION__">
   <script src="/assets/widget-theme.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/widget-launcher.js?v=__FRONTEND_VERSION__" defer></script>
   <script src="/assets/demo.js?v=__FRONTEND_VERSION__" defer></script>
 </head>
-<body class="demo-page">
+<body class="demo-page" data-brand="__BRAND_SLUG__">
   <a class="skip-link" href="#przepisy">Przejdź do przepisów</a>
   <header class="demo-header">
     <div class="demo-header-inner">
-      <a class="demo-brand" href="/demo/winiary?v=__FRONTEND_VERSION__">Winiary</a>
+      <a class="demo-brand" href="/demo/__BRAND_SLUG__?v=__FRONTEND_VERSION__">__BRAND_NAME__</a>
       <nav class="demo-nav" aria-label="Nawigacja główna">
         <a href="#przepisy" data-category="all">Przepisy</a>
         <a href="#przepisy" data-category="quick">Na szybko</a>
@@ -84,7 +85,7 @@
     <p>Demonstrator pracy inżynierskiej</p>
   </footer>
   <section id="chat-window" class="chat-window" aria-label="Okno asystenta kulinarnego" hidden>
-    <iframe id="recipe-widget" title="Asystent kulinarny – czat" src="/widget?host=demo&amp;v=__FRONTEND_VERSION__"></iframe>
+    <iframe id="recipe-widget" title="Asystent kulinarny – czat" src="__WIDGET_PATH__?host=demo&amp;v=__FRONTEND_VERSION__"></iframe>
   </section>
   <button type="button" id="chat-launcher" class="chat-launcher" aria-controls="chat-window" aria-expanded="false">
     <span class="bubble-icon" aria-hidden="true"><i></i><i></i><i></i></span>
