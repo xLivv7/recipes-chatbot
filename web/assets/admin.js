@@ -1,7 +1,6 @@
 const adminApi = document.documentElement.dataset.adminApi;
 const navigation = [...document.querySelectorAll(".sidebar nav a:not([hidden])")];
 const sections = new Map(navigation.map(link => [link.hash, document.querySelector(link.hash)]));
-const preview = document.querySelector(".preview");
 const categoryNames = new Map([
   ["śniadanie", "Śniadanie"], ["sniadanie", "Śniadanie"], ["lunch", "Lunch"], ["obiad", "Obiad"],
   ["kolacja", "Kolacja"], ["deser", "Deser"], ["przekąska", "Przekąska"], ["przekaska", "Przekąska"],
@@ -62,7 +61,6 @@ function showSection() {
     if (selected) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  if (active === "#podglad" && !preview.hasAttribute("src")) preview.src = preview.dataset.src;
 }
 
 window.addEventListener("hashchange", showSection);

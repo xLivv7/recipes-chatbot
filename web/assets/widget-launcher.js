@@ -4,7 +4,6 @@ const launcher = document.querySelector("#chat-launcher");
 const launcherLabel = document.querySelector("#chat-launcher-label");
 const parentOrigin = readParentOrigin();
 let theme;
-let themeRequest = 0;
 
 function readParentOrigin() {
   if (!document.body.classList.contains("embed-page") || window.parent === window) return null;
@@ -30,10 +29,9 @@ function applyChatTheme() {
 }
 
 async function refreshTheme() {
-  const request = ++themeRequest;
   try {
     const loaded = await widgetTheme.load();
-    if (request !== themeRequest || !loaded) return;
+    if (!loaded) return;
     theme = loaded;
     widgetTheme.apply(theme);
     applyChatTheme();
@@ -70,7 +68,6 @@ function closeChat() {
 
 frame.addEventListener("load", focusComposer);
 frame.addEventListener("load", applyChatTheme);
-window.addEventListener("widget-theme-saved", refreshTheme);
 refreshTheme();
 launcher.addEventListener("click", () => panel.hidden ? openChat() : closeChat());
 window.addEventListener("message", event => {

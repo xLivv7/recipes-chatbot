@@ -127,7 +127,7 @@ a.action:hover, button.action:not(:disabled):hover { background: #6f1e27; cursor
 .action:disabled { border-color: var(--rule); background: #eee7de; color: var(--muted); }
 .note { margin: -0.35rem 0 1.3rem; color: var(--muted); font-size: 0.85rem; }
 
-.catalog, .notice, .preview {
+.catalog, .notice {
   border: 1px solid var(--rule);
   border-radius: 0.85rem;
   background: var(--paper);
@@ -327,12 +327,10 @@ th:nth-child(n+3), td:nth-child(n+3) { white-space: nowrap; }
 }
 .theme-preview .chat-launcher { position: static; }
 
-.preview {
-  display: block;
-  width: 100%;
-  height: min(47rem, 74vh);
-  min-height: 26rem;
-}
+.website-card { max-width: 42rem; }
+.website-card fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.website-address { overflow-wrap: anywhere; }
+.website-card #open-website { margin-top: 0.9rem; }
 
 @media (max-width: 67rem) {
   .theme-layout { grid-template-columns: minmax(0, 1fr); }

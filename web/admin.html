@@ -16,6 +16,7 @@
   <script src="/assets/widget-theme.js?v=__FRONTEND_VERSION__" defer></script>
   <script type="__MEMBER_SCRIPT_TYPE__" src="/assets/admin-theme.js?v=__FRONTEND_VERSION__" defer></script>
   <script src="/assets/admin-embed.js?v=__FRONTEND_VERSION__" defer></script>
+  <script src="/assets/admin-website.js?v=__FRONTEND_VERSION__" defer></script>
 </head>
 <body data-panel-role="__PANEL_ROLE__">
   <aside class="sidebar">
@@ -31,7 +32,7 @@
       <a href="#produkty" __MEMBER_HIDDEN__>Produkty</a>
       <a href="#historia">Historia katalogu</a>
       <a href="#wyglad" __MEMBER_HIDDEN__>Wygląd widgetu</a>
-      <a href="#podglad">Podgląd widgetu</a>
+      <a href="#podglad" __SIGNED_IN_HIDDEN__>Witryna klienta</a>
       <a href="#osadzenie" __MANAGER_HIDDEN__>Osadzenie widgetu</a>
       <a href="#zespol" __MANAGER_HIDDEN__>Zespół</a>
     </nav>
@@ -404,14 +405,28 @@
     </section>
     <section id="podglad" aria-labelledby="preview-title" hidden>
       <div class="section-header">
-        <div>
-          <h1 id="preview-title">Podgląd widgetu</h1>
-          <p>Otwórz dymek na stronie demonstracyjnej i wypróbuj czat.</p>
-        </div>
-        <a class="action" href="/demo/__BRAND_SLUG__?v=__FRONTEND_VERSION__">Otwórz stronę demonstracyjną <span aria-hidden="true">↗</span></a>
+        <h1 id="preview-title">Witryna klienta</h1>
       </div>
-      <iframe class="preview" title="Strona demonstracyjna marki __BRAND_NAME__"
-              data-src="/demo/__BRAND_SLUG__?v=__FRONTEND_VERSION__"></iframe>
+      <div class="product-form website-card">
+        <p class="form-error" id="website-load-error" role="alert"></p>
+        <p class="field-hint" id="website-empty" hidden></p>
+        <form id="website-form" method="post" __MANAGER_HIDDEN__>
+          <fieldset disabled>
+            <div class="form-field">
+              <label for="website-url">Adres witryny klienta</label>
+              <input id="website-url" name="url" type="url" maxlength="2048"
+                     placeholder="https://www.przyklad.pl/przepisy" spellcheck="false" aria-describedby="website-error">
+            </div>
+            <button class="action" type="submit">Zapisz adres</button>
+          </fieldset>
+          <p class="field-hint" id="website-status" role="status"></p>
+          <p class="form-error" id="website-error" role="alert"></p>
+        </form>
+        <p class="field-hint website-address" id="website-address" hidden></p>
+        <a class="action" id="open-website" target="_blank" rel="noopener noreferrer" hidden>
+          Otwórz witrynę <span aria-hidden="true">↗</span>
+        </a>
+      </div>
     </section>
     <section id="osadzenie" aria-labelledby="embed-title" data-brand="__BRAND_SLUG__" hidden>
       <div class="section-header">

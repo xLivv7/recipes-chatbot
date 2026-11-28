@@ -100,14 +100,15 @@
   dostępu po wyłączeniu lub wygaśnięciu aktywacji. Zależy od T003-10
   i T003-11. [Weryfikacja ACC-003-11](verification.md#t003-12--aktywacja-i-dozwolone-witryny).
 
-- [ ] **T003-13 — zastąpić podgląd odnośnikiem do witryny klienta.**
+- [x] **T003-13 — zastąpić podgląd odnośnikiem do witryny klienta.**
   Usunąć ramkę demonstratora z zakładki **Podgląd widgetu**. Dodać pole
   **Adres witryny klienta** zapisywane dla bieżącej marki i przycisk
   **Otwórz witrynę** w nowej karcie. Administrator marki edytuje adres,
   a operator i uprawniony administrator mogą otworzyć zapisany adres.
   Pole akceptuje bezwzględny adres HTTP(S). Gdy adresu brakuje, widok
   wskazuje, jak go ustawić. Zapis adresu podglądu jest niezależny od
-  zatwierdzania witryn do osadzania. Zależy od T003-09. ACC-003-12.
+  zatwierdzania witryn do osadzania. Zależy od T003-09.
+  [Weryfikacja ACC-003-12](verification.md#t003-13--witryna-klienta).
 
 - [ ] **T003-14 — pokazać w zakładce osadzania przykład integracji SaaS.**
   Przerobić zakładkę **Osadzenie widgetu** na krótką instrukcję dla

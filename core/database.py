@@ -139,6 +139,13 @@ class WidgetAccess(Base):
     allowed_origins = Column(JSONB, nullable=False, server_default="[]")
 
 
+class ClientWebsite(Base):
+    __tablename__ = "client_websites"
+
+    client_id = Column(Integer, ForeignKey("clients.id"), primary_key=True)
+    url = Column(String(2048), nullable=False)
+
+
 class PanelAccount(Base):
     __tablename__ = "panel_accounts"
 

@@ -176,7 +176,6 @@ if (document.body.classList.contains("access-page")) {
       card.querySelector("h2").textContent = brand.name;
       const open = card.querySelector(".workspace-open");
       open.href = `${panelPath}/${brand.slug}${operator ? "#podglad" : ""}`;
-      open.textContent = operator ? "Otwórz podgląd marki" : "Otwórz panel marki";
       if (operator) bindWidgetAccess(card, brand.slug);
       if (brand.can_invite_first) {
         const form = card.querySelector(".first-invite-form");

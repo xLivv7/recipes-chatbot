@@ -366,3 +366,23 @@ Próba Chrome nie wykonywała zewnętrznych wywołań modelu.
 [Wyniki próby](../../dokumentacja%20pracy/T003-12/activation-results.json)
 · [Widok operatora](../../dokumentacja%20pracy/T003-12/operator.png)
 · [Log regresji](../../dokumentacja%20pracy/T003-12/regression.log).
+
+## T003-13 — witryna klienta
+
+**ACC-003-12 zaliczone.** W Chrome na kopii PostgreSQL
+`recipes_t003_13_20261129_004338` administrator Knorr otworzył pustą
+zakładkę, wpisał adres testowej witryny, zapisał go i odczytał po
+odświeżeniu panelu. Administrator i operator otworzyli zapisany adres
+w nowej karcie. Próba zachowała parametry adresu i fragment po `#`.
+Zakładka korzystała z przycisku otwierającego stronę zamiast ramki.
+
+API odrzuciło błędny schemat adresu kodem `422`, a edycję obcej marki
+i próbę edycji przez operatora kodem `403`. Poprzedni adres był dostępny
+po odrzuconym zapisie i ponownej migracji. Ustawienia dostępu do widgetu
+zostały porównane przed edycją adresu i po niej. Próba potwierdziła ich
+niezależność oraz możliwość wyczyszczenia adresu. Przeszły 434 testy
+regresji.
+
+[Wyniki próby](../../dokumentacja%20pracy/T003-13/website-results.json)
+· [Widok administratora](../../dokumentacja%20pracy/T003-13/manager.png)
+· [Log regresji](../../dokumentacja%20pracy/T003-13/regression.log).

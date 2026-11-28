@@ -32,7 +32,8 @@ hasła operatora o długości co najmniej 12 znaków.
 ```
 
 Na wcześniej przygotowanej bazie uruchom ponownie
-`manage_panel_access.py migrate`, aby utworzyć tabelę aktywacji widgetu.
+`manage_panel_access.py migrate`, aby przygotować tabele aktywacji widgetu
+i adresów witryn klientów.
 Migracja zachowuje zapisane ustawienia. Nowa marka zaczyna z wyłączonym
 widgetem.
 
@@ -45,7 +46,7 @@ W tym samym terminalu uruchom serwer.
 ```
 
 1. Otwórz [logowanie](http://127.0.0.1:8000/panel-admina) i wejdź jako operator.
-   Na ekranie **Marki** możesz otworzyć podgląd, założyć przestrzeń lub
+   Na ekranie **Marki** możesz otworzyć panel marki, założyć przestrzeń lub
    utworzyć zaproszenie dla pierwszego administratora. Na karcie marki
    rozwiń **Dostęp do widgetu**, zaznacz **Włącz widget** i zapisz.
    Do podglądu na adresie aplikacji wystarczy aktywacja. Aby osadzić
@@ -66,6 +67,10 @@ W tym samym terminalu uruchom serwer.
    publikację. Zapis motywu działa osobno i jest widoczny po ponownym otwarciu
    demonstratora. [Kontrakt zapisu i publikacji](catalog-contract.md)
    · [Ustawienia motywu](spec.md#motyw-widgetu-winiary).
+5. W zakładce **Witryna klienta** wpisz i zapisz pełny adres strony.
+   **Otwórz witrynę** otwiera ją w nowej karcie. Możesz wskazać stronę
+   testową lub opublikowaną witrynę marki. Administrator i operator
+   korzystają z adresu zapisanego przez administratora marki.
 
 Do jednoczesnej pracy na trzech kontach użyj osobnych profili lub
 przeglądarek. Możesz zostawić operatora w zwykłym oknie, zalogować

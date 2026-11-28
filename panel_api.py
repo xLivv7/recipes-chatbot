@@ -15,6 +15,7 @@ from starlette.responses import JSONResponse, RedirectResponse
 
 from core import admin_access as access
 from core.catalog_brand import BrandNotFound, resolve_brand
+from core.client_website import WebsiteStorageNotReady, WebsiteValidationError, read_website, save_website
 from core.database import SessionLocal
 from core.http_json import InvalidRequest, read_json
 from core.widget_access import (
@@ -123,6 +124,7 @@ def guarded(endpoint, *, permission=None, error_page=None, anonymous=False, sign
                     brand = await asyncio.to_thread(access.brand_access, user, slug,
                                                     operator_allowed=permission in {"history", "preview"})
                     request.state.brand_slug = brand.slug
+                    request.state.brand = brand
             response = await endpoint(request)
             response.headers.update(NO_STORE)
             return response
@@ -201,6 +203,23 @@ async def widget_access(request):
     except BrandNotFound:
         raise access.AccessError("Nie znaleziono przestrzeni marki.", 404) from None
     return json_response(settings.payload())
+
+
+async def client_website(request):
+    client_id = request.state.brand.client_id
+    try:
+        if request.method == "PUT":
+            if request.state.panel_user.is_operator:
+                raise access.AccessError("Adres witryny zapisuje administrator marki.", 403)
+            url, = await _fields(request, "url")
+            saved = await asyncio.to_thread(save_website, client_id, url)
+        else:
+            saved = await asyncio.to_thread(read_website, client_id)
+    except WebsiteValidationError as exc:
+        raise access.AccessError(str(exc)) from exc
+    except WebsiteStorageNotReady:
+        raise access.AccessError("Uruchom migrację ustawień panelu.", 503) from None
+    return json_response({"url": saved})
 
 
 async def _invite(request, *, first):

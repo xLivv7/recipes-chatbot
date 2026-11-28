@@ -110,8 +110,6 @@
       if (response.ok) {
         fillForm(data.theme);
         status.textContent = "Motyw zapisany.";
-        const demo = document.querySelector(".preview[src]");
-        if (demo) demo.contentWindow.dispatchEvent(new Event("widget-theme-saved"));
       } else {
         status.textContent = "";
         showErrors(data);

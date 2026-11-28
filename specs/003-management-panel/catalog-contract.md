@@ -214,3 +214,11 @@ Serwer sprawdza aktywność marki przy otwarciu widgetu i przy każdym
 `widget_inactive` na obu adresach API, również w już otwartej sesji czatu.
 Polityka CSP kontroluje osadzanie w przeglądarce. API sprawdza aktywację
 marki niezależnie od tej polityki.
+
+## Adres witryny klienta
+
+`GET /api/panel-admina/{slug}/website` zwraca opcjonalny adres dla
+uprawnionego administratora i operatora. Administrator marki zapisuje
+bezwzględny adres HTTP(S) metodą `PUT` z polem `url`. Puste pole w panelu
+usuwa adres. Panel otwiera go bezpośrednio w nowej karcie. Dopuszczenie
+witryny do osadzania widgetu operator zapisuje w osobnej konfiguracji.

@@ -483,6 +483,8 @@ app = Starlette(
         Route(PANEL_API + "/workspaces", panel_api.guarded(panel_api.workspaces), methods=["GET", "POST"]),
         Route(BRAND_API + "/first-invitation", panel_api.guarded(panel_api.first_invite), methods=["POST"]),
         Route(BRAND_API + "/widget-access", panel_api.guarded(panel_api.widget_access), methods=["GET", "PUT"]),
+        Route(BRAND_API + "/website", panel_api.guarded(panel_api.client_website, permission="preview"),
+              methods=["GET", "PUT"]),
         Route(BRAND_API + "/team", panel_api.guarded(panel_api.team, permission="catalog"), methods=["GET", "POST"]),
         Route(BRAND_API + "/team/invitations", panel_api.guarded(panel_api.cancel_invite, permission="catalog"),
               methods=["DELETE"]),

@@ -96,6 +96,28 @@ class PanelAccessApiTests(unittest.IsolatedAsyncioTestCase):
             brand.assert_called_once_with("knorr")
             save.assert_called_once_with(2, data, allow_local=False)
 
+    async def test_client_website_read_and_write_use_the_authorized_brand(self):
+        path = "/api/panel-admina/knorr/website"
+        url = "https://example.test/przepisy?typ=lunch#przepis"
+        manager = PanelUser(1, "knorr@example.test", False)
+        operator = PanelUser(2, "operator@example.test", True)
+        brand = Brand(2, "knorr", "Knorr")
+        with patch.object(panel_api.access, "brand_access", return_value=brand) as authorize, \
+                patch.object(panel_api, "read_website", return_value=url) as read, \
+                patch.object(panel_api, "save_website", return_value=url) as save:
+            with patch.object(panel_api.access, "current_user", return_value=operator):
+                self.assertEqual((await self.browser.get(path)).json(), {"url": url})
+                self.assertEqual((await self.browser.put(path, json={"url": url})).status_code, 403)
+            save.assert_not_called()
+            read.assert_called_once_with(2)
+            with patch.object(panel_api.access, "current_user", return_value=manager):
+                self.assertEqual((await self.browser.put(path + "?client_id=1", json={"url": url})).json(), {"url": url})
+                authorize.assert_called_with(manager, "knorr", operator_allowed=True)
+                save.assert_called_once_with(2, url)
+                authorize.side_effect = AccessError("No access", 403)
+                self.assertEqual((await self.browser.put(path, json={"url": url})).status_code, 403)
+                save.assert_called_once()
+
     async def test_embed_tab_is_available_to_brand_administrators(self):
         brand = Brand(2, "knorr", "Knorr")
         path = "/panel-admina/knorr?brand=winiary"
