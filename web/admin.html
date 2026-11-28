@@ -428,30 +428,32 @@
         </a>
       </div>
     </section>
-    <section id="osadzenie" aria-labelledby="embed-title" data-brand="__BRAND_SLUG__" hidden>
+    <section id="osadzenie" aria-labelledby="embed-title" hidden>
       <div class="section-header">
         <div>
           <h1 id="embed-title">Osadzenie widgetu</h1>
-          <p>Dodaj asystenta kulinarnego marki __BRAND_NAME__ do swojej witryny.</p>
+          <p>Przykład instalacji asystenta marki __BRAND_NAME__ po uruchomieniu usługi SaaS.</p>
         </div>
       </div>
-      <div class="product-form embed-card">
-        <p id="embed-address-note" class="notice" hidden>
-          Ten kod służy do prób lokalnych. Aby dodać widget do publicznej witryny,
-          otwórz panel pod publicznym adresem HTTPS i skopiuj kod ponownie.
-        </p>
-        <ol class="embed-instructions">
-          <li>Skopiuj kod HTML poniżej.</li>
-          <li>Wklej go raz przed znacznikiem <code>&lt;/body&gt;</code> lub w polu na własny kod HTML.</li>
-          <li>Opublikuj stronę i sprawdź, czy pojawił się dymek czatu.</li>
-        </ol>
-        <div class="form-field">
-          <label for="embed-code">Kod HTML</label>
-          <textarea id="embed-code" rows="3" spellcheck="false" readonly></textarea>
+      <div class="embed-layout">
+        <div class="product-form">
+          <h2>Jak podłączyć widget</h2>
+          <ol class="embed-instructions">
+            <li>Operator aktywuje widget marki i zatwierdza adres Twojej witryny.</li>
+            <li>Skopiuj kod z adresem usługi i wklej go w polu na własny HTML w CMS-ie lub w szablonie strony przed <code>&lt;/body&gt;</code>.</li>
+            <li>Opublikuj stronę i sprawdź, czy pojawił się dymek czatu.</li>
+          </ol>
         </div>
-        <div class="embed-actions">
-          <button class="action" id="copy-embed-code" type="button" disabled>Kopiuj kod</button>
-          <p id="embed-status" class="field-hint" role="status"></p>
+        <div class="product-form embed-card">
+          <h2><label for="embed-code">Przykładowy kod HTML</label></h2>
+          <p class="field-hint" id="embed-example-note">Domena <code>asystent.example</code> oznacza przykładowy adres usługi SaaS.</p>
+          <div class="form-field">
+            <textarea id="embed-code" rows="4" spellcheck="false" readonly aria-describedby="embed-example-note">&lt;script src="https://asystent.example/assets/embed.js" data-brand="__BRAND_SLUG__" defer&gt;&lt;/script&gt;</textarea>
+          </div>
+          <div class="embed-actions">
+            <button class="action" id="copy-embed-code" type="button" disabled>Kopiuj przykład</button>
+            <p id="embed-status" class="field-hint" role="status"></p>
+          </div>
         </div>
       </div>
     </section>

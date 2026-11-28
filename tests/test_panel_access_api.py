@@ -128,7 +128,12 @@ class PanelAccessApiTests(unittest.IsolatedAsyncioTestCase):
                 response = await self.browser.get(path)
             self.assertEqual(response.status_code, 200)
             self.assertRegex(response.text, r'<a href="#osadzenie"\s*>Osadzenie widgetu</a>')
-            self.assertIn('aria-labelledby="embed-title" data-brand="knorr"', response.text)
+            section = response.text.split('<section id="osadzenie"', 1)[1].split("</section>", 1)[0]
+            self.assertIn('src="https://asystent.example/assets/embed.js" data-brand="knorr"', section)
+            self.assertIn("Kopiuj przykład", section)
+            self.assertNotIn("localhost", section)
+            self.assertNotIn("127.0.0.1", section)
+            self.assertNotIn("prób lokalnych", section)
 
             operator = PanelUser(2, "operator@example.test", True)
             with patch.object(panel_api.access, "current_user", return_value=operator):

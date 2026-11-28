@@ -110,10 +110,11 @@
   zatwierdzania witryn do osadzania. Zależy od T003-09.
   [Weryfikacja ACC-003-12](verification.md#t003-13--witryna-klienta).
 
-- [ ] **T003-14 — pokazać w zakładce osadzania przykład integracji SaaS.**
+- [x] **T003-14 — pokazać w zakładce osadzania przykład integracji SaaS.**
   Przerobić zakładkę **Osadzenie widgetu** na krótką instrukcję dla
   klienta. Pokazać przykładowy fragment z publicznym adresem HTTPS
   usługi i identyfikatorem bieżącej marki. Wyjaśnić, gdzie wkleić
   fragment we własnym CMS-ie lub szablonie i jak sprawdzić dymek po
   publikacji. Użyć przykładowego adresu usługi do demonstracji i usunąć
-  komunikat o próbach lokalnych. Zależy od T003-11. ACC-003-13.
+  komunikat o próbach lokalnych. Zależy od T003-11.
+  [Weryfikacja ACC-003-13](verification.md#t003-14--przykład-instalacji-saas).

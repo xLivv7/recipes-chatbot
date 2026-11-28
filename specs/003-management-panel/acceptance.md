@@ -13,12 +13,12 @@
 | ACC-003-07 | Winiary zachowuje wcześniejsze odpowiedzi i historię po migracji. Dwa widgety pokazują różne publikacje, produkty i motywy. Panel odrzuca odczyt, edycję, usunięcie oraz podgląd przepisu innej marki po identyfikatorze. Publikacja i oba rodzaje cofania dotyczą tylko wybranej marki, a kopiowanie robocze nie nadpisuje wspólnego słownika. PostgreSQL blokuje regułę wskazującą SKU innej marki. | ADM-07 |
 | ACC-003-08 | Operator po zalogowaniu tworzy przestrzeń, zaprasza pierwszego administratora, otwiera zapisaną witrynę i historię wskazanej marki. Administrator widzi tylko przypisane marki i zarządza dostępem zespołu. Próby odczytu i zapisu bez sesji lub w obcej marce są odrzucane, również przy ręcznej zmianie adresu. Cofnięcie członkostwa blokuje kolejne żądania w istniejącej sesji. Zaproszenie działa jednokrotnie, a wylogowanie unieważnia sesję. Publiczne strony i aktywne widgety są dostępne bez konta. | ADM-08 |
 | ACC-003-09 | Dwie witryny pod odrębnymi adresami osadzają dymek z trzeciego adresu. Każdy widget pokazuje zapisany motyw swojej marki i oddaje odpowiedź z jej opublikowanego katalogu. W obu kierunkach konto administratora jednej marki otrzymuje odmowę odczytu i zapisu danych panelu drugiej marki. | ADM-09 |
-| ACC-003-10 | Administrator widzi zakładkę osadzenia i kod z adresem aplikacji oraz slugiem bieżącej marki. Przycisk kopiuje kod, a gdy schowek jest niedostępny, zaznacza kod do ręcznego skopiowania. Operator ma dostęp do podglądu, a zakładkę osadzenia udostępnia się administratorowi marki. Panel z adresem lokalnym pokazuje informację o wymogu publicznego adresu HTTPS. Kod skopiowany z paneli obu marek uruchamia właściwe widgety na osobno serwowanej witrynie. | ADM-10 |
+| ACC-003-10 | Administrator widzi zakładkę osadzenia i przykład kodu ze slugiem bieżącej marki. Przycisk kopiuje przykład, a gdy schowek jest niedostępny, zaznacza go do ręcznego skopiowania. Zakładkę udostępnia się administratorowi marki. | ADM-10 |
 
 Próby zapisu wykonujemy na kopii katalogu. Wyniki etapu utrwalamy po
 przejściu ścieżki panel–PostgreSQL–widget.
 
-## Planowane rozszerzenia osadzania
+## Ustawienia i instalacja widgetu
 
 | ID | Warunek zaliczenia | Wymaganie |
 | --- | --- | --- |

@@ -24,7 +24,7 @@ kulinarne działają pod `/demo/winiary` i `/demo/knorr`. Zakładka
 | ADM-07 | Winiary i Knorr mają odrębne przepisy, produkty, reguły doboru, motywy, historię i publikacje. Koncepty i ich bazowe dane są współdzielone. Serwer uzyskuje kontekst panelu z uprawnień do marki, a kontekst widgetu z jego publicznego adresu. Demonstrator lokalny może wybrać markę z konfiguracji. | To samo pytanie zwraca właściwy przepis, produkt i wygląd dla każdej z marek. |
 | ADM-08 | Panel logowania jest wspólny. Administrator marki zarządza katalogiem, motywem i członkami zespołu przypisanych marek. Operator SaaS tworzy przestrzenie, zaprasza pierwszego administratora i może otworzyć zapisaną witrynę marki. Obie role mają dostęp do historii wybranej marki zgodnie ze swoimi uprawnieniami. Serwer sprawdza sesję i uprawnienia przed każdym odczytem i zapisem panelu. | Administrator Winiary dostaje odmowę przy próbie odczytu lub zapisu zmian w katalogu Knorr. |
 | ADM-09 | Witryna może osadzić dymek i okno czatu z osobnego adresu aplikacji. Skrypt osadzania wskazuje markę, której motyw i opublikowany katalog są używane. Uprawnienia panelu nadal wynikają z członkostwa. | Dwie osobno serwowane witryny wysyłają to samo pytanie do swoich widgetów i otrzymują odpowiedzi ze swoich katalogów. |
-| ADM-10 | W zakładce **Osadzenie widgetu** administrator marki widzi gotowy kod HTML dla bieżącej marki, może go skopiować i otrzymuje instrukcję wklejenia na stronie. Panel informuje, kiedy kod korzysta z adresu do prób lokalnych. | Administrator Knorr kopiuje skrypt z `data-brand="knorr"` i wkleja go w edytorze swojej witryny. |
+| ADM-10 | W zakładce **Osadzenie widgetu** administrator marki widzi przykład kodu HTML dla bieżącej marki i może skopiować go do schowka. | Administrator Knorr może skopiować przykład skryptu z `data-brand="knorr"`. |
 
 Zarządzanie konceptami składników i rozbudowana edycja reguł SKU mogą być
 przedmiotem osobnego rozszerzenia. Reguły zapisu i publikacji uzupełniają
@@ -72,7 +72,7 @@ konto może uzyskać dostęp do kilku marek po potwierdzeniu hasła przy
 przyjmowaniu kolejnego zaproszenia. Role operatora i administratora
 korzystają z osobnych kont.
 
-### Planowane rozszerzenia osadzania
+### Ustawienia i instalacja widgetu
 
 | ID | Wymaganie |
 | --- | --- |

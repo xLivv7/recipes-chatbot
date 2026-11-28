@@ -95,11 +95,15 @@ Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/v1/recommendation
 
 ## Osadzenie na osobnej witrynie
 
-W panelu swojej marki otwórz **Osadzenie widgetu** i kliknij
-**Kopiuj kod**. Wklej fragment raz przed znacznikiem `</body>` lub
-w polu na własny kod HTML w edytorze witryny. Po opublikowaniu strony
-sprawdź, czy pojawia się dymek czatu. Zapis motywu i publikacja katalogu
-tej samej marki nie wymagają ponownego wklejenia kodu.
+Zakładka **Osadzenie widgetu** pokazuje proces instalacji po uruchomieniu
+usługi SaaS. **Kopiuj przykład** kopiuje fragment HTML z adresem
+`asystent.example` i identyfikatorem bieżącej marki.
+
+Przy wdrożeniu użyj w fragmencie publicznego adresu aplikacji HTTPS.
+Wklej go raz przed znacznikiem `</body>` lub w polu na własny kod HTML
+w edytorze witryny. Po opublikowaniu sprawdź, czy pojawia się dymek.
+Zapis motywu i publikacja katalogu tej samej marki nie wymagają
+ponownego wklejenia kodu.
 
 Przykład dla lokalnego serwera aplikacji na porcie 8000.
 
@@ -107,13 +111,12 @@ Przykład dla lokalnego serwera aplikacji na porcie 8000.
 <script src="http://127.0.0.1:8000/assets/embed.js" data-brand="winiary" defer></script>
 ```
 
-Dla witryny Knorr panel poda `data-brand="knorr"`. Wyświetl lokalną
+Dla witryny Knorr użyj `data-brand="knorr"`. Wyświetl lokalną
 witrynę przez serwer HTTP, np. `python -m http.server 8001 --bind 127.0.0.1`.
 Widget pobiera motyw i rekomendacje z adresu aplikacji we własnej ramce.
 Wiadomości między ramką i witryną służą do dopasowania rozmiaru dymka
-i okna. Na publiczną stronę skopiuj kod po otwarciu panelu pod
-publicznym adresem HTTPS. Jeśli witryna korzysta z CSP, dodaj adres
-aplikacji do jej reguł `script-src` oraz `frame-src`.
+i okna. Jeśli witryna korzysta z CSP, dodaj adres aplikacji do jej
+reguł `script-src` oraz `frame-src`.
 [Kontrakt katalogu](catalog-contract.md#katalogi-marek)
 · [Standard komunikacji między ramkami](https://html.spec.whatwg.org/multipage/web-messaging.html#crossDocumentMessages).
 

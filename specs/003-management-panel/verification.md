@@ -386,3 +386,23 @@ regresji.
 [Wyniki próby](../../dokumentacja%20pracy/T003-13/website-results.json)
 · [Widok administratora](../../dokumentacja%20pracy/T003-13/manager.png)
 · [Log regresji](../../dokumentacja%20pracy/T003-13/regression.log).
+
+## T003-14 — przykład instalacji SaaS
+
+**ACC-003-13 zaliczone.** W Chrome na kopii PostgreSQL
+`recipes_t003_14_20261129_004713` administratorzy Winiary i Knorr
+otworzyli zakładkę **Osadzenie widgetu**. Widok pokazuje kroki
+instalacji w CMS-ie lub szablonie oraz osobno przykład skryptu.
+W obu przykładach źródło skryptu to `https://asystent.example/assets/embed.js`,
+a `data-brand` odpowiada marce wybranej w panelu. Instrukcja dotyczy
+uruchomionej usługi SaaS i zastąpiła komunikat o adresie lokalnym.
+
+Próby przy 1280 i 390 px potwierdziły czytelny układ, zgodność wartości
+w schowku z wyświetlanym przykładem oraz zaznaczenie pełnego fragmentu
+po odmowie dostępu do schowka. Przeglądarka nie wysłała zapytania do
+domeny przykładowej. Przeszły 434 testy regresji.
+
+[Wyniki próby](../../dokumentacja%20pracy/T003-14/embed-example-results.json)
+· [Widok Winiary](../../dokumentacja%20pracy/T003-14/winiary.png)
+· [Widok mobilny Knorr](../../dokumentacja%20pracy/T003-14/knorr.png)
+· [Log regresji](../../dokumentacja%20pracy/T003-14/regression.log).
