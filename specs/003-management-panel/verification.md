@@ -342,3 +342,27 @@ regresji.
 · [Widok Winiary](../../dokumentacja%20pracy/T003-11/panel-winiary.png)
 · [Widok Knorr](../../dokumentacja%20pracy/T003-11/panel-knorr.png)
 · [Log regresji](../../dokumentacja%20pracy/T003-11/regression.log).
+
+## T003-12 — aktywacja i dozwolone witryny
+
+**ACC-003-11 zaliczone.** Na kopii PostgreSQL
+`recipes_t003_12_20261129_002618` widgety były początkowo wyłączone.
+Operator zapisał aktywację Knorr i zatwierdził `http://localhost:8799`.
+Chrome otworzył na tej witrynie dymek i uzyskał rekomendację z katalogu
+Knorr. Ustawienia Winiary pozostały odrębne.
+
+Na `http://localhost:8800` Chrome zablokował osadzenie za pomocą
+skryptu oraz bezpośrednie osadzenie adresów `/embed/knorr`,
+`/widget/knorr`, `/widget/winiary` i `/widget`. W już otwartym
+czacie Knorr następne pytanie otrzymało `403` zarówno po wyłączeniu,
+jak i po upływie terminu ważności. Próby zmiany ustawień przez
+administratora marki otrzymały `403`. Ponowienie migracji zachowało
+konfigurację obu marek.
+
+Przeszło 431 testów regresji. Testy potwierdziły odrzucenie pytania
+nieaktywnej marki przed wczytaniem publikacji i wywołaniem routera.
+Próba Chrome nie wykonywała zewnętrznych wywołań modelu.
+
+[Wyniki próby](../../dokumentacja%20pracy/T003-12/activation-results.json)
+· [Widok operatora](../../dokumentacja%20pracy/T003-12/operator.png)
+· [Log regresji](../../dokumentacja%20pracy/T003-12/regression.log).

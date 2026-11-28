@@ -31,6 +31,11 @@ hasła operatora o długości co najmniej 12 znaków.
 & $demoPython .\manage_panel_access.py create-operator operator@example.test
 ```
 
+Na wcześniej przygotowanej bazie uruchom ponownie
+`manage_panel_access.py migrate`, aby utworzyć tabelę aktywacji widgetu.
+Migracja zachowuje zapisane ustawienia. Nowa marka zaczyna z wyłączonym
+widgetem.
+
 ## Panel i widgety
 
 W tym samym terminalu uruchom serwer.
@@ -41,7 +46,11 @@ W tym samym terminalu uruchom serwer.
 
 1. Otwórz [logowanie](http://127.0.0.1:8000/panel-admina) i wejdź jako operator.
    Na ekranie **Marki** możesz otworzyć podgląd, założyć przestrzeń lub
-   utworzyć zaproszenie dla pierwszego administratora.
+   utworzyć zaproszenie dla pierwszego administratora. Na karcie marki
+   rozwiń **Dostęp do widgetu**, zaznacz **Włącz widget** i zapisz.
+   Do podglądu na adresie aplikacji wystarczy aktywacja. Aby osadzić
+   widget na osobnej stronie testowej, dopisz jej adres wraz z portem,
+   np. `http://127.0.0.1:8001`.
 2. Skopiuj jednorazowy link i otwórz go w profilu przeglądarki
    przeznaczonym dla administratora marki. Link jest ważny przez 24
    godziny. Po ustawieniu hasła otworzy się panel przypisanej marki.

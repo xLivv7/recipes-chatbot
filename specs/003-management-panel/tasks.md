@@ -90,7 +90,7 @@
 
 ## Przygotowanie osadzania do modelu SaaS
 
-- [ ] **T003-12 — dodać aktywację widgetu i kontrolę dozwolonych witryn.**
+- [x] **T003-12 — dodać aktywację widgetu i kontrolę dozwolonych witryn.**
   Operator zapisuje dla każdej marki status dostępu i zatwierdzone
   adresy witryn produkcyjnych i testowych. Serwer sprawdza aktywację,
   w tym ewentualny termin ważności, przy otwieraniu widgetu i przed
@@ -98,7 +98,7 @@
   obie ramki widgetu oraz ich istniejące skróty. Sprawdzić aktywne
   osadzenie na zatwierdzonej witrynie, blokadę obcej witryny i utratę
   dostępu po wyłączeniu lub wygaśnięciu aktywacji. Zależy od T003-10
-  i T003-11. ACC-003-11.
+  i T003-11. [Weryfikacja ACC-003-11](verification.md#t003-12--aktywacja-i-dozwolone-witryny).
 
 - [ ] **T003-13 — zastąpić podgląd odnośnikiem do witryny klienta.**
   Usunąć ramkę demonstratora z zakładki **Podgląd widgetu**. Dodać pole

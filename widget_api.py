@@ -30,12 +30,13 @@ from core.admin_recipes import (
     RecipeNotFound, RecipeValidationError, add_recipe, delete_recipe, get_recipe_card, list_recipes, preview_recipe,
     update_recipe,
 )
-from core.catalog_brand import BRAND_NAME, DEFAULT_BRAND_SLUG, BrandNotFound, resolve_brand
+from core.catalog_brand import DEFAULT_BRAND_SLUG, BrandNotFound, resolve_brand
 from core.catalog_storage import CatalogNotReady
 from core.database import SessionLocal
 from core.http_json import MAX_BODY_BYTES, InvalidRequest, read_json as _read_json
 from core.recommendation_catalog import CATALOG, PublicationNotFound, load_active_publication
 from core.response_renderer import ResponsePayloadError, recommendation_list, validate_recipe_list
+from core.widget_access import WidgetInactive, require_active_widget
 from core.widget_theme import (
     DEFAULT_THEME, THEME_OPTIONS, ThemeValidationError, read_widget_theme, save_widget_theme,
 )
@@ -59,6 +60,7 @@ ERRORS = {
     "unsupported_media_type": (415, "Wyślij pytanie w formacie JSON."),
     "message_too_long": (422, "Skróć pytanie do 500 znaków."),
     "brand_not_found": (404, "Nie znaleziono katalogu tej marki."),
+    "widget_inactive": (403, "Widget tej marki jest nieaktywny."),
     "catalog_unavailable": (503, "Katalog tej marki nie jest jeszcze opublikowany."),
     "catalog_error": (500, CATALOG_ERROR_RESPONSE),
     "invalid_recommendation_payload": (500, PAYLOAD_ERROR_RESPONSE),
@@ -119,13 +121,14 @@ def _configured_brand(slug):
 
 
 def _resolve(message, diagnostics, deadline, *, brand_slug=None):
-    brand = _configured_brand(brand_slug) if brand_slug is not None else None
-    version_id, catalog = load_active_publication(brand) if brand is not None else load_active_publication()
+    brand = _configured_brand(brand_slug or DEFAULT_BRAND_SLUG)
+    require_active_widget(brand.client_id)
+    version_id, catalog = load_active_publication(brand) if brand_slug is not None else load_active_publication()
     if version_id is not None:
         diagnostics["catalog_version"] = version_id
     routing = {}
     try:
-        answer = resolve_recommendations(message, brand.name if brand is not None else BRAND_NAME,
+        answer = resolve_recommendations(message, brand.name,
                                          diagnostics=routing, deadline=deadline, catalog=catalog)
     finally:
         diagnostics.update(routing)
@@ -168,6 +171,8 @@ async def recommendations_endpoint(request: Request):
         status, payload = _error("invalid_recommendation_payload")
     except BrandNotFound:
         status, payload = _error("brand_not_found")
+    except WidgetInactive:
+        status, payload = _error("widget_inactive")
     except PublicationNotFound:
         status, payload = _error("catalog_unavailable")
     except Exception:
@@ -199,13 +204,7 @@ def _render_page(filename, *, status=200, **values):
     return HTMLResponse(source, status_code=status, headers={"Cache-Control": "no-cache"})
 
 
-def _frontend_page(filename, brand_slug, **values):
-    try:
-        brand = _configured_brand(brand_slug)
-    except BrandNotFound:
-        return HTMLResponse("Nie znaleziono katalogu tej marki.", status_code=404)
-    except SQLAlchemyError:
-        return HTMLResponse("Katalog jest chwilowo niedostępny.", status_code=503)
+def _render_brand_page(filename, brand, **values):
     default_brand = brand.slug == DEFAULT_BRAND_SLUG
     return _render_page(
         filename, BRAND_NAME=escape(brand.name), BRAND_INITIAL=escape(brand.name[:1]), BRAND_SLUG=brand.slug,
@@ -213,6 +212,15 @@ def _frontend_page(filename, brand_slug, **values):
         THEME_PATH="/api/widget/theme" if default_brand else f"/api/widget/{brand.slug}/theme",
         RECOMMENDATIONS_PATH=ENDPOINT if default_brand else f"/api/v1/widgets/{brand.slug}/recommendations", **values,
     )
+
+
+def _frontend_page(filename, brand_slug, **values):
+    try:
+        return _render_brand_page(filename, _configured_brand(brand_slug), **values)
+    except BrandNotFound:
+        return HTMLResponse("Nie znaleziono katalogu tej marki.", status_code=404)
+    except SQLAlchemyError:
+        return HTMLResponse("Katalog jest chwilowo niedostępny.", status_code=503)
 
 
 def _panel_page(message, status):
@@ -405,16 +413,35 @@ async def widget_theme(request: Request):
         return JSONResponse({"message": "Motyw widgetu jest chwilowo niedostępny."}, status_code=503)
 
 
+def _public_widget_page(filename, brand_slug):
+    try:
+        brand = _configured_brand(brand_slug)
+        settings = require_active_widget(brand.client_id)
+    except BrandNotFound:
+        status, message = ERRORS["brand_not_found"]
+    except WidgetInactive:
+        status, message = ERRORS["widget_inactive"]
+    except SQLAlchemyError:
+        status, message = 503, "Katalog jest chwilowo niedostępny."
+    else:
+        response = _render_brand_page(filename, brand)
+        response.headers.update({"Cache-Control": "no-store", "Content-Security-Policy": settings.frame_policy()})
+        return response
+    return HTMLResponse(message, status_code=status, headers={
+        "Cache-Control": "no-store", "Content-Security-Policy": "frame-ancestors 'none'",
+    })
+
+
 def demo_page(request: Request):
-    return _frontend_page("index.html", request.path_params["brand_slug"])
+    return _public_widget_page("index.html", request.path_params["brand_slug"])
 
 
 def widget_page(request: Request):
-    return _frontend_page("widget.html", request.path_params.get("brand_slug", DEFAULT_BRAND_SLUG))
+    return _public_widget_page("widget.html", request.path_params.get("brand_slug", DEFAULT_BRAND_SLUG))
 
 
 def embed_page(request: Request):
-    return _frontend_page("embed.html", request.path_params["brand_slug"])
+    return _public_widget_page("embed.html", request.path_params["brand_slug"])
 
 
 def catalog_routes(prefix, *, local=False):
@@ -455,6 +482,7 @@ app = Starlette(
         Route(PANEL_API + "/accept", panel_api.guarded(panel_api.accept_invite, anonymous=True), methods=["POST"]),
         Route(PANEL_API + "/workspaces", panel_api.guarded(panel_api.workspaces), methods=["GET", "POST"]),
         Route(BRAND_API + "/first-invitation", panel_api.guarded(panel_api.first_invite), methods=["POST"]),
+        Route(BRAND_API + "/widget-access", panel_api.guarded(panel_api.widget_access), methods=["GET", "PUT"]),
         Route(BRAND_API + "/team", panel_api.guarded(panel_api.team, permission="catalog"), methods=["GET", "POST"]),
         Route(BRAND_API + "/team/invitations", panel_api.guarded(panel_api.cancel_invite, permission="catalog"),
               methods=["DELETE"]),

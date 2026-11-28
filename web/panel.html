@@ -76,6 +76,29 @@
     <li class="product-form workspace-card">
       <h2></h2>
       <a class="action workspace-open">Otwórz panel marki</a>
+      <details class="workspace-widget-access" hidden>
+        <summary>Dostęp do widgetu</summary>
+        <form>
+          <fieldset disabled>
+            <label class="widget-access-toggle">
+              <input type="checkbox" name="enabled">
+              Włącz widget
+            </label>
+            <label class="form-field">
+              <span>Termin ważności (czas lokalny)</span>
+              <input type="datetime-local" name="expires_at" step="1">
+            </label>
+            <label class="form-field">
+              <span>Zatwierdzone adresy witryn</span>
+              <textarea name="allowed_origins" rows="3" spellcheck="false" placeholder="https://www.przyklad.pl"></textarea>
+            </label>
+            <p class="field-hint">Wpisz po jednym adresie w wierszu, bez ścieżek i parametrów.</p>
+            <button class="edit-product" type="submit">Zapisz dostęp</button>
+          </fieldset>
+          <p class="field-hint" role="status"></p>
+          <p class="form-error" role="alert"></p>
+        </form>
+      </details>
       <form class="first-invite-form" hidden>
         <label class="form-field">
           <span>E-mail pierwszego administratora</span>

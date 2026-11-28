@@ -8,7 +8,9 @@ from sqlalchemy import text
 from core.admin_access import AccessError, create_operator
 from core.catalog_brand import has_column
 from core.catalog_storage import prepare_catalog_storage
-from core.database import Base, Client, PanelAccount, PanelInvitation, PanelMembership, PanelSession, Recipe, SessionLocal
+from core.database import (
+    Base, Client, PanelAccount, PanelInvitation, PanelMembership, PanelSession, Recipe, SessionLocal, WidgetAccess,
+)
 
 
 def migrate():
@@ -20,6 +22,7 @@ def migrate():
         db.execute(text("LOCK TABLE clients IN SHARE ROW EXCLUSIVE MODE"))
         Base.metadata.create_all(db.connection(), tables=[
             PanelAccount.__table__, PanelMembership.__table__, PanelSession.__table__, PanelInvitation.__table__,
+            WidgetAccess.__table__,
         ])
 
 
@@ -33,7 +36,7 @@ if __name__ == "__main__":
     try:
         if args.command == "migrate":
             migrate()
-            print("Schemat kont i sesji jest gotowy.")
+            print("Schemat kont, sesji i aktywacji widgetu jest gotowy.")
         else:
             password = getpass("Hasło operatora: ")
             if password != getpass("Powtórz hasło: "):

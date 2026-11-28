@@ -19,6 +19,7 @@ from core.recommendation_errors import RecommendationDataError
 from core.admin_products import ProductInUse
 from core.admin_recipes import RecipeNotFound
 from core.catalog_brand import Brand, BrandNotFound
+from core.widget_access import AccessSettings, WidgetInactive
 from core.widget_theme import DEFAULT_THEME
 
 
@@ -35,6 +36,8 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
         demo = patch.object(panel_api, "LOCAL_DEMO", True)
         demo.start()
         self.addCleanup(demo.stop)
+        self.enterContext(patch.object(widget_api, "_configured_brand", return_value=Brand(1, "winiary", "Winiary")))
+        self.enterContext(patch.object(widget_api, "require_active_widget", return_value=AccessSettings(enabled=True)))
         self.browser = httpx.AsyncClient(transport=httpx.ASGITransport(app=widget_api.app), base_url="http://localhost",
                                          headers={"Origin": "http://localhost"})
         self.addAsyncCleanup(self.browser.aclose)
@@ -102,7 +105,7 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
         for path in ("/admin", "/demo/winiary", "/embed/winiary", "/widget?preview=1"):
             response = await self.browser.get(path)
             self.assertEqual(response.status_code, 200)
-            self.assertEqual(response.headers["cache-control"], "no-store" if path == "/admin" else "no-cache")
+            self.assertEqual(response.headers["cache-control"], "no-store")
             assets = re.findall(r'"/assets/[^"?]+\.(?:css|js)([^"]*)"', response.text)
             self.assertTrue(assets)
             for suffix in assets:
@@ -151,6 +154,34 @@ class WidgetApiTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(widget_api, "_configured_brand", side_effect=BrandNotFound):
             response = await self.browser.get("/embed/unknown")
         self.assertEqual(response.status_code, 404)
+
+    async def test_public_frames_and_aliases_use_the_saved_policy(self):
+        access = AccessSettings(enabled=True, allowed_origins=("https://stage.example.test",))
+        with patch.object(widget_api, "_configured_brand", return_value=Brand(1, "winiary", "Winiary")), \
+                patch.object(widget_api, "require_active_widget", return_value=access) as guard:
+            for path in ("/embed/winiary", "/widget/winiary", "/widget", "/demo/winiary"):
+                response = await self.browser.get(path + "?parent_origin=https://other.example.test")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.headers["content-security-policy"],
+                                 "frame-ancestors 'self' https://stage.example.test")
+                self.assertEqual(response.headers["cache-control"], "no-store")
+            self.assertEqual(guard.call_count, 4)
+            guard.assert_called_with(1)
+
+    async def test_inactive_brand_stops_frames_and_recommendations(self):
+        with patch.object(widget_api, "_configured_brand", return_value=Brand(1, "winiary", "Winiary")), \
+                patch.object(widget_api, "require_active_widget", side_effect=WidgetInactive), \
+                patch.object(widget_api, "load_active_publication") as publication, \
+                patch.object(widget_api, "resolve_recommendations") as routing:
+            for path in ("/embed/winiary", "/widget/winiary", "/widget", "/demo/winiary"):
+                response = await self.browser.get(path)
+                self.assertEqual(response.status_code, 403)
+                self.assertEqual(response.headers["content-security-policy"], "frame-ancestors 'none'")
+            for path in (widget_api.ENDPOINT, "/api/v1/widgets/winiary/recommendations"):
+                response = await self.browser.post(path, json={"message": "Podaj obiad."})
+                self.response_body(response, 403, "error", "widget_inactive")
+            publication.assert_not_called()
+            routing.assert_not_called()
 
     async def test_admin_brand_comes_from_server_configuration(self):
         with patch.object(widget_api, "ADMIN_BRAND_SLUG", "knorr"), \

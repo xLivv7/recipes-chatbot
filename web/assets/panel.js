@@ -68,6 +68,56 @@ function showInviteLink(container, path) {
   container.hidden = false;
 }
 
+function bindWidgetAccess(card, slug) {
+  const details = card.querySelector(".workspace-widget-access");
+  const form = details.querySelector("form");
+  const fields = form.querySelector("fieldset");
+  const enabled = form.elements.namedItem("enabled");
+  const expiry = form.elements.namedItem("expires_at");
+  const origins = form.elements.namedItem("allowed_origins");
+  const status = form.querySelector("[role=status]");
+  const error = form.querySelector(".form-error");
+  const endpoint = `${panelApi}/${slug}/widget-access`;
+  const states = {active: "Widget aktywny.", disabled: "Widget wyłączony.", expired: "Dostęp do widgetu wygasł."};
+  let loading = false;
+
+  function display(settings) {
+    enabled.checked = settings.enabled;
+    expiry.value = "";
+    if (settings.expires_at) {
+      const time = new Date(settings.expires_at);
+      const local = new Date(time.getTime() - time.getTimezoneOffset() * 60_000);
+      expiry.value = local.toISOString().slice(0, 19);
+    }
+    origins.value = settings.allowed_origins.join("\n");
+    status.textContent = states[settings.state];
+  }
+
+  details.addEventListener("toggle", async () => {
+    if (!details.open || !fields.disabled || loading) return;
+    loading = true;
+    error.textContent = "";
+    try {
+      display(await panelRequest(endpoint));
+      fields.disabled = false;
+    } catch (failure) {
+      error.textContent = failure.message;
+    } finally {
+      loading = false;
+    }
+  });
+  bindPanelForm(form, async () => {
+    const settings = await panelRequest(endpoint, "PUT", {
+      enabled: enabled.checked,
+      expires_at: expiry.value ? new Date(expiry.value).toISOString() : null,
+      allowed_origins: origins.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean),
+    });
+    display(settings);
+    status.textContent = `Zapisano. ${status.textContent}`;
+  });
+  details.hidden = false;
+}
+
 const logoutButton = document.querySelector("#panel-logout");
 logoutButton?.addEventListener("click", async () => {
   logoutButton.disabled = true;
@@ -127,8 +177,9 @@ if (document.body.classList.contains("access-page")) {
       const open = card.querySelector(".workspace-open");
       open.href = `${panelPath}/${brand.slug}${operator ? "#podglad" : ""}`;
       open.textContent = operator ? "Otwórz podgląd marki" : "Otwórz panel marki";
+      if (operator) bindWidgetAccess(card, brand.slug);
       if (brand.can_invite_first) {
-        const form = card.querySelector("form");
+        const form = card.querySelector(".first-invite-form");
         form.hidden = false;
         bindPanelForm(form, async fields => {
           const {path} = await panelRequest(`${panelApi}/${brand.slug}/first-invitation`, "POST", fields);

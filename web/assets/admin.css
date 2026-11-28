@@ -171,6 +171,11 @@ a.action:hover, button.action:not(:disabled):hover { background: #6f1e27; cursor
 }
 .workspace-card { margin: 0; }
 .workspace-card form { margin-top: 1rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+.workspace-widget-access { margin-top: 1rem; }
+.workspace-widget-access summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+.workspace-widget-access fieldset { display: grid; gap: 0.8rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.workspace-widget-access fieldset > button { justify-self: start; }
+.widget-access-toggle { display: inline-flex; gap: 0.5rem; align-items: center; }
 .workspace-card input, .invitation-link input { margin: 0.35rem 0; }
 .invitation-link { margin-top: 1rem; overflow-wrap: anywhere; }
 .team-invite { max-width: 32rem; }

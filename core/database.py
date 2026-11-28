@@ -130,6 +130,15 @@ class WidgetTheme(Base):
     settings = Column(JSONB, nullable=False)
 
 
+class WidgetAccess(Base):
+    __tablename__ = "widget_access"
+
+    client_id = Column(Integer, ForeignKey("clients.id"), primary_key=True)
+    enabled = Column(Boolean, nullable=False, server_default="false")
+    expires_at = Column(DateTime(timezone=True))
+    allowed_origins = Column(JSONB, nullable=False, server_default="[]")
+
+
 class PanelAccount(Base):
     __tablename__ = "panel_accounts"
 

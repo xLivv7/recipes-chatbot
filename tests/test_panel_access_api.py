@@ -6,6 +6,7 @@ import httpx
 
 from core.admin_access import AccessError, PanelUser
 from core.catalog_brand import Brand
+from core.widget_access import AccessSettings
 import panel_api
 import widget_api
 
@@ -74,6 +75,26 @@ class PanelAccessApiTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(panel_api, "LOCAL_DEMO", True):
             response = await self.browser.get("/api/admin/recipes")
             self.assertEqual(response.status_code, 404)
+
+    async def test_only_operator_can_change_widget_access(self):
+        path = "/api/panel-admina/knorr/widget-access"
+        data = {"enabled": True, "allowed_origins": ["https://example.test"], "expires_at": None}
+        enabled = AccessSettings(True, allowed_origins=("https://example.test",))
+        with patch.object(panel_api, "_widget_access_client", return_value=2) as brand, \
+                patch.object(panel_api, "save_access_settings", return_value=enabled) as save:
+            with patch.object(panel_api.access, "current_user", return_value=PanelUser(1, "admin@example.test", False)):
+                self.assertEqual((await self.browser.get(path)).status_code, 403)
+                self.assertEqual((await self.browser.put(path, json=data)).status_code, 403)
+            brand.assert_not_called()
+            save.assert_not_called()
+            with patch.object(panel_api.access, "current_user", return_value=PanelUser(2, "op@example.test", True)):
+                self.assertEqual((await self.browser.put(path, json=data, headers={"Origin": "https://other.test"}))
+                                 .status_code, 403)
+                response = await self.browser.put(path, json=data)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["state"], "active")
+            brand.assert_called_once_with("knorr")
+            save.assert_called_once_with(2, data, allow_local=False)
 
     async def test_embed_tab_is_available_to_brand_administrators(self):
         brand = Brand(2, "knorr", "Knorr")

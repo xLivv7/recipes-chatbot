@@ -14,7 +14,12 @@ from starlette.requests import ClientDisconnect
 from starlette.responses import JSONResponse, RedirectResponse
 
 from core import admin_access as access
+from core.catalog_brand import BrandNotFound, resolve_brand
+from core.database import SessionLocal
 from core.http_json import InvalidRequest, read_json
+from core.widget_access import (
+    WidgetAccessNotReady, WidgetAccessValidationError, read_access_settings, save_access_settings,
+)
 
 
 PANEL_PATH = "/panel-admina"
@@ -172,6 +177,30 @@ async def workspaces(request):
         return json_response(brand, 201)
     brands = await asyncio.to_thread(access.workspaces, user)
     return json_response({"email": user.email, "is_operator": user.is_operator, "brands": brands})
+
+
+def _widget_access_client(slug):
+    with SessionLocal() as db:
+        return resolve_brand(db, slug).client_id
+
+
+async def widget_access(request):
+    if not request.state.panel_user.is_operator:
+        raise access.AccessError("Tę operację wykonuje operator SaaS.", 403)
+    try:
+        client_id = await asyncio.to_thread(_widget_access_client, request.path_params["brand_slug"])
+        if request.method == "PUT":
+            data = await read_json(request)
+            settings = await asyncio.to_thread(save_access_settings, client_id, data, allow_local=is_loopback(request))
+        else:
+            settings = await asyncio.to_thread(read_access_settings, client_id, require_schema=True)
+    except WidgetAccessValidationError as exc:
+        raise access.AccessError(str(exc)) from exc
+    except WidgetAccessNotReady:
+        raise access.AccessError("Uruchom migrację ustawień panelu.", 503) from None
+    except BrandNotFound:
+        raise access.AccessError("Nie znaleziono przestrzeni marki.", 404) from None
+    return json_response(settings.payload())
 
 
 async def _invite(request, *, first):

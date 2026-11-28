@@ -197,3 +197,20 @@ z ciasteczka `Secure`, `HttpOnly` i `SameSite=Strict`. Logowanie i
 przyjmowanie zaproszeń mają lokalny limit prób na adres IP.
 [Hasła](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 · [Sesje](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+
+## Dostęp do widgetu
+
+Operator zapisuje dla marki aktywację, opcjonalny termin ważności i
+zatwierdzone adresy witryn. Zatwierdza origin, czyli schemat, host i port.
+Domyślnie widget jest wyłączony. Panel przyjmuje adresy HTTPS, a z
+lokalnego panelu można dodać testowy adres HTTP dla `localhost` lub
+`127.0.0.1`. Po aktywacji podgląd na adresie aplikacji działa jako
+`'self'` w CSP. Reguła ramek obejmuje osadzenie, wewnętrzne okno czatu
+oraz skróty adresów. Przeglądarka sprawdza całą hierarchię ramek.
+[Standard CSP](https://www.w3.org/TR/CSP3/#directive-frame-ancestors)
+
+Serwer sprawdza aktywność marki przy otwarciu widgetu i przy każdym
+żądaniu rekomendacji. Wyłączenie lub upływ terminu daje kod `403` i
+`widget_inactive` na obu adresach API, również w już otwartej sesji czatu.
+Polityka CSP kontroluje osadzanie w przeglądarce. API sprawdza aktywację
+marki niezależnie od tej polityki.
